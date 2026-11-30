@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 296" role="img" aria-labelledby="title desc">
+<title id="title">2–2–1 网络的前向传播</title>
+<desc id="desc">输入 1 和 0.5，两个隐藏层预激活为 0.75 与 -0.2。ReLU 输出 0.75 与 0，最后得到 Sigmoid 输出约 0.5866。</desc>
+<style>
+text{font:19px system-ui,sans-serif;fill:#172b40;dominant-baseline:middle}
+.heading{font-size:23px;font-weight:700}.small{font-size:16px}.muted{fill:#4c6074}
+.node{fill:#fff;stroke:#667b91;stroke-width:2}
+.blue{fill:#e2efff;stroke:#2461a5}.green{fill:#e4f4eb;stroke:#29704e}.orange{fill:#fff0de;stroke:#9b5229;stroke-dasharray:6 4}
+.edge{stroke:#667b91;stroke-width:2;fill:none}.dashed{stroke-dasharray:7 4}.grid{stroke:#c3d0dd;stroke-width:1}
+</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9z" fill="#667b91"/></marker></defs>
+<rect width="660" height="296" rx="14" fill="#f4f8fc"/>
+<text x="330.0" y="32" class="heading" text-anchor="middle">2–2–1 网络的前向传播</text>
+<line x1="133.0" y1="100.0" x2="221.0" y2="100.0" class="edge" marker-end="url(#arrow)"/>
+<line x1="133.0" y1="123.4" x2="245.6" y2="173.0" class="edge" marker-end="url(#arrow)"/>
+<line x1="133.0" y1="173.6" x2="245.6" y2="124.0" class="edge" marker-end="url(#arrow)"/>
+<line x1="133.0" y1="197.0" x2="221.0" y2="197.0" class="edge" marker-end="url(#arrow)"/>
+<line x1="379.0" y1="114.6" x2="473.0" y2="131.9" class="edge" marker-end="url(#arrow)"/>
+<line x1="379.0" y1="182.1" x2="473.0" y2="164.4" class="edge" marker-end="url(#arrow)"/>
+<rect x="31.0" y="80" width="98" height="40" rx="8" class="node blue"/>
+<text x="80" y="100" class="" text-anchor="middle">x₁ = 1</text>
+<rect x="31.0" y="177" width="98" height="40" rx="8" class="node blue"/>
+<text x="80" y="197" class="" text-anchor="middle">x₂ = 0.5</text>
+<rect x="225.0" y="80" width="150" height="40" rx="8" class="node blue"/>
+<text x="300" y="100" class="" text-anchor="middle">0.75 → 0.75</text>
+<rect x="225.0" y="177" width="150" height="40" rx="8" class="node blue"/>
+<text x="300" y="197" class="" text-anchor="middle">−0.20 → 0</text>
+<rect x="477.0" y="128" width="166" height="40" rx="8" class="node green"/>
+<text x="560" y="148" class="" text-anchor="middle">z = 0.35</text>
+<text x="330.0" y="273" class="small muted" text-anchor="middle">隐藏层：加权和 → ReLU · 输出层：σ(0.35) ≈ 0.5866</text>
+</svg>
