@@ -3,7 +3,7 @@
   "description": "Cyberl-ty02 的 Bun、TypeScript 与 Hexo 博客",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Cyberl-ty02/cyberl-ty02.github.io.git"
@@ -29,7 +29,7 @@
   },
   "overrides": {
     "brace-expansion": "2.1.7",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "form-data": "4.0.6",
     "glob": "^10.3.10",
     "js-yaml": "4.3.2",
