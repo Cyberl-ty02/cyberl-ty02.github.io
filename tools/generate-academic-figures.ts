@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { auctionBids, auctionMatrix, auctionUtilities, condorcetProfile, cycleProfile, votingScores } from "../frontend/ia-study-models.ts";
+export { auctionMass, auctionUtilities, bids, condorcetProfile, cycleProfile, firstRoundMass, votingScores } from "../frontend/ia-study-models.ts";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const blue = "#2461a5", green = "#29704e", orange = "#9b5229", muted = "#4c6074", canvas = "#f4f8fc";
 const escape = (value: string | number) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -64,24 +67,43 @@ function payoffTable(x: number, y: number, rows: number[], cols: number[], marke
   return out.join("\n");
 }
 
-export const bids = Array.from({ length: 11 }, (_, i) => i);
-export const auctionMass = [[0, 10], [2, 20], [5, 40], [9, 30]] as const;
-export const firstRoundMass = [[0, 25], [1, 15], [4, 35], [8, 25]] as const;
-export function auctionUtilities() {
-  const second = bids.map(b => {
-    const wins = auctionMass.filter(([k]) => k < b);
-    return {
-      bid: b, winPercent: wins.reduce((sum, [, p]) => sum + p, 0),
-      fp100: wins.reduce((sum, [, p]) => sum + (9 - b) * p, 0),
-      sp100: wins.reduce((sum, [k, p]) => sum + (9 - k) * p, 0),
-    };
+function auctionEquilibriumMatrix() {
+  const cells = auctionMatrix();
+  const ne = cells.flat().filter(cell => cell.ne).length;
+  const ef = cells.flat().filter(cell => cell.ef).length;
+  const out = [
+    text(24, 72, "vA=3，vB=8；平局优先 A。", 21, muted),
+    text(24, 104, "赢家付对手报价，落败不支付。", 21, muted),
+    text(24, 138, "A↓ / B→", 18, blue),
+    ...auctionBids.map((bid, j) => text(134 + j * 92, 138, bid, 23, blue, "middle")),
+  ];
+  cells.forEach((row, i) => {
+    const top = 160 + i * 86;
+    out.push(text(52, top + 36, auctionBids[i]!, 23, blue, "middle"));
+    row.forEach((cell, j) => {
+      const left = 90 + j * 92;
+      out.push(rect(left, top, 88, 78, cell.ne ? "#e4f4eb" : "#fff", cell.ne ? green : "#b7c8d9"));
+      if (cell.ef) out.push(rect(left + 4, top + 4, 80, 70, "none", blue, true));
+      out.push(
+        text(left + 4, top + 28, "(", 21),
+        text(left + 28, top + 28, cell.utilities[0]!, 21, "#172b40", "middle"),
+        text(left + 46, top + 28, ",", 21),
+        text(left + 62, top + 28, cell.utilities[1]!, 21, "#172b40", "middle"),
+        text(left + 78, top + 28, ")", 21),
+      );
+      if (cell.rowBest) out.push(line(left + 16, top + 43, left + 40, top + 43, blue));
+      if (cell.colBest) out.push(line(left + 51, top + 42, left + 73, top + 42, orange), line(left + 51, top + 47, left + 73, top + 47, orange));
+      out.push(text(left + 44, top + 62, [cell.ne ? "★" : "", cell.ef ? "◆" : ""].filter(Boolean).join(" "), 19, cell.ef ? blue : green, "middle"));
+    });
   });
-  const continuation100 = Math.max(...second.map(row => row.fp100));
-  const first = bids.map(b => {
-    const winPercent = firstRoundMass.filter(([k]) => k < b).reduce((sum, [, p]) => sum + p, 0);
-    return { bid: b, winPercent, value10000: (9 - b) * winPercent * 100 + (100 - winPercent) * continuation100 };
-  });
-  return { second, first, continuation100 };
+  out.push(
+    text(24, 542, "单下划线：A 的最佳回应（逐列）。", 20, blue),
+    text(24, 575, "双下划线：B 的最佳回应（逐行）。", 20, orange),
+    text(24, 608, `★：全部 ${ne} 个纯策略 NE。`, 22, green),
+    text(24, 642, `◆ 虚线内框：${ef} 个 EF，均同时为 NE。`, 21, blue),
+    text(24, 681, "每格为 (UA,UB)；EF 定义见正文下节。", 20, muted),
+  );
+  return svg("二价拍卖：均衡与无羡慕矩阵", `行是 A 报价，列是 B 报价。估值为 3 和 8，有限报价集合 0,3,8,11，平局优先 A。单下划线标 A 最佳回应，双下划线标 B 最佳回应。星号标全部 ${ne} 个纯策略 NE，菱形和虚线内框标 ${ef} 个 EF。`, 710, out);
 }
 
 function auctionPlot() {
@@ -128,6 +150,7 @@ function tree() {
 
 export function priorityFigures(): Record<string, string> {
   return {
+    "auction-equilibrium-matrix.svg": auctionEquilibriumMatrix(),
     "best-response-matrix.svg": svg("最佳回应的交点才是纯策略 NE", "单下划线标行玩家最佳回应，双下划线标列玩家最佳回应。A,L 与 A,R 是两个纯策略纳什均衡。所有并列均保留。", 450, [
       payoffTable(8, 66, [0, 1, 2], [0, 1, 2], true),
       text(24, 333, "单线：逐列比行收益，保留并列。", 20, blue), text(24, 365, "双线：逐行比列收益，保留并列。", 20, orange),
@@ -188,21 +211,6 @@ export function bargainingScores() {
   });
 }
 
-export function votingScores(groups: readonly (readonly [number, readonly string[]])[]) {
-  const candidates = ["A", "B", "C"];
-  const majority = (a: string, b: string) => groups.reduce((sum, [count, order]) => sum + (order.indexOf(a) < order.indexOf(b) ? count : 0), 0);
-  const scores = candidates.map(name => ({
-    name,
-    plurality: groups.reduce((sum, [count, order]) => sum + (order[0] === name ? count : 0), 0),
-    copeland: candidates.filter(other => other !== name).reduce((sum, other) => sum + Math.sign(majority(name, other) - majority(other, name)), 0),
-    borda: groups.reduce((sum, [count, order]) => sum + count * (3 - order.indexOf(name)), 0),
-    condorcet: candidates.filter(other => other !== name).every(other => majority(name, other) > majority(other, name)),
-  }));
-  return { majority, scores };
-}
-
-export const cycleProfile = [[4, ["A", "B", "C"]], [6, ["B", "C", "A"]], [5, ["C", "A", "B"]]] as const;
-export const condorcetProfile = [[7, ["A", "B", "C"]], [4, ["B", "C", "A"]], [2, ["B", "A", "C"]]] as const;
 export const coalitionValues = [0, 3, 1, 10, 0, 8, 5, 18] as const;
 
 export function permutations(items: number[]): number[][] {

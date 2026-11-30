@@ -39,15 +39,19 @@ or verify them without writing using the same command with `--check`.
 `tests/academic-figures.test.ts` checks the original examples and reproducibility.
 The SVGs use local text and shapes and require no browser execution.
 
-Five optional article explorers cover Bayes, binary impurity, k-NN, neural-network
-forward propagation and Alpha–Beta search. Their native `<details>` panels retain
+Optional article explorers cover Bayes, binary impurity, k-NN, neural-network
+forward propagation, Alpha–Beta search, auction matrices, sequential auctions
+and social-choice rules. Their native `<details>` panels retain
 static explanations when JavaScript is unavailable. `frontend/study-loader.ts`
 loads the shared explorer module and stylesheet only when a panel is opened,
-including after PJAX navigation. Models live in `frontend/study-models.ts`, DOM
-controls in `frontend/study-explorers.ts`, and styles in
+including after PJAX navigation. Models live in `frontend/study-models.ts` and
+`frontend/ia-study-models.ts`; the latter is also shared by the static auction
+and voting figures. DOM controls live in `frontend/study-explorers.ts`, and styles in
 `frontend/study-explorers.css`. Rebuild the tracked `source/study/` outputs with
 `bun run build:runtime`; `tests/study-visuals.test.ts` checks the examples, boundary
-cases and controls. These components use no external service or runtime framework.
+cases and controls. `tests/ia-study-visuals.test.ts` compares the IA examples
+with the public article tables and enumerates deviations and two-round paths.
+These components use no external service or runtime framework.
 
 ## Maintenance
 

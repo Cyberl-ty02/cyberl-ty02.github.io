@@ -1,4 +1,5 @@
 import { alphaBetaTrace, bayes, classifyNeighbours, forwardPass, gameLayout, impurity, trainingPoints } from "./study-models.ts";
+import { auctionBids, auctionMatrix, auctionUtilities, auctionValues, sequentialAuction, sequentialOptima, sequentialValue, votingOutcome, votingProfiles, votingRules } from "./ia-study-models.ts";
 
 function html<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, content = "") {
   const node = parent.ownerDocument.createElement(tag);
@@ -284,9 +285,204 @@ function showAlphaBeta(panel: HTMLElement) {
   update();
 }
 
+function dataTable(panel: HTMLElement, caption: string, headings: readonly string[]) {
+  const table = html(panel, "table");
+  table.className = "study-data-table";
+  html(table, "caption", caption);
+  const header = html(html(table, "thead"), "tr");
+  headings.forEach(value => { html(header, "th", value).scope = "col"; });
+  return { table, body: html(table, "tbody") };
+}
+
+function showAuctionMatrix(panel: HTMLElement) {
+  const row = controls(panel);
+  const priority = select(row, "确定性平局规则", ["A 优先", "B 优先"]);
+  const a = select(row, "A 报价（行）", auctionBids.map(String));
+  const b = select(row, "B 报价（列）", auctionBids.map(String));
+  const toggles = html(panel, "div");
+  toggles.className = "study-toggles";
+  const marks = ["A 最佳回应", "B 最佳回应", "NE", "EF", "NE / EF 交集"].map(title => {
+    const label = html(toggles, "label");
+    const input = html(label, "input");
+    input.type = "checkbox";
+    input.checked = true;
+    label.append(" " + title);
+    return input;
+  });
+  html(panel, "p", "二价支付；估值 vA=3、vB=8。单下划线：A 最佳回应；双下划线：B 最佳回应；★：NE；◆：EF。勾选仅控制标记，所有单元格均可选择。");
+  const { table, body } = dataTable(panel, "", ["A ↓ / B →", ...auctionBids.map(String)]);
+  table.classList.add("study-auction-matrix");
+  const caption = table.querySelector("caption")!;
+  const cells = auctionBids.map(aBid => {
+    const tr = html(body, "tr");
+    html(tr, "th", String(aBid)).scope = "row";
+    return auctionBids.map(bBid => {
+      const td = html(tr, "td");
+      const control = button(td, "", () => { a.value = String(aBid); b.value = String(bBid); update(); });
+      control.className = "study-cell";
+      const pair = html(control, "span");
+      const values = html(pair, "span");
+      const symbols = html(control, "span");
+      symbols.className = "study-cell-symbols";
+      symbols.setAttribute("aria-hidden", "true");
+      return { control, pair, values, symbols };
+    });
+  });
+  const out = status(panel);
+  const detail = html(panel, "p");
+  detail.className = "study-returns";
+  function reset() {
+    priority.selectedIndex = 0;
+    a.value = "3";
+    b.value = "8";
+    marks.forEach(input => { input.checked = true; });
+    update();
+  }
+  function update() {
+    const tie = priority.selectedIndex === 0 ? "A" : "B";
+    const matrix = auctionMatrix(tie);
+    caption.textContent = `平局优先 ${tie}；每格为 (UA,UB)，点击选择报价组合。`;
+    matrix.forEach((values, i) => values.forEach((cell, j) => {
+      const target = cells[i]![j]!;
+      const both = cell.ne && cell.ef && marks[4]!.checked;
+      const ne = (cell.ne && marks[2]!.checked) || both;
+      const ef = (cell.ef && marks[3]!.checked) || both;
+      const selected = cell.a === Number(a.value) && cell.b === Number(b.value);
+      target.values.textContent = `(${cell.utilities[0]},${cell.utilities[1]})`;
+      target.pair.toggleAttribute("data-row-best", marks[0]!.checked && cell.rowBest);
+      target.values.toggleAttribute("data-column-best", marks[1]!.checked && cell.colBest);
+      target.control.classList.toggle("study-ne", ne);
+      target.control.classList.toggle("study-ef", ef);
+      target.control.setAttribute("aria-pressed", String(selected));
+      target.control.setAttribute("aria-label", `A 报价 ${cell.a}，B 报价 ${cell.b}；收益 ${cell.utilities.join("、")}`
+        + (cell.rowBest ? "；A 最佳回应" : "") + (cell.colBest ? "；B 最佳回应" : "")
+        + (cell.ne ? "；NE" : "") + (cell.ef ? "；EF" : ""));
+      target.symbols.textContent = (ne ? "★" : "") + (ef ? "◆" : "");
+    }));
+    const all = matrix.flat();
+    const selected = all.find(cell => cell.a === Number(a.value) && cell.b === Number(b.value))!;
+    out.textContent = `当前规则：${all.filter(cell => cell.ne).length} 个纯策略 NE，${all.filter(cell => cell.ef).length} 个 EF，`
+      + `交集 ${all.filter(cell => cell.ne && cell.ef).length} 个。选中 (${selected.a},${selected.b})：`
+      + `${selected.winner} 获胜，支付 ${selected.payment}；收益 (${selected.utilities.join(",")})；`
+      + (selected.ne ? "是 NE" : "不是 NE") + "，" + (selected.ef ? "是 EF。" : "不是 EF。");
+    detail.textContent = auctionValues.map((value, i) => `${"AB"[i]}：`
+      + `${value}×${selected.allocations[i]}−${selected.payments[i]}=${selected.utilities[i]}；`
+      + `交换到对方的分配与支付后为 ${value}×${selected.allocations[1 - i]}−${selected.payments[1 - i]}=${selected.swapped[i]}`
+      + `（${selected.utilities[i]! >= selected.swapped[i]! ? "不羡慕" : "羡慕"}）`).join("。") + "。";
+  }
+  button(row, "恢复原始案例", reset);
+  row.addEventListener("input", update);
+  toggles.addEventListener("input", update);
+  reset();
+}
+
+function showSequentialAuction(panel: HTMLElement) {
+  const optimum = sequentialOptima()[0]!;
+  const continuation = auctionUtilities().continuation100 / 100;
+  const row = controls(panel);
+  const first = slider(row, "第一轮整数报价 b₁", 0, 10, 1, optimum.b1);
+  const second = slider(row, "第二轮整数报价 b₂", 0, 10, 1, optimum.b2);
+  html(panel, "p", "两轮一价拍卖；v=9，平局不利；最高对手报价独立且外生。第二轮概率以首轮失败、到达第二轮为条件；完整路径概率还须乘首轮失败概率。");
+  const { doc, chart } = plot(panel, "0 0 480 210", "三条互斥完整路径的概率，总和为 100%");
+  const names = ["第一轮赢", "第二轮赢", "两轮均输"];
+  const bars = names.map((name, i) => {
+    const y = 40 + i * 60;
+    const bar = svg(doc, "rect", { x: 132, y: y - 18, height: 26, class: ["study-green", "study-blue", "study-orange"][i]! });
+    const label = svg(doc, "text", { x: 460, y, "text-anchor": "end" });
+    chart.append(svg(doc, "text", { x: 16, y }, name),
+      svg(doc, "rect", { x: 132, y: y - 18, width: 224, height: 26, class: "study-frame" }),
+      bar, label);
+    return { bar, label };
+  });
+  const out = status(panel);
+  const detail = html(panel, "p");
+  detail.className = "study-returns";
+  const update = () => {
+    const d = sequentialAuction(first.read(), second.read());
+    bars.forEach(({ bar, label }, i) => {
+      const probability = d.paths10000[i]! / 10000;
+      bar.setAttribute("width", String(224 * probability));
+      label.textContent = pct(probability);
+    });
+    out.textContent = `F₁(b₁)=${pct(d.firstWin / 100)}，F₂(b₂)=${pct(d.secondWin / 100)}。`
+      + names.map((name, i) => `${name} ${pct(d.paths10000[i]! / 10000)}`).join("；") + "。"
+      + `当前第二轮报价的条件期望效用 U₂(${d.b2})=${(d.conditional100 / 100).toFixed(2)}；`
+      + `优化后的续局值 V₂=${continuation.toFixed(2)}（b₂=${optimum.b2}）。`
+      + `整个策略 EU(${d.b1},${d.b2})=${(d.value10000 / 10000).toFixed(2)}。`;
+    detail.textContent = `EU=${pct(d.firstWin / 100)}×(${sequentialValue}−${d.b1})`
+      + `+${pct((100 - d.firstWin) / 100)}×${pct(d.secondWin / 100)}×(${sequentialValue}−${d.b2})。`
+      + "只有第二轮也取最优报价时，才能把当前 U₂(b₂) 替换为 V₂；这里优化个人决策，不是在求多方 NE。";
+  };
+  button(row, "恢复最优策略", () => { first.reset(); second.reset(); update(); });
+  bind(row, update);
+}
+
+function showVoting(panel: HTMLElement) {
+  const row = controls(panel);
+  const profile = select(row, "原创偏好剖面", votingProfiles.map(p => p.label));
+  const rule = select(row, "计票规则", ["Plurality", "Copeland", "Borda"]);
+  const { body: ballots } = dataTable(panel, "当前剖面的全部选票", ["人数", "严格排序"]);
+  const { doc, chart } = plot(panel, "0 0 480 228", "候选人的原始分数，负分从零线向左延伸");
+  const { body: scores } = dataTable(panel, "当前规则的原始票数或分数", ["候选", "原始分数"]);
+  const out = status(panel);
+  const { body: pairs } = dataTable(panel, "成对多数关系（独立于所选计票规则）", ["对决", "票数", "胜者"]);
+  html(panel, "p", "固定破平顺序为 A → B → C。Plurality 只数第一名；Copeland 每场胜、负、平记 +1、−1、0；Borda 每票按 3、2、1 计分。不同规则的分数尺度不直接比较。");
+  function update() {
+    const groups = votingProfiles[profile.selectedIndex]!.groups;
+    const key = votingRules[rule.selectedIndex]!;
+    const d = votingOutcome(groups, key);
+    ballots.replaceChildren();
+    groups.forEach(([count, order]) => {
+      const tr = html(ballots, "tr");
+      html(tr, "td", String(count));
+      html(tr, "td", order.join(" ≻ "));
+    });
+    scores.replaceChildren();
+    chart.replaceChildren();
+    const values = d.scores.map(score => score[key]);
+    let low = Math.min(0, ...values), high = Math.max(0, ...values);
+    if (low === high) { low = -1; high = 1; }
+    const x = (value: number) => 76 + (value - low) / (high - low) * 320;
+    for (const tick of new Set([low, 0, high])) {
+      chart.append(svg(doc, "line", { x1: x(tick), x2: x(tick), y1: 25, y2: 184, class: "study-grid" }),
+        svg(doc, "text", { x: x(tick), y: 213, "text-anchor": "middle" }, String(tick)));
+    }
+    d.scores.forEach((score, i) => {
+      const value = score[key];
+      const y = 55 + i * 55;
+      chart.append(svg(doc, "text", { x: 23, y }, score.name),
+        svg(doc, "rect", {
+          x: x(Math.min(0, value)), y: y - 18, width: Math.abs(x(value) - x(0)), height: 26,
+          class: value < 0 ? "study-orange" : "study-blue", "data-score": value,
+        }),
+        svg(doc, "text", { x: 459, y, "text-anchor": "end" }, String(value)));
+      const tr = html(scores, "tr");
+      html(tr, "th", score.name).scope = "row";
+      html(tr, "td", String(value));
+    });
+    const condorcet = d.scores.find(score => score.condorcet)?.name ?? "不存在";
+    out.textContent = `原始排序：${d.ranks.map(group => group.join(" = ")).join(" > ")}；`
+      + `原始领先${d.leaders.length > 1 ? "并列" : "者"}：${d.leaders.join("、")}；`
+      + `按固定顺序处理平局后的赢家：${d.winner}。Condorcet 赢家：${condorcet}。`;
+    pairs.replaceChildren();
+    for (const [a, b] of [["A", "B"], ["A", "C"], ["B", "C"]] as const) {
+      const ab = d.majority(a, b), ba = d.majority(b, a);
+      const tr = html(pairs, "tr");
+      html(tr, "th", `${a} 对 ${b}`).scope = "row";
+      html(tr, "td", `${ab}:${ba}`);
+      html(tr, "td", ab === ba ? "并列" : ab > ba ? a : b);
+    }
+  }
+  button(row, "重置", () => { profile.selectedIndex = 1; rule.selectedIndex = 1; update(); });
+  profile.selectedIndex = 1;
+  rule.selectedIndex = 1;
+  bind(row, update);
+}
+
 const renderers = new Map([
   ["bayes", showBayes], ["entropy", showEntropy], ["knn", showKnn],
   ["mlp", showMlp], ["alpha-beta", showAlphaBeta],
+  ["auction-matrix", showAuctionMatrix], ["sequential-auction", showSequentialAuction], ["voting", showVoting],
 ]);
 
 export function enhanceStudy(root: HTMLDetailsElement): void {
