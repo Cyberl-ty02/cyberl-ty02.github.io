@@ -10,7 +10,6 @@ const endpoints = new Set([
   "https://connect.qq.com/widget/shareqq/index.html",
   "https://service.weibo.com/share/share.php",
   "https://www.facebook.com/sharer/sharer.php",
-  "https://twitter.com/intent/tweet",
   "https://bsky.app/intent/compose",
 ]);
 
@@ -50,8 +49,19 @@ export function readSharePayload(doc: Document, location: string): SharePayload 
     doc.querySelector<HTMLMetaElement>(`meta[property="${name}"]`)?.content ?? "";
   const candidate = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ||
     meta("og:url") || location;
-  const url = new URL(candidate, location);
+  let url = new URL(candidate, location);
   if (!["https:", "http:"].includes(url.protocol)) throw new Error("文章地址无效");
+  const articlePath = (pathname: string) => pathname.replace(/\/index\.html$/u, "/");
+  const currentPath = articlePath(new URL(location).pathname);
+  if (articlePath(url.pathname) !== currentPath) {
+    const currentMeta = new URL(meta("og:url") || location, location);
+    // The theme refreshes og:url during PJAX but can leave canonical behind.
+    if (["https:", "http:"].includes(currentMeta.protocol) &&
+        articlePath(currentMeta.pathname) === currentPath) {
+      url = currentMeta;
+      url.pathname = currentPath;
+    }
+  }
   url.hash = "";
   return { url: url.href, title: meta("og:title") || doc.title,
     summary: meta("og:description"), site: meta("og:site_name") };
