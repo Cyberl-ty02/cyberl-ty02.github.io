@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 690" role="img" aria-labelledby="title desc">
+<title id="title">帕累托有效与无羡慕是两项判断</title>
+<desc id="desc">有限菜单中，全给 A、全给 B 与分工均有效；均分、折中、分工均无羡慕。只有分工同时满足两项。浅蓝区域只表示无羡慕阈值，不是连续可行域。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="690" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">帕累托有效与无羡慕是两项判断</text>
+<text x="24" y="77" font-size="21" fill="#4c6074" text-anchor="start">仅显示案例一的 5 份有限报价。</text>
+<rect x="234" y="110" width="170" height="170" rx="8" fill="#e2efff" stroke="#2461a5" stroke-dasharray="7 5"/>
+<line x1="64" y1="450" x2="424" y2="450" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="64" y1="450" x2="64" y2="95" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="24" y="140" font-size="22" fill="#172b40" text-anchor="start">uB</text>
+<text x="450" y="478" font-size="22" fill="#4c6074" text-anchor="end">uA</text>
+<text x="64" y="478" font-size="20" fill="#4c6074" text-anchor="middle">0</text>
+<text x="50" y="450" font-size="20" fill="#4c6074" text-anchor="end">0</text>
+<text x="234" y="478" font-size="20" fill="#4c6074" text-anchor="middle">5</text>
+<text x="50" y="280" font-size="20" fill="#4c6074" text-anchor="end">5</text>
+<text x="404" y="478" font-size="20" fill="#4c6074" text-anchor="middle">10</text>
+<text x="50" y="110" font-size="20" fill="#4c6074" text-anchor="end">10</text>
+<rect x="57" y="103" width="14" height="14" fill="#fff" stroke="#29704e" stroke-width="2"/>
+<text x="79" y="140" font-size="21" fill="#29704e" text-anchor="start">全给 B</text>
+<circle cx="234" cy="280" r="8" fill="#fff" stroke="#4c6074" stroke-width="2"/>
+<circle cx="234" cy="280" r="3" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="177" y="272" font-size="21" fill="#4c6074" text-anchor="start">均分</text>
+<circle cx="268" cy="229" r="8" fill="#fff" stroke="#4c6074" stroke-width="2"/>
+<circle cx="268" cy="229" r="3" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="283" y="234" font-size="21" fill="#4c6074" text-anchor="start">折中</text>
+<rect x="295" y="171" width="14" height="14" fill="#fff" stroke="#29704e" stroke-width="2"/>
+<circle cx="302" cy="178" r="3" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="317" y="170" font-size="21" fill="#29704e" text-anchor="start">分工</text>
+<rect x="397" y="443" width="14" height="14" fill="#fff" stroke="#29704e" stroke-width="2"/>
+<text x="319" y="430" font-size="21" fill="#29704e" text-anchor="start">全给 A</text>
+<text x="24" y="512" font-size="22" fill="#29704e" text-anchor="start">□ 前沿报价：两端与分工</text>
+<text x="24" y="548" font-size="22" fill="#2461a5" text-anchor="start">● 蓝色中心点：无羡慕报价</text>
+<text x="24" y="584" font-size="20" fill="#4c6074" text-anchor="start">○ 均分、折中无羡慕，但被分工支配。</text>
+<text x="24" y="627" font-size="20" fill="#4c6074" text-anchor="start">浅蓝区域仅示 uA≥5、uB≥5 的阈值。</text>
+<text x="24" y="658" font-size="20" fill="#4c6074" text-anchor="start">点间不连线，不假设中间报价可行。</text>
+</svg>

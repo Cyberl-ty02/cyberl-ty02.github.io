@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 700" role="img" aria-labelledby="title desc">
+<title id="title">非零破裂点下，三个目标选谁</title>
+<desc id="desc">破裂点 1,6。功利主义选 R，总效用 21；平等主义选 Q，最低效用 10.05；纳什议价选 P，增益乘积 38。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="700" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">非零破裂点下，三个目标选谁</text>
+<text x="24" y="76" font-size="20" fill="#4c6074" text-anchor="start">破裂点 d=(1,6)，只比较个体理性报价。</text>
+<rect x="24" y="116" width="432" height="110" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="142" font-size="22" fill="#29704e" text-anchor="middle">纳什议价 → P：u=(9,10.75)</text>
+<text x="240" y="172" font-size="22" fill="#29704e" text-anchor="middle">效用增益 (8,4.75)</text>
+<text x="240" y="202" font-size="22" fill="#29704e" text-anchor="middle">(9−1)(10.75−6)=38</text>
+<rect x="24" y="262" width="432" height="110" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="288" font-size="22" fill="#2461a5" text-anchor="middle">平等主义 → Q：u=(10.2,10.05)</text>
+<text x="240" y="318" font-size="22" fill="#2461a5" text-anchor="middle">效用增益 (9.2,4.05)</text>
+<text x="240" y="348" font-size="22" fill="#2461a5" text-anchor="middle">min(10.2,10.05)=10.05</text>
+<rect x="24" y="408" width="432" height="110" rx="8" fill="#fff" stroke="#9b5229"/><text x="240" y="434" font-size="22" fill="#9b5229" text-anchor="middle">功利主义 → R：u=(12,9)</text>
+<text x="240" y="464" font-size="22" fill="#9b5229" text-anchor="middle">效用增益 (11,3)</text>
+<text x="240" y="494" font-size="22" fill="#9b5229" text-anchor="middle">12+9=21</text>
+<text x="24" y="570" font-size="20" fill="#4c6074" text-anchor="start">T=(8,8) 可接受，但三项目标都未达最高。</text>
+<text x="24" y="604" font-size="20" fill="#4c6074" text-anchor="start">B 独用时 uA=0 &lt; 1，不进入签约比较。</text>
+<text x="24" y="653" font-size="20" fill="#4c6074" text-anchor="start">分数各有尺度；纳什乘积比较效用增益。</text>
+</svg>

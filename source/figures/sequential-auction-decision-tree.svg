@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 863" role="img" aria-labelledby="title desc">
+<title id="title">两轮一价拍卖：先算续局再报价</title>
+<desc id="desc">估值 9，整数报价，平局不利，两轮对手最高报价独立外生。首轮报 2，赢的概率 0.4、效用 7；输后第二轮报 6，获胜概率 0.7、效用 3。完整路径概率 0.4、0.42、0.18，期望效用 4.06。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="863" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">两轮一价拍卖：先算续局再报价</text>
+<text x="24" y="76" font-size="21" fill="#4c6074" text-anchor="start">v=9；整数报价；平局对自己不利。</text>
+<rect x="100" y="110" width="280" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="136" font-size="22" fill="#2461a5" text-anchor="middle">第一轮选 b₁=2</text>
+<line x1="180" y1="160" x2="108" y2="221" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="300" y1="160" x2="356" y2="341" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="32" y="196" font-size="21" fill="#29704e" text-anchor="start">赢：F₁(2)=0.40</text>
+<rect x="24" y="235" width="240" height="80" rx="8" fill="#fff" stroke="#29704e"/><text x="144" y="261" font-size="22" fill="#29704e" text-anchor="middle">获胜后退出</text>
+<text x="144" y="291" font-size="22" fill="#29704e" text-anchor="middle">支付 2，净效用 7</text>
+<text x="28" y="334" font-size="20" fill="#29704e" text-anchor="start">完整路径概率 0.40</text>
+<text x="300" y="281" font-size="21" fill="#172b40" text-anchor="start">输：0.60</text>
+<rect x="168" y="366" width="288" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="312" y="392" font-size="22" fill="#2461a5" text-anchor="middle">第二轮选 b₂=6</text>
+<text x="312" y="422" font-size="22" fill="#2461a5" text-anchor="middle">续局 V₂=0.70×3=2.10</text>
+<line x1="230" y1="446" x2="130" y2="518" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="390" y1="446" x2="370" y2="518" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="30" y="485" font-size="21" fill="#29704e" text-anchor="start">赢：F₂(6)=0.70</text>
+<text x="337" y="485" font-size="21" fill="#172b40" text-anchor="start">输：0.30</text>
+<rect x="24" y="535" width="230" height="110" rx="8" fill="#fff" stroke="#29704e"/><text x="139" y="561" font-size="22" fill="#29704e" text-anchor="middle">支付 6，净效用 3</text>
+<text x="139" y="591" font-size="22" fill="#29704e" text-anchor="middle">完整概率 0.60×0.70</text>
+<text x="139" y="621" font-size="22" fill="#29704e" text-anchor="middle">=0.42</text>
+<rect x="286" y="535" width="170" height="110" rx="8" fill="#fff" stroke="#4c6074"/><text x="371" y="561" font-size="22" fill="#4c6074" text-anchor="middle">不支付，效用 0</text>
+<text x="371" y="591" font-size="22" fill="#4c6074" text-anchor="middle">完整概率</text>
+<text x="371" y="621" font-size="22" fill="#4c6074" text-anchor="middle">0.60×0.30=0.18</text>
+<text x="24" y="685" font-size="22" fill="#172b40" text-anchor="start">EU₁(2)=0.40×7+0.60×2.10</text>
+<text x="24" y="721" font-size="21" fill="#172b40" text-anchor="start">            =0.40×7+0.42×3+0.18×0</text>
+<text x="24" y="757" font-size="24" fill="#29704e" text-anchor="start">            =4.06</text>
+<text x="24" y="805" font-size="20" fill="#4c6074" text-anchor="start">概率相乘依赖两轮分布独立且外生。</text>
+<text x="24" y="835" font-size="20" fill="#4c6074" text-anchor="start">这是个人最优决策，不是多方序贯均衡。</text>
+</svg>
