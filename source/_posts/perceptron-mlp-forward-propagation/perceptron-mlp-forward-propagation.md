@@ -283,7 +283,11 @@ $$
 ![原案例 2–2–1 网络：输入 (1,0.5)，隐藏层输出 (0.75,0)，最终 Sigmoid 约为 0.5866](/figures/mlp-forward.svg)
 
 <details data-study-visual="mlp">
-<summary>交互 · 逐层查看前向传播</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">逐层查看前向传播</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>默认沿用原网络输入、ReLU 和 0.5 阈值。切换 ReLU 可以对照预激活与最终 Sigmoid 输出。</p>
 </details>
 

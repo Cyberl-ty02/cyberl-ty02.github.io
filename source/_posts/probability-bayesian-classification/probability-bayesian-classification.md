@@ -126,7 +126,11 @@ $$
 ![概率树：异常分支贡献 2.70% 的真警报，正常分支贡献 5.82% 的误报](/figures/bayes-alert-tree.svg)
 
 <details data-study-visual="bayes">
-<summary>交互 · 调整先验与警报率</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">调整先验与警报率</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>默认沿用巡检案例。先验 3%、灵敏度 90%、误报率 6%，正警报后验约为 31.69%。</p>
 </details>
 

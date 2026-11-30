@@ -115,7 +115,11 @@ $M$ 的完整值是 3，返回 4 只是上界。根已经有 8，所以即使 $M
 实际访问叶序为 $6,7,8,9,4$，共五次叶评估，比完整递归少两次。根值和根行动仍然正确。不可把所有子节点返回值都回填为“已算出的精确 Minimax 值”。
 
 <details data-study-visual="alpha-beta">
-<summary>交互 · 逐步检查 Alpha–Beta 搜索</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">逐步检查 Alpha–Beta 搜索</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>默认按 L、R、M 搜索。逐步展开可观察窗口、叶评估及截断后的上下界。</p>
 </details>
 

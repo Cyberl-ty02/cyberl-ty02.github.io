@@ -81,7 +81,11 @@ $$
 ![二分类熵和 Gini 曲线在 p=0.5 时分别达到 1 和 0.5](/figures/binary-impurity.svg)
 
 <details data-study-visual="entropy">
-<summary>交互 · 比较熵与 Gini 不纯度</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">比较熵与 Gini 不纯度</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>默认正负例各半。两条曲线在 p=0 和 p=1 时为零。</p>
 </details>
 

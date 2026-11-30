@@ -169,7 +169,11 @@ $$
 在**这个特定的双人二价模型**中，EF 条件还能推出 NE 条件，因此 EF 是 NE 的子集，逆向不成立。这是由当前机制与估值假设推出来的关系，不能扩张成所有博弈的定理。概念上，NE 检查可行的单边策略偏离，EF 检查结果之间的交叉效用；交换别人的结果通常并不是一个人能靠改报价实现的行动。
 
 <details data-study-visual="auction-matrix">
-<summary>交互：二价拍卖的最佳回应、NE 与 EF</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">二价拍卖的最佳回应、NE 与 EF</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>在同一有限报价集上切换确定性平局规则，选择单元格查看分配、支付与交叉效用。初始规则优先 A，有 10 个 NE、3 个 EF；切换后重新枚举全部偏离。上方矩阵和正文保留完整静态计算。</p>
 </details>
 
@@ -355,7 +359,11 @@ $$
 ![首轮报 2，失败后次轮报 6；三条完整路径概率为 0.40、0.42、0.18，加权效用为 4.06](/figures/sequential-auction-decision-tree.svg)
 
 <details data-study-visual="sequential-auction">
-<summary>交互：调整两轮报价，检查路径概率与期望效用</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">调整两轮报价，检查路径概率与期望效用</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>报价均为 0 到 10 的整数，分布与正文一致。区分当前第二轮报价的条件期望效用与优化后的续局值；最优策略为先报 2、失败后报 6，整体期望效用为 4.06。静态决策树与计算表不依赖 JavaScript。</p>
 </details>
 

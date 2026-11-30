@@ -1,5 +1,4 @@
 const explorerUrl = new URL("study-explorers.js", import.meta.url).href;
-const stylesheetUrl = new URL("study-explorers.css", import.meta.url).href;
 const selector = "details[data-study-visual][open]";
 
 export function installStudyLoader(doc: Document, win: Window & typeof globalThis) {
@@ -8,13 +7,6 @@ export function installStudyLoader(doc: Document, win: Window & typeof globalThi
     if (root.querySelector(".study-controls")) return;
     void import(explorerUrl).then(({ enhanceStudy }: typeof import("./study-explorers.ts")) => {
       if (!active || !root.isConnected || !root.open) return;
-      if (!doc.getElementById("study-explorers-style")) {
-        const link = doc.createElement("link");
-        link.id = "study-explorers-style";
-        link.rel = "stylesheet";
-        link.href = stylesheetUrl;
-        doc.head.append(link);
-      }
       enhanceStudy(root);
     }).catch(error => console.error("Unable to load study explorer", error));
   }
