@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 860" role="img" aria-labelledby="title desc">
+<title id="title">逆向归纳：并列最优必须保留</title>
+<desc id="desc">R 后选 x，L 后 u 和 v 并列。u,x 导致玩家 2 选 R、玩家 1 选 G；v,x 导致玩家 2 选 L、玩家 1 选 S。仅列两个纯策略 SPE，不穷举混合策略。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="860" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">逆向归纳：并列最优必须保留</text>
+<rect x="24" y="70" width="432" height="110" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="96" font-size="22" fill="#2461a5" text-anchor="middle">① 玩家 3：先比较收益的第三坐标</text>
+<text x="240" y="126" font-size="22" fill="#2461a5" text-anchor="middle">L 后：u 与 v 都得 4，保留两者</text>
+<text x="240" y="156" font-size="22" fill="#2461a5" text-anchor="middle">R 后：x 得 3 &gt; y 得 1，必须选 x</text>
+<line x1="240" y1="191" x2="240" y2="224" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="248" width="432" height="110" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="274" font-size="22" fill="#29704e" text-anchor="middle">分支一：玩家 3 完整计划 (u,x)</text>
+<text x="240" y="304" font-size="22" fill="#29704e" text-anchor="middle">② 玩家 2：L 得 2 &lt; R 得 3，选 R</text>
+<text x="240" y="334" font-size="22" fill="#29704e" text-anchor="middle">③ 玩家 1：S 得 3 &lt; G 得 4，选 G</text>
+<text x="36" y="380" font-size="22" fill="#29704e" text-anchor="start">纯 SPE：(G,R,(u,x))</text>
+<text x="36" y="414" font-size="21" fill="#172b40" text-anchor="start">实际路径 G → R → x，收益 (4,3,3)</text>
+<text x="36" y="446" font-size="20" fill="#4c6074" text-anchor="start">u 未到达，仍须是 L 后的最优行动。</text>
+<rect x="24" y="494" width="432" height="110" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="520" font-size="22" fill="#29704e" text-anchor="middle">分支二：玩家 3 完整计划 (v,x)</text>
+<text x="240" y="550" font-size="22" fill="#29704e" text-anchor="middle">② 玩家 2：L 得 5 &gt; R 得 3，选 L</text>
+<text x="240" y="580" font-size="22" fill="#29704e" text-anchor="middle">③ 玩家 1：S 得 3 &gt; G 得 2，选 S</text>
+<text x="36" y="626" font-size="22" fill="#29704e" text-anchor="start">纯 SPE：(S,L,(v,x))</text>
+<text x="36" y="660" font-size="21" fill="#172b40" text-anchor="start">实际路径只有 S，收益 (3,1,2)</text>
+<text x="36" y="692" font-size="20" fill="#4c6074" text-anchor="start">L、v、x 均未到达，计划仍须可信。</text>
+<text x="24" y="750" font-size="21" fill="#172b40" text-anchor="start">普通 NE 检查整局单边偏离；</text>
+<text x="24" y="783" font-size="20" fill="#172b40" text-anchor="start">SPE 还要求未到达子博弈中的 NE。</text>
+<text x="24" y="824" font-size="20" fill="#4c6074" text-anchor="start">仅列纯 SPE；L 后混合的情形不在图内。</text>
+</svg>

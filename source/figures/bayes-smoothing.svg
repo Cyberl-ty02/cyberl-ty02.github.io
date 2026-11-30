@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 210" role="img" aria-labelledby="title desc">
+<title id="title">加一平滑同时调整两项</title>
+<desc id="desc">I 类中 french=1 的概率由 0 变为 1/14，french=0 的概率由 1 变为 13/14。</desc>
+<style>
+text{font:19px system-ui,sans-serif;fill:#172b40;dominant-baseline:middle}
+.heading{font-size:23px;font-weight:700}.small{font-size:16px}.muted{fill:#4c6074}
+.node{fill:#fff;stroke:#667b91;stroke-width:2}
+.blue{fill:#e2efff;stroke:#2461a5}.green{fill:#e4f4eb;stroke:#29704e}.orange{fill:#fff0de;stroke:#9b5229;stroke-dasharray:6 4}
+.edge{stroke:#667b91;stroke-width:2;fill:none}.dashed{stroke-dasharray:7 4}.grid{stroke:#c3d0dd;stroke-width:1}
+</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9z" fill="#667b91"/></marker></defs>
+<rect width="660" height="210" rx="14" fill="#f4f8fc"/>
+<text x="330" y="32" class="heading" text-anchor="middle">对 I 类的 french 特征加一平滑</text><text x="125" y="90" class="small" text-anchor="middle">平滑前</text><text x="125" y="144" class="small" text-anchor="middle">平滑后</text><rect x="190" y="72" width="400" height="36" rx="4" fill="#e2efff" stroke="#2461a5"/><rect x="190" y="126" width="400" height="36" rx="4" fill="#e2efff" stroke="#2461a5"/><path d="M190 126h28.57v36H190z" fill="#29704e"/><text x="390" y="90" class="small" text-anchor="middle">french=0：12/12</text><text x="407" y="144" class="small" text-anchor="middle">french=0：13/14</text><text x="190" y="185" class="small" text-anchor="start">french=1：0/12 → 1/14（绿段）</text>
+</svg>

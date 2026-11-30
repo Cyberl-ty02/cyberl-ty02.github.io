@@ -182,3 +182,4 @@ additional_injections:
   after_footer: |
     <script defer type="module" src="/comments/comments.js?v=20261028-1"></script>
     <script defer type="module" src="/share/share.js?v=20261126-1"></script>
+    <script defer type="module" src="/study/study-loader.js"></script>

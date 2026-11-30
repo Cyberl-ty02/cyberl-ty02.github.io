@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 654" role="img" aria-labelledby="title desc">
+<title id="title">固定分布下，两种机制怎样选报价</title>
+<desc id="desc">估值为 9，平局不利。一价在报价 6 时达到唯一最大值 2.10；二价在报价 6 至 10 时均为 3.90。连线不代表连续报价模型。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="654" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">固定分布下，两种机制怎样选报价</text>
+<line x1="60" y1="423" x2="430" y2="423" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="47" y="423" font-size="20" fill="#4c6074" text-anchor="end">-1</text>
+<line x1="60" y1="365" x2="430" y2="365" stroke="#4c6074" stroke-width="2"/>
+<text x="47" y="365" font-size="20" fill="#4c6074" text-anchor="end">0</text>
+<line x1="60" y1="307" x2="430" y2="307" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="47" y="307" font-size="20" fill="#4c6074" text-anchor="end">1</text>
+<line x1="60" y1="249" x2="430" y2="249" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="47" y="249" font-size="20" fill="#4c6074" text-anchor="end">2</text>
+<line x1="60" y1="191" x2="430" y2="191" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="47" y="191" font-size="20" fill="#4c6074" text-anchor="end">3</text>
+<line x1="60" y1="133" x2="430" y2="133" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="47" y="133" font-size="20" fill="#4c6074" text-anchor="end">4</text>
+<line x1="60" y1="423" x2="60" y2="105" stroke="#4c6074" stroke-width="2"/>
+<text x="60" y="450" font-size="19" fill="#4c6074" text-anchor="middle">0</text>
+<text x="97" y="450" font-size="19" fill="#4c6074" text-anchor="middle">1</text>
+<text x="134" y="450" font-size="19" fill="#4c6074" text-anchor="middle">2</text>
+<text x="171" y="450" font-size="19" fill="#4c6074" text-anchor="middle">3</text>
+<text x="208" y="450" font-size="19" fill="#4c6074" text-anchor="middle">4</text>
+<text x="245" y="450" font-size="19" fill="#4c6074" text-anchor="middle">5</text>
+<text x="282" y="450" font-size="19" fill="#4c6074" text-anchor="middle">6</text>
+<text x="319" y="450" font-size="19" fill="#4c6074" text-anchor="middle">7</text>
+<text x="356" y="450" font-size="19" fill="#4c6074" text-anchor="middle">8</text>
+<text x="393" y="450" font-size="19" fill="#4c6074" text-anchor="middle">9</text>
+<text x="430" y="450" font-size="19" fill="#4c6074" text-anchor="middle">10</text>
+<polyline points="60,365 97,318.6 134,324.4 171,260.6 208,278 245,295.4 282,243.2 319,283.8 356,324.4 393,365 430,423" fill="none" stroke="#2461a5" stroke-width="2"/>
+<circle cx="60" cy="365" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="97" cy="318.6" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="134" cy="324.4" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="171" cy="260.6" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="208" cy="278" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="245" cy="295.4" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="282" cy="243.2" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="319" cy="283.8" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="356" cy="324.4" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="393" cy="365" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<circle cx="430" cy="423" r="4" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<polyline points="60,365 97,312.8 134,312.8 171,231.60000000000002 208,231.60000000000002 245,231.60000000000002 282,138.8 319,138.8 356,138.8 393,138.8 430,138.8" fill="none" stroke="#9b5229" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="60" cy="365" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="97" cy="312.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="134" cy="312.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="171" cy="231.60000000000002" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="208" cy="231.60000000000002" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="245" cy="231.60000000000002" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="282" cy="138.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="319" cy="138.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="356" cy="138.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="393" cy="138.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<circle cx="430" cy="138.8" r="4" fill="#fff" stroke="#9b5229" stroke-width="2"/>
+<text x="60" y="77" font-size="21" fill="#4c6074" text-anchor="start">期望效用</text>
+<text x="430" y="480" font-size="21" fill="#4c6074" text-anchor="end">自己的整数报价 b</text>
+<text x="92" y="113" font-size="20" fill="#9b5229" text-anchor="start">SP：6、7、8、9、10 并列最优</text>
+<text x="282" y="268" font-size="20" fill="#2461a5" text-anchor="start">FP：6 唯一最优</text>
+<line x1="282" y1="250.2" x2="322" y2="255" stroke="#2461a5" stroke-width="2"/>
+<text x="24" y="522" font-size="22" fill="#2461a5" text-anchor="start">● 实线：一价 FP，最大 2.10</text>
+<text x="24" y="556" font-size="22" fill="#9b5229" text-anchor="start">○ 虚线：二价 SP，最大 3.90</text>
+<text x="24" y="596" font-size="20" fill="#4c6074" text-anchor="start">仅比较给定对手报价分布的最佳回应。</text>
+<text x="24" y="626" font-size="20" fill="#4c6074" text-anchor="start">仅圆点是可行整数报价；连线辅助阅读。</text>
+</svg>

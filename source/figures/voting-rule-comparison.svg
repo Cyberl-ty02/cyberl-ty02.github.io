@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 765" role="img" aria-labelledby="title desc">
+<title id="title">同一组选票，三种规则如何选择</title>
+<desc id="desc">13 人剖面中，Plurality 分数 7,6,0，Copeland 为 2,0,-2，两者选 A；Borda 为 29,32,17，选 B。A 是 Condorcet 赢家。不同计分尺度不相互比较。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="765" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">同一组选票，三种规则如何选择</text>
+<text x="24" y="76" font-size="21" fill="#4c6074" text-anchor="start">同一剖面：7×ABC，4×BCA，2×BAC</text>
+<text x="24" y="112" font-size="20" fill="#29704e" text-anchor="start">A 两两胜出：对 B 为 7:6，对 C 为 9:4。</text>
+<rect x="24" y="150" width="432" height="140" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="40" y="177" font-size="22" fill="#2461a5" text-anchor="start">Plurality：只数第一名</text>
+<text x="76" y="217" font-size="23" fill="#29704e" text-anchor="middle">A：7</text>
+<text x="196" y="217" font-size="23" fill="#4c6074" text-anchor="middle">B：6</text>
+<text x="316" y="217" font-size="23" fill="#4c6074" text-anchor="middle">C：0</text>
+<text x="40" y="260" font-size="21" fill="#29704e" text-anchor="start">赢家 A，选中 Condorcet 赢家</text>
+<rect x="24" y="320" width="432" height="140" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="40" y="347" font-size="22" fill="#2461a5" text-anchor="start">Copeland：成对胜场减负场</text>
+<text x="76" y="387" font-size="23" fill="#29704e" text-anchor="middle">A：2</text>
+<text x="196" y="387" font-size="23" fill="#4c6074" text-anchor="middle">B：0</text>
+<text x="316" y="387" font-size="23" fill="#4c6074" text-anchor="middle">C：-2</text>
+<text x="40" y="430" font-size="21" fill="#29704e" text-anchor="start">赢家 A，选中 Condorcet 赢家</text>
+<rect x="24" y="490" width="432" height="140" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="40" y="517" font-size="22" fill="#2461a5" text-anchor="start">Borda：每票按 3、2、1 计分</text>
+<text x="76" y="557" font-size="23" fill="#4c6074" text-anchor="middle">A：29</text>
+<text x="196" y="557" font-size="23" fill="#29704e" text-anchor="middle">B：32</text>
+<text x="316" y="557" font-size="23" fill="#4c6074" text-anchor="middle">C：17</text>
+<text x="40" y="600" font-size="21" fill="#9b5229" text-anchor="start">赢家 B，未选 Condorcet 赢家 A</text>
+<text x="24" y="700" font-size="20" fill="#4c6074" text-anchor="start">三类分数的尺度不同，不作跨规则比大小。</text>
+<text x="24" y="732" font-size="20" fill="#4c6074" text-anchor="start">本剖面无领先并列，不依赖固定顺序破平。</text>
+</svg>

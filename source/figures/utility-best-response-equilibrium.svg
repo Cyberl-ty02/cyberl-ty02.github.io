@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 663" role="img" aria-labelledby="title desc">
+<title id="title">从偏好到均衡：每一步比较什么</title>
+<desc id="desc">偏好表示为效用，定义博弈后固定对手求最佳回应，交点为纳什均衡。支配比较是旁支，不是必要条件。主例 A 与 B 互不支配，却有 A,L 和 B,H 两个纯均衡。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="663" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">从偏好到均衡：每一步比较什么</text>
+<rect x="24" y="78" width="310" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="179" y="104" font-size="22" fill="#2461a5" text-anchor="middle">偏好表示</text>
+<text x="179" y="134" font-size="22" fill="#2461a5" text-anchor="middle">对确定结果排序</text>
+<line x1="179" y1="159" x2="179" y2="185" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="195" width="310" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="179" y="221" font-size="22" fill="#2461a5" text-anchor="middle">效用函数</text>
+<text x="179" y="251" font-size="22" fill="#2461a5" text-anchor="middle">用数值保留偏好顺序</text>
+<line x1="179" y1="276" x2="179" y2="302" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="312" width="310" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="179" y="338" font-size="22" fill="#2461a5" text-anchor="middle">策略式博弈</text>
+<text x="179" y="368" font-size="22" fill="#2461a5" text-anchor="middle">指定玩家、策略与收益</text>
+<line x1="179" y1="393" x2="179" y2="419" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="429" width="310" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="179" y="455" font-size="22" fill="#2461a5" text-anchor="middle">最佳回应</text>
+<text x="179" y="485" font-size="22" fill="#2461a5" text-anchor="middle">固定对手，比较自己的收益</text>
+<line x1="179" y1="510" x2="179" y2="536" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="546" width="310" height="80" rx="8" fill="#fff" stroke="#29704e"/><text x="179" y="572" font-size="22" fill="#29704e" text-anchor="middle">纳什均衡：互为最佳回应</text>
+<text x="179" y="602" font-size="22" fill="#29704e" text-anchor="middle">主例 (A,L)、(B,H)</text>
+<line x1="334" y1="352" x2="353" y2="352" stroke="#4c6074" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<rect x="355" y="310" width="105" height="140" rx="8" fill="#fff" stroke="#9b5229"/><text x="407.5" y="336" font-size="22" fill="#9b5229" text-anchor="middle">支配比较</text>
+<text x="407.5" y="366" font-size="22" fill="#9b5229" text-anchor="middle">是旁支</text>
+<text x="407.5" y="396" font-size="22" fill="#9b5229" text-anchor="middle">A 与 B</text>
+<text x="407.5" y="426" font-size="22" fill="#9b5229" text-anchor="middle">互不支配</text>
+</svg>

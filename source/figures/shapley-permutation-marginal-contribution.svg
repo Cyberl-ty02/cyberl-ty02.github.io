@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 660" role="img" aria-labelledby="title desc">
+<title id="title">Shapley 值平均的是加入顺序</title>
+<desc id="desc">六个排列，各列始终按 A,B,C 对齐。边际贡献合计 49,34,25，除以 6 得 Shapley 值，总和 18。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="660" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">Shapley 值平均的是加入顺序</text>
+<text x="24" y="76" font-size="21" fill="#4c6074" text-anchor="start">TU 价值博弈：六个加入顺序等概率。</text>
+<text x="60" y="124" font-size="23" fill="#2461a5" text-anchor="middle">顺序</text>
+<text x="190" y="124" font-size="23" fill="#2461a5" text-anchor="middle">ΔA</text>
+<text x="300" y="124" font-size="23" fill="#2461a5" text-anchor="middle">ΔB</text>
+<text x="410" y="124" font-size="23" fill="#2461a5" text-anchor="middle">ΔC</text>
+<line x1="24" y1="199" x2="456" y2="199" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="174" font-size="22" fill="#4c6074" text-anchor="middle">ABC</text>
+<text x="190" y="174" font-size="23" fill="#172b40" text-anchor="middle">3</text>
+<text x="300" y="174" font-size="23" fill="#172b40" text-anchor="middle">7</text>
+<text x="410" y="174" font-size="23" fill="#172b40" text-anchor="middle">8</text>
+<line x1="24" y1="249" x2="456" y2="249" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="224" font-size="22" fill="#4c6074" text-anchor="middle">ACB</text>
+<text x="190" y="224" font-size="23" fill="#172b40" text-anchor="middle">3</text>
+<text x="300" y="224" font-size="23" fill="#172b40" text-anchor="middle">10</text>
+<text x="410" y="224" font-size="23" fill="#172b40" text-anchor="middle">5</text>
+<line x1="24" y1="299" x2="456" y2="299" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="274" font-size="22" fill="#4c6074" text-anchor="middle">BAC</text>
+<text x="190" y="274" font-size="23" fill="#172b40" text-anchor="middle">9</text>
+<text x="300" y="274" font-size="23" fill="#172b40" text-anchor="middle">1</text>
+<text x="410" y="274" font-size="23" fill="#172b40" text-anchor="middle">8</text>
+<line x1="24" y1="349" x2="456" y2="349" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="324" font-size="22" fill="#4c6074" text-anchor="middle">BCA</text>
+<text x="190" y="324" font-size="23" fill="#172b40" text-anchor="middle">13</text>
+<text x="300" y="324" font-size="23" fill="#172b40" text-anchor="middle">1</text>
+<text x="410" y="324" font-size="23" fill="#172b40" text-anchor="middle">4</text>
+<line x1="24" y1="399" x2="456" y2="399" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="374" font-size="22" fill="#4c6074" text-anchor="middle">CAB</text>
+<text x="190" y="374" font-size="23" fill="#172b40" text-anchor="middle">8</text>
+<text x="300" y="374" font-size="23" fill="#172b40" text-anchor="middle">10</text>
+<text x="410" y="374" font-size="23" fill="#172b40" text-anchor="middle">0</text>
+<line x1="24" y1="449" x2="456" y2="449" stroke="#d5dfe9" stroke-width="2"/>
+<text x="60" y="424" font-size="22" fill="#4c6074" text-anchor="middle">CBA</text>
+<text x="190" y="424" font-size="23" fill="#172b40" text-anchor="middle">13</text>
+<text x="300" y="424" font-size="23" fill="#172b40" text-anchor="middle">5</text>
+<text x="410" y="424" font-size="23" fill="#172b40" text-anchor="middle">0</text>
+<text x="24" y="505" font-size="21" fill="#172b40" text-anchor="start">每列合计：49、34、25；分别除以 6。</text>
+<text x="24" y="545" font-size="22" fill="#29704e" text-anchor="start">φ = (49/6，17/3，25/6)，合计 18。</text>
+<text x="24" y="590" font-size="20" fill="#4c6074" text-anchor="start">每行按加入过程计增量，合计均为 18。</text>
+<text x="24" y="624" font-size="20" fill="#4c6074" text-anchor="start">等权的是 6 个排列，不是 4 个前驱子集。</text>
+</svg>

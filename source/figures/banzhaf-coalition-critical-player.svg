@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 929" role="img" aria-labelledby="title desc">
+<title id="title">Banzhaf：先说明平均与归一化</title>
+<desc id="desc">上半图是 TU 博弈的等权前驱子集边际贡献，下半图是独立加权投票案例。原始 swing 次数 5,3,1,1，概率型分母 8、归一化分母 10，区别于排列模型的 pivotal 计数。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="929" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">Banzhaf：先说明平均与归一化</text>
+<text x="24" y="76" font-size="21" fill="#2461a5" text-anchor="start">① 三人 TU 博弈：每人有 4 个前驱子集</text>
+<rect x="24" y="112" width="432" height="110" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="138" font-size="22" fill="#2461a5" text-anchor="middle">A：3、9、8、13 → 平均 33/4</text>
+<text x="240" y="168" font-size="22" fill="#2461a5" text-anchor="middle">B：1、7、5、10 → 平均 23/4</text>
+<text x="240" y="198" font-size="22" fill="#2461a5" text-anchor="middle">C：0、5、4、8 → 平均 17/4</text>
+<text x="24" y="252" font-size="22" fill="#4c6074" text-anchor="start">β 合计 73/4，不强行调整成 18。</text>
+<text x="24" y="314" font-size="21" fill="#2461a5" text-anchor="start">② 另一个案例：[8;5,3,2,1] 加权投票</text>
+<text x="24" y="355" font-size="20" fill="#172b40" text-anchor="start">移除 critical 成员后，获胜联盟会失败。</text>
+<text x="24" y="390" font-size="20" fill="#172b40" text-anchor="start">例如 AB 权重为 8，A、B 都是 critical。</text>
+<text x="53" y="450" font-size="20" fill="#2461a5" text-anchor="middle">玩家</text>
+<text x="150" y="450" font-size="20" fill="#2461a5" text-anchor="middle">原始 η</text>
+<text x="274" y="450" font-size="20" fill="#2461a5" text-anchor="middle">概率型 η/8</text>
+<text x="400" y="450" font-size="20" fill="#2461a5" text-anchor="middle">归一化 η/10</text>
+<text x="53" y="500" font-size="23" fill="#4c6074" text-anchor="middle">A</text>
+<text x="150" y="500" font-size="23" fill="#172b40" text-anchor="middle">5</text>
+<text x="274" y="500" font-size="23" fill="#172b40" text-anchor="middle">5/8</text>
+<text x="400" y="500" font-size="23" fill="#172b40" text-anchor="middle">5/10</text>
+<text x="53" y="548" font-size="23" fill="#4c6074" text-anchor="middle">B</text>
+<text x="150" y="548" font-size="23" fill="#172b40" text-anchor="middle">3</text>
+<text x="274" y="548" font-size="23" fill="#172b40" text-anchor="middle">3/8</text>
+<text x="400" y="548" font-size="23" fill="#172b40" text-anchor="middle">3/10</text>
+<text x="53" y="596" font-size="23" fill="#4c6074" text-anchor="middle">C</text>
+<text x="150" y="596" font-size="23" fill="#172b40" text-anchor="middle">1</text>
+<text x="274" y="596" font-size="23" fill="#172b40" text-anchor="middle">1/8</text>
+<text x="400" y="596" font-size="23" fill="#172b40" text-anchor="middle">1/10</text>
+<text x="53" y="644" font-size="23" fill="#4c6074" text-anchor="middle">D</text>
+<text x="150" y="644" font-size="23" fill="#172b40" text-anchor="middle">1</text>
+<text x="274" y="644" font-size="23" fill="#172b40" text-anchor="middle">1/8</text>
+<text x="400" y="644" font-size="23" fill="#172b40" text-anchor="middle">1/10</text>
+<text x="24" y="705" font-size="21" fill="#172b40" text-anchor="start">合计：10 次；概率型 5/4；归一化 1。</text>
+<text x="24" y="756" font-size="21" fill="#29704e" text-anchor="start">排列中首次越过门槛者才叫 pivotal。</text>
+<text x="24" y="793" font-size="20" fill="#29704e" text-anchor="start">Shapley–Shubik 用 24 个排列作分母：</text>
+<text x="24" y="830" font-size="20" fill="#29704e" text-anchor="start">(14,6,2,2)/24 = (7/12,1/4,1/12,1/12)</text>
+<text x="24" y="885" font-size="20" fill="#4c6074" text-anchor="start">前驱子集与加入排列是不同的等权模型。</text>
+</svg>

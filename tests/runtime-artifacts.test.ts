@@ -20,6 +20,24 @@ describe("runtime artifact manifest", () => {
       })),
     ).toEqual([
       {
+        source: "frontend/study-loader.ts",
+        output: "source/study/study-loader.js",
+        target: "browser",
+        format: "esm",
+      },
+      {
+        source: "frontend/study-explorers.ts",
+        output: "source/study/study-explorers.js",
+        target: "browser",
+        format: "esm",
+      },
+      {
+        source: "frontend/study-explorers.css",
+        output: "source/study/study-explorers.css",
+        target: "browser",
+        format: "css",
+      },
+      {
         source: "frontend/share.ts",
         output: "source/share/share.js",
         target: "browser",

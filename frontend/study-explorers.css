@@ -1,0 +1,71 @@
+.study-controls {
+  padding-block: .75rem;
+  display: grid;
+  gap: .8rem;
+}
+.study-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem 1.1rem;
+}
+.study-fields label {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: .25rem;
+  min-width: 0;
+}
+.study-fields input,
+.study-fields select {
+  width: 100%;
+  margin: 0;
+  font: inherit;
+}
+.study-fields input[type="range"] { min-height: 2.5rem; }
+.study-fields button,
+.study-fields select {
+  font: inherit;
+  min-height: 2.5rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  padding: .15rem .55rem;
+}
+.study-fields select option {
+  color: #172b40;
+  background: #f4f8fc;
+}
+.study-fields button:disabled {
+  opacity: .6;
+}
+.study-fields :is(input, select, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.study-plot {
+  display: block;
+  width: min(100%, 36rem);
+  height: auto;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: .65rem;
+  background: #f4f8fc;
+}
+.study-plot text { fill: #172b40; font: 18px system-ui, sans-serif; }
+.study-plot .study-green { fill: #29704e; }
+.study-plot .study-blue { fill: #2461a5; }
+.study-plot .study-orange { fill: #a14b25; }
+.study-plot .study-frame, .study-plot .study-grid { fill: none; stroke: #667b91; }
+.study-plot .study-grid.cursor { stroke-width: 2; }
+.study-plot .study-curve { fill: none; stroke: #2461a5; stroke-width: 3; }
+.study-plot .study-curve.alternate { stroke: #29704e; stroke-dasharray: 8 5; }
+.study-plot .study-radius { fill: #e2efff; fill-opacity: .45; stroke: #2461a5; stroke-dasharray: 7 4; }
+.study-plot .study-ring, .study-plot .study-query { fill: none; stroke: #172b40; stroke-width: 2; }
+.study-plot .study-neutral { fill: white; stroke: #667b91; }
+.study-plot .study-pale-blue { fill: #e2efff; stroke: #2461a5; }
+.study-plot .study-pale-blue.current { stroke-width: 4; }
+.study-plot .study-pale-green { fill: #e4f4eb; stroke: #29704e; }
+.study-plot .study-pruned, .study-plot .study-pruned-edge { fill: #fff0de; stroke: #9b5229; stroke-dasharray: 6 4; }
+.study-controls .study-output { display: block; color: inherit; overflow-wrap: anywhere; }
+.study-controls .study-returns { margin: 0; }

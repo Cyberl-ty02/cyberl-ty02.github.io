@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 588" role="img" aria-labelledby="title desc">
+<title id="title">先看谁赢，再应用支付规则</title>
+<desc id="desc">同一报价 b=74，估值 v=86，其他最高报价 m=61，严格高于对手所以获胜。一价支付 74、效用 12；二价支付 61、效用 25。例子不是均衡计算。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="588" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">先看谁赢，再应用支付规则</text>
+<text x="24" y="76" font-size="21" fill="#4c6074" text-anchor="start">固定同一报价：v=86，b=74，m=61。</text>
+<rect x="24" y="114" width="432" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="140" font-size="22" fill="#2461a5" text-anchor="middle">① 分配：74 &gt; 61，两种机制中自己都赢</text>
+<line x1="240" y1="168" x2="240" y2="203" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="225" width="432" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="251" font-size="22" fill="#2461a5" text-anchor="middle">② 第一价格：付自己的报价 74</text>
+<text x="240" y="281" font-size="22" fill="#2461a5" text-anchor="middle">净效用 86−74=12</text>
+<rect x="24" y="347" width="432" height="80" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="373" font-size="22" fill="#29704e" text-anchor="middle">② 第二价格：付其他最高报价 61</text>
+<text x="240" y="403" font-size="22" fill="#29704e" text-anchor="middle">净效用 86−61=25</text>
+<text x="24" y="486" font-size="20" fill="#4c6074" text-anchor="start">落败均不支付，效用为 0；此例没有平局。</text>
+<text x="24" y="521" font-size="20" fill="#4c6074" text-anchor="start">这是固定报价的机制对照，不是均衡报价。</text>
+<text x="24" y="556" font-size="20" fill="#4c6074" text-anchor="start">第二高报价不等于第二高真实估值。</text>
+</svg>

@@ -78,6 +78,13 @@ $$
 
 纯节点的 Gini 为 0，二分类在 $p=1/2$ 时最大为 $1/2$；$K$ 类均匀分布的值为 $(K-1)/K$。熵和 Gini 都偏向更纯的子节点，但二者的数值尺度和更新方式不同。
 
+![二分类熵和 Gini 曲线在 p=0.5 时分别达到 1 和 0.5](/figures/binary-impurity.svg)
+
+<details data-study-visual="entropy">
+<summary>交互 · 比较熵与 Gini 不纯度</summary>
+<p>默认正负例各半。两条曲线在 p=0 和 p=1 时为零。</p>
+</details>
+
 ## 原始案例：虚拟文献归档数据
 
 类别 $P$ 表示“长期保存”，$S$ 表示“进入普通书架”。三项特征为：
@@ -237,17 +244,9 @@ $$
 
 完整树可写成：
 
-```text
-era
-├─ old → [P]
-└─ new
-   ├─ digital → [S]
-   └─ paper
-      ├─ catalog → [S]
-      └─ essay → [P]
-```
+![文献归档 ID3 树：era=new 先按 content 划分，essay 再按 carrier 划分](/figures/id3-archive-tree.svg)
 
-若算法在 `era=new, carrier=paper` 时提前停止，该节点有 2 个 $P$、2 个 $S$。此时必须声明 tie-breaking convention，例如“票数相同取字典序较小类别”或业务规则优先 $P$。树分裂与最终标签平票是两层不同规则。
+若改用 `carrier` 划分，并在 `era=new, carrier=paper` 时提前停止，该节点有 2 个 $P$、2 个 $S$。此时必须声明 tie-breaking convention，例如“票数相同取字典序较小类别”或业务规则优先 $P$。树分裂与最终标签平票是两层不同规则。
 
 “零信息增益就停止”不是所有 ID3 实现都采用的统一停止条件。实现可能有最小样本数、最大深度、特征耗尽、增益阈值等不同策略；应描述具体约定，而非把一种实现当成理论定义。
 
