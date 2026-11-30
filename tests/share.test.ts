@@ -44,13 +44,19 @@ describe("share link contracts", () => {
       if (platform.name === "Bluesky") expect(url.searchParams.get("text")).toBe(shareText(data));
       else {
         expect(url.searchParams.get(platform.name === "Facebook" ? "u" : "url")).toBe(data.url);
-        if (platform.name !== "Facebook") expect(url.searchParams.get(platform.name === "X / Twitter" ? "text" : "title")).toBe(data.title);
+        if (platform.name !== "Facebook") expect(url.searchParams.get("title")).toBe(data.title);
       }
       expect(url.hash).toBe("");
     }
   });
   test("does not navigate to injected or obsolete arbitrary endpoints", () => {
-    for (const template of ["javascript:alert(1)", "https://example.com/?url=$URL", "http://twitter.com/intent/tweet?text=$TITLE"]) {
+    expect(config.share.platforms.some(platform => /twitter|x\.com/iu.test(platform.name + platform.link + platform.icon))).toBeFalse();
+    for (const template of [
+      "javascript:alert(1)", "https://example.com/?url=$URL",
+      "http://twitter.com/intent/tweet?text=$TITLE",
+      "https://twitter.com/intent/tweet?text=$TITLE&url=$URL",
+      "https://x.com/intent/tweet?text=$TITLE&url=$URL",
+    ]) {
       expect(() => expandShareUrl(template, data)).toThrow();
     }
   });
@@ -78,6 +84,16 @@ describe("theme share adapter", () => {
     s.click("微博");
     expect(new URL(s.opened[1]!).searchParams.get("url")).toBe("https://kagaranakaki.top/posts/second/");
     expect(s.opened).toHaveLength(2); s.stop();
+  });
+  test("uses current PJAX metadata when the theme leaves the preceding canonical link behind", () => {
+    const s = setup();
+    const canonical = s.doc.createElement("link"); canonical.rel = "canonical";
+    canonical.href = "https://kagaranakaki.top/posts/previous/"; s.doc.head.append(canonical);
+    s.doc.querySelector<HTMLMetaElement>('meta[property="og:url"]')!.content = "https://kagaranakaki.top/posts/first/index.html";
+    s.window.dispatchEvent(new (s.window as unknown as { Event: typeof Event }).Event("pjax:complete"));
+    s.click("微博");
+    expect(new URL(s.opened[0]!).searchParams.get("url")).toBe("https://kagaranakaki.top/posts/first/");
+    expect(s.opened).toHaveLength(1); s.stop();
   });
   test("Bilibili uses an explicit copy-and-compose flow, never an invented prefill API", () => {
     const s = setup(); s.click("B站动态");
