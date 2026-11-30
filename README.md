@@ -33,6 +33,12 @@ The standard TypeScript, test, and content checks can be run separately with
 `bun run check`. Additional maintenance contracts are documented in
 [`AGENTS.md`](AGENTS.md).
 
+Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
+generated game-theory figures with `bun run tools/generate-academic-figures.ts`,
+or verify them without writing using the same command with `--check`.
+`tests/academic-figures.test.ts` checks the original examples and reproducibility.
+The SVGs use local text and shapes and require no browser execution.
+
 ## Maintenance
 
 This repository was created from

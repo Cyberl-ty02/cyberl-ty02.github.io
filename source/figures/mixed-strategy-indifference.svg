@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 804" role="img" aria-labelledby="title desc">
+<title id="title">无差异条件确定的是对手的概率</title>
+<desc id="desc">行玩家无差异解出列玩家概率 q=5/9，收益 8/3；列玩家无差异解出行玩家概率 p=4/7，收益 15/7。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="804" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">无差异条件确定的是对手的概率</text>
+<text x="24" y="78" font-size="22" fill="#172b40" text-anchor="start">行玩家：给定 q=Pr(X)</text>
+<line x1="62" y1="323" x2="412" y2="323" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="323" font-size="19" fill="#4c6074" text-anchor="end">0</text>
+<line x1="62" y1="263" x2="412" y2="263" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="263" font-size="19" fill="#4c6074" text-anchor="end">2</text>
+<line x1="62" y1="203" x2="412" y2="203" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="203" font-size="19" fill="#4c6074" text-anchor="end">4</text>
+<line x1="62" y1="143" x2="412" y2="143" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="143" font-size="19" fill="#4c6074" text-anchor="end">6</text>
+<line x1="62" y1="323" x2="412" y2="323" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="323" x2="62" y2="143" stroke="#4c6074" stroke-width="2"/>
+<text x="62" y="348" font-size="20" fill="#4c6074" text-anchor="middle">0</text>
+<text x="237" y="348" font-size="20" fill="#4c6074" text-anchor="middle">0.5</text>
+<text x="412" y="348" font-size="20" fill="#4c6074" text-anchor="middle">1</text>
+<line x1="62" y1="143" x2="412" y2="323" stroke="#2461a5" stroke-width="2"/>
+<text x="24" y="115" font-size="20" fill="#2461a5" text-anchor="start">实线：F，6−6q</text>
+<line x1="62" y1="293" x2="412" y2="203" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="236" y="115" font-size="20" fill="#9b5229" text-anchor="start">虚线：R，1+3q</text>
+<line x1="256.44444444444446" y1="243" x2="256.44444444444446" y2="323" stroke="#4c6074" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="256.44444444444446" cy="243" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="420" y="348" font-size="22" fill="#172b40" text-anchor="start">q</text>
+<text x="24" y="386" font-size="22" fill="#29704e" text-anchor="start">q=5/9 使行玩家无差异，收益 8/3。</text>
+<text x="24" y="444" font-size="22" fill="#172b40" text-anchor="start">列玩家：给定 p=Pr(F)</text>
+<line x1="62" y1="689" x2="412" y2="689" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="689" font-size="19" fill="#4c6074" text-anchor="end">0</text>
+<line x1="62" y1="629" x2="412" y2="629" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="629" font-size="19" fill="#4c6074" text-anchor="end">2</text>
+<line x1="62" y1="569" x2="412" y2="569" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="569" font-size="19" fill="#4c6074" text-anchor="end">4</text>
+<line x1="62" y1="509" x2="412" y2="509" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48" y="509" font-size="19" fill="#4c6074" text-anchor="end">6</text>
+<line x1="62" y1="689" x2="412" y2="689" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="689" x2="62" y2="509" stroke="#4c6074" stroke-width="2"/>
+<text x="62" y="714" font-size="20" fill="#4c6074" text-anchor="middle">0</text>
+<text x="237" y="714" font-size="20" fill="#4c6074" text-anchor="middle">0.5</text>
+<text x="412" y="714" font-size="20" fill="#4c6074" text-anchor="middle">1</text>
+<line x1="62" y1="659" x2="412" y2="599" stroke="#2461a5" stroke-width="2"/>
+<text x="24" y="481" font-size="20" fill="#2461a5" text-anchor="start">实线：X，1+2p</text>
+<line x1="62" y1="539" x2="412" y2="689" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="236" y="481" font-size="20" fill="#9b5229" text-anchor="start">虚线：Y，5−5p</text>
+<line x1="262" y1="624.7142857142858" x2="262" y2="689" stroke="#4c6074" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="262" cy="624.7142857142858" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="420" y="714" font-size="22" fill="#172b40" text-anchor="start">p</text>
+<text x="24" y="752" font-size="22" fill="#29704e" text-anchor="start">p=4/7 使列玩家无差异，收益 15/7。</text>
+</svg>
