@@ -128,7 +128,11 @@ $A$ 两场全胜，是唯一的 Condorcet 赢家。Copeland 分数是 $(2,0,-2)$
 ![另一个 13 人剖面：Plurality、Copeland 选 Condorcet 赢家 A，Borda 选 B；各类计分尺度不直接比较](/figures/voting-rule-comparison.svg)
 
 <details data-study-visual="voting">
-<summary>交互：在原创剖面上比较三种投票规则</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">在原创剖面上比较三种投票规则</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>切换本文的 12 人、15 人与 13 人剖面，对照原始分数、并列、固定顺序 A、B、C 处理后的赢家及成对多数关系。Copeland 允许负分；上方表格和静态图保留完整案例。</p>
 </details>
 

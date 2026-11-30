@@ -121,6 +121,22 @@ describe("article visualisation controls", () => {
     return { dom, root };
   }
 
+  test("every public interactive panel exposes a prominent native disclosure affordance", async () => {
+    let panels = 0;
+    for await (const path of new Bun.Glob("source/_posts/**/*.md").scan(".")) {
+      const source = await Bun.file(path).text();
+      for (const block of source.match(/<details\s+data-study-visual="[^"]+"[\s\S]*?<\/details>/g) ?? []) {
+        panels += 1;
+        expect(block).toContain('class="study-summary-icon"');
+        expect(block).toContain('class="study-summary-eyebrow">可交互演示</span>');
+        expect(block).toContain('class="study-summary-title">');
+        expect(block).toContain('class="study-summary-action"');
+        expect(block).not.toMatch(/<summary>\s*交互[：·]/);
+      }
+    }
+    expect(panels).toBeGreaterThan(0);
+  });
+
   test("retains the fallback and mounts each element only once", () => {
     for (const name of ["bayes", "entropy", "knn", "mlp", "alpha-beta"]) {
       const { root } = widget(name);

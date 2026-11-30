@@ -135,7 +135,11 @@ $$
 ![原案例八点散点图。以 q=(0,0) 为中心的五邻居圈内有两类 A 点、三类 B 点](/figures/knn-neighbourhood.svg)
 
 <details data-study-visual="knn">
-<summary>交互 · 选择邻居与计票方式</summary>
+<summary>
+<span class="study-summary-icon" aria-hidden="true">⚙</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">选择邻居与计票方式</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
 <p>默认查询原点并取最近 5 点。等权投票为 A 两票、B 三票。</p>
 </details>
 
