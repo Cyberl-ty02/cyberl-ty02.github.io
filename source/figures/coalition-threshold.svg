@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 240" role="img" aria-labelledby="title desc">
+<title id="title">首次越过门槛的是 A</title>
+<desc id="desc">按 C、D、A、B 入队，累计权重是 2、3、8、11。门槛为 8，A 是这个排列的关键加入者。</desc>
+<style>
+text{font:19px system-ui,sans-serif;fill:#172b40;dominant-baseline:middle}
+.heading{font-size:23px;font-weight:700}.small{font-size:16px}.muted{fill:#4c6074}
+.node{fill:#fff;stroke:#667b91;stroke-width:2}
+.blue{fill:#e2efff;stroke:#2461a5}.green{fill:#e4f4eb;stroke:#29704e}.orange{fill:#fff0de;stroke:#9b5229;stroke-dasharray:6 4}
+.edge{stroke:#667b91;stroke-width:2;fill:none}.dashed{stroke-dasharray:7 4}.grid{stroke:#c3d0dd;stroke-width:1}
+</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9z" fill="#667b91"/></marker></defs>
+<rect width="660" height="240" rx="14" fill="#f4f8fc"/>
+<text x="330" y="32" class="heading" text-anchor="middle">顺序 C → D → A → B 的累积权重</text><rect x="91" y="145" width="70" height="18" rx="4" class="node blue"/><text x="126" y="184" class="" text-anchor="middle">C</text><text x="126" y="132" class="small" text-anchor="middle">2</text><rect x="228" y="136" width="70" height="27" rx="4" class="node blue"/><text x="263" y="184" class="" text-anchor="middle">D</text><text x="263" y="123" class="small" text-anchor="middle">3</text><rect x="365" y="91" width="70" height="72" rx="4" class="node green"/><text x="400" y="184" class="" text-anchor="middle">A</text><text x="400" y="78" class="small" text-anchor="middle">8</text><rect x="502" y="64" width="70" height="99" rx="4" class="node blue"/><text x="537" y="184" class="" text-anchor="middle">B</text><text x="537" y="51" class="small" text-anchor="middle">11</text><line x1="74" y1="91" x2="623" y2="91" stroke="#9b5229" stroke-width="2" stroke-dasharray="7 4"/><text x="83" y="71" class="small" text-anchor="start">门槛 8</text><text x="330" y="214" class="small muted" text-anchor="middle">A 加入时第一次获胜；B 加入后不再改变胜负</text>
+</svg>

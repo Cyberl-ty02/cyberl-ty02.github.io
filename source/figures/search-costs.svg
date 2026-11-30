@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" role="img" aria-labelledby="title desc">
+<title id="title">两步到达和三步到达</title>
+<desc id="desc">S 到 A 到 G 只需两步，成本 12。S 到 B 到 C 到 G 需三步，成本 6。</desc>
+<style>
+text{font:19px system-ui,sans-serif;fill:#172b40;dominant-baseline:middle}
+.heading{font-size:23px;font-weight:700}.small{font-size:16px}.muted{fill:#4c6074}
+.node{fill:#fff;stroke:#667b91;stroke-width:2}
+.blue{fill:#e2efff;stroke:#2461a5}.green{fill:#e4f4eb;stroke:#29704e}.orange{fill:#fff0de;stroke:#9b5229;stroke-dasharray:6 4}
+.edge{stroke:#667b91;stroke-width:2;fill:none}.dashed{stroke-dasharray:7 4}.grid{stroke:#c3d0dd;stroke-width:1}
+</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9z" fill="#667b91"/></marker></defs>
+<rect width="660" height="300" rx="14" fill="#f4f8fc"/>
+<text x="330.0" y="32" class="heading" text-anchor="middle">两步到达和三步到达</text>
+<line x1="96.0" y1="136.3" x2="270.5" y2="91.4" class="edge" marker-end="url(#arrow)"/>
+<rect x="167.25" y="90.82142857142858" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="183.25" y="101.82142857142858" class="small" text-anchor="middle">1</text>
+<line x1="343.5" y1="90.0" x2="561.0" y2="137.6" class="edge" marker-end="url(#arrow)"/>
+<rect x="436.25" y="90.7734375" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="452.25" y="101.7734375" class="small" text-anchor="middle">11</text>
+<line x1="96.0" y1="157.5" x2="188.5" y2="191.6" class="edge" marker-end="url(#arrow)"/>
+<rect x="126.25" y="151.53987730061348" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="142.25" y="162.53987730061348" class="small" text-anchor="middle">2</text>
+<line x1="261.5" y1="205.0" x2="385.5" y2="205.0" class="edge" marker-end="url(#arrow)"/>
+<rect x="307.5" y="182.0" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="323.5" y="193.0" class="small" text-anchor="middle">2</text>
+<line x1="458.5" y1="192.3" x2="561.0" y2="156.8" class="edge" marker-end="url(#arrow)"/>
+<rect x="493.75" y="151.5664739884393" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="509.75" y="162.5664739884393" class="small" text-anchor="middle">2</text>
+<rect x="32.0" y="125" width="60" height="40" rx="8" class="node blue"/>
+<text x="62" y="145" class="" text-anchor="middle">S</text>
+<rect x="274.5" y="62" width="65" height="40" rx="8" class="node "/>
+<text x="307" y="82" class="" text-anchor="middle">A</text>
+<rect x="192.5" y="185" width="65" height="40" rx="8" class="node "/>
+<text x="225" y="205" class="" text-anchor="middle">B</text>
+<rect x="389.5" y="185" width="65" height="40" rx="8" class="node "/>
+<text x="422" y="205" class="" text-anchor="middle">C</text>
+<rect x="565.0" y="125" width="60" height="40" rx="8" class="node green"/>
+<text x="595" y="145" class="" text-anchor="middle">G</text>
+<text x="330.0" y="277" class="small muted" text-anchor="middle">出队 · BFS：S A B G · UCS：S A B C G · A*：S B C G</text>
+</svg>

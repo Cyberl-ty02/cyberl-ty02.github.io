@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" role="img" aria-labelledby="title desc">
+<title id="title">警报来自两条分支</title>
+<desc id="desc">异常与正常快照分别贡献 2.70% 和 5.82% 的联合警报概率。</desc>
+<style>
+text{font:19px system-ui,sans-serif;fill:#172b40;dominant-baseline:middle}
+.heading{font-size:23px;font-weight:700}.small{font-size:16px}.muted{fill:#4c6074}
+.node{fill:#fff;stroke:#667b91;stroke-width:2}
+.blue{fill:#e2efff;stroke:#2461a5}.green{fill:#e4f4eb;stroke:#29704e}.orange{fill:#fff0de;stroke:#9b5229;stroke-dasharray:6 4}
+.edge{stroke:#667b91;stroke-width:2;fill:none}.dashed{stroke-dasharray:7 4}.grid{stroke:#c3d0dd;stroke-width:1}
+</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9z" fill="#667b91"/></marker></defs>
+<rect width="660" height="300" rx="14" fill="#f4f8fc"/>
+<text x="330.0" y="32" class="heading" text-anchor="middle">警报来自两条分支</text>
+<line x1="148.0" y1="129.3" x2="204.5" y2="115.5" class="edge" marker-end="url(#arrow)"/>
+<line x1="148.0" y1="160.7" x2="204.5" y2="174.5" class="edge" marker-end="url(#arrow)"/>
+<line x1="355.5" y1="97.0" x2="412.0" y2="97.0" class="edge" marker-end="url(#arrow)"/>
+<rect x="362.75" y="74.0" width="42" height="22" rx="4" fill="#f4f8fc"/>
+<text x="383.75" y="85.0" class="small" text-anchor="middle">90%</text>
+<line x1="355.5" y1="193.0" x2="412.0" y2="193.0" class="edge" marker-end="url(#arrow)"/>
+<rect x="367.75" y="170.0" width="32" height="22" rx="4" fill="#f4f8fc"/>
+<text x="383.75" y="181.0" class="small" text-anchor="middle">6%</text>
+<rect x="24.0" y="125" width="120" height="40" rx="8" class="node blue"/>
+<text x="84" y="145" class="" text-anchor="middle">全部快照</text>
+<rect x="208.5" y="77" width="143" height="40" rx="8" class="node blue"/>
+<text x="280" y="97" class="" text-anchor="middle">异常 3%</text>
+<rect x="208.5" y="173" width="143" height="40" rx="8" class="node "/>
+<text x="280" y="193" class="" text-anchor="middle">正常 97%</text>
+<rect x="416.0" y="77" width="208" height="40" rx="8" class="node green"/>
+<text x="520" y="97" class="" text-anchor="middle">真警报：2.70%</text>
+<rect x="416.0" y="173" width="208" height="40" rx="8" class="node orange"/>
+<text x="520" y="193" class="" text-anchor="middle">误报：5.82%</text>
+<text x="330.0" y="277" class="small muted" text-anchor="middle">总警报 8.52% · 警报中真正异常约 31.69%</text>
+</svg>
