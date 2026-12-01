@@ -142,6 +142,18 @@ changes file by file and port only compatible changes; never merge unrelated
 template history wholesale. Dependency updates must retain the lockfile and pass
 frozen installation plus the existing contracts.
 
+## Research reflection content
+
+Dissertation and research retrospectives must keep measured results,
+descriptive observations, statistical inference, and causal claims separate.
+Do not publish grades, reviewer identities or verbatim feedback, thesis PDFs,
+private research code or data, or private acceptance records. When the article,
+GitHub profile, public repositories, and author identity can be connected,
+describe the content as de-identified rather than promising non-linkable
+anonymity. Public teaching data must be independently constructed or clearly
+marked as fictional; real bibliography entries can remain real and must remain
+accurately identified.
+
 ## Navigation and safety
 
 Start with these files when investigating a change:
