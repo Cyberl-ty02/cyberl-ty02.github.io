@@ -590,6 +590,24 @@ ls -l /boot/vmlinuz-*
 
 安装之后检查实际目标 release 的 vermagic、签名和固件。升级时内核、外部模块、GSP 和私有用户态须成套预演；旧验收版本只是复现基线。
 
+这里不能只看 `modinfo -F signer`。Linux 支持把外部模块签名追加在 `.ko` 文件末尾，此时文件已经有标准尾部 `~Module signature appended~`，但部分 musl 工具会令 `signer` 查询返回空值。2026-12-02 的本机更新中，Portage 内核已启用 `CONFIG_MODULE_SIG_FORCE=y`，安装树里的 6,494 个模块却全部漏签；如果直接重启，强制验签内核可能拒绝早期加载模块。本次先用本机 MOK 补齐全部模块，再重建 initramfs，并从镜像中抽出五个 NVIDIA 视频模块逐个检查签名尾部。
+
+公开配置已提供可重复的修复入口。完成签名后必须重建 initramfs，避免 `/lib/modules` 已修复而早期镜像仍保留旧副本：
+
+```bash
+read -r -p '目标内核 release：' release
+sudo /etc/kernel/secureboot/sign-installed-modules.sh "$release"
+sudo dracut --force --kver "$release"
+find "/lib/modules/$release" -type f -name '*.ko' -print0 |
+  while IFS= read -r -d '' module; do
+    tail -c 64 "$module" | grep -a -q '~Module signature appended~' ||
+      printf 'unsigned: %s\n' "$module"
+  done
+lsinitrd "/boot/initramfs-$release.img" | grep '/video/nvidia'
+```
+
+脚本只处理尚未带签名尾部的模块，并以 20 GiB 根分区余量、MOK 可读和 `sign-file` 存在为前置条件。当前实现见 [`kernel/secureboot`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel/secureboot)。签名完成仍不等于新内核已通过真实启动：必须在下一次计划内重启后检查模块是否加载、`dmesg` 是否拒绝签名以及 GPU／网络／存储是否正常。
+
 #### 重建 initramfs 并设置 rEFInd 入口
 
 先审阅 [dracut 配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/dracut.conf.d)。验收机用按设备缩减的镜像。首次在 LiveCD 的 chroot 里安装，可先生成不依赖宿主自动探测的通用镜像；需要早期加载 NVIDIA 等模块时，按实际设备显式配置驱动。填入安装到目标 `/lib/modules` 的 release，待所需模块和固件装齐后再生成：
@@ -1227,7 +1245,7 @@ VSCodium 的运行参数在 `~/.vscode-oss/argv.json`，账户加密使用 `"pas
 
 #### 统一 Dragonwell Standard 21
 
-宿主采用现有仓库补丁组提供的 Dragonwell **Standard 21 LTS**，通过 Portage 与 `eselect java-vm` 管理。Flatpak 内的 Java 工具使用同版本的私有 glibc 构建，不把 musl JVM 与 glibc JNI 混用；不启用要求 JDK 25 的扩展。
+截至 2026-12-02，Alibaba 已发布 Dragonwell **Standard 25 LTS**，但 `gentoo-zh` 当前仍只提供 Dragonwell **Standard 21 LTS** 配方，所以宿主继续使用仓库中的 21.0.13。Flatpak 内的 Java 工具使用同版本的私有 glibc 构建，不把 musl JVM 与 glibc JNI 混用，也不手动解包上游 JDK 或为此新增 overlay。待同源 Portage 配方提供 25 时，再一次性复核 JVM mask、Maven、Java IDE、Flatpak/JNI 边界并整体切换。
 
 Oracle Java 扩展与 Standard 21 的补全、编译、断点调试及 Maven 模板／JUnit 已通过，日常 Java Hello World 与 Windows 配置同步也已人工确认。Gradle、Spring 和具体项目仍按用途验收，不把一个示例推广为全部项目兼容。脚本和验收资产维护在 dotfiles 的 `main` 分支；具体补丁顺序、SHA256 与边界集中于[Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)，不在主安装步骤重复维护一套配方。
 
@@ -1294,6 +1312,8 @@ emerge --pretend --verbose --update --deep --newuse @world
 ```
 
 musl 同步后还需先在 PC 配置目录执行仓库补丁恢复预检，确认兼容后显式 `--apply`，再重新预演；不能跳过补丁恢复就执行安装。确认依赖图后再执行更新。内核更新完成后核对版本化内核、initramfs、模块和签名；只有新内核实际启动成功，才使用 `eclean-kernel` 清理旧版本。
+
+`revdep-rebuild -i -p` 在 musl 环境中可能继续报告 `whiptail` 缺少 `libnewt.so`。如果 `ldd /usr/bin/whiptail` 能解析该库、`whiptail --version` 返回 0，而 `readelf -d /lib/libnewt.so.0.52.25` 只有完整版本文件而没有 `SONAME`，这是扫描器与 musl 配方的兼容误报，不应循环重装同一包。记录例外并验证真实入口，比为了消除提示而改写系统库命名更安全。
 
 ### Portage 国内镜像分工
 

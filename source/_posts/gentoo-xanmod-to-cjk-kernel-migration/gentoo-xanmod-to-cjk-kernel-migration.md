@@ -16,10 +16,10 @@ tags:
 > **版本说明**
 > 文中的 `7.1.7` 对应 2026-08-09 已完成的迁移；`xanmod-kernel-7.1.9` 对应 2026-08-20 的反向迁移，实际运行 release 为 `7.1.9-x64v3`。设备标识和 UUID 均已省略或使用占位值。
 
-> **当前状态（2026-10-13）**
-> 本机当前实际启动的是 `7.2.10-x64v3`，`/usr/src/linux` 与 `/lib/modules` 也只对应这一版本。Portage 计划显示 `cjk cjk32 (clang) initramfs modules-sign secureboot`，`LLVM_SLOT=22`；NVIDIA 模块的 vermagic 与当前 release 一致并已正常加载。
+> **当前状态（2026-12-02）**
+> 本机实际启动的是 `7.2.14-musl-x64v3`，内核使用 `preempt=full`、CJKTTY、Clang／LLD ThinLTO 与强制模块签名；NVIDIA 620.70.06 五个模块的 vermagic 与当前 release 一致并已正常加载。默认 LLVM 已更新到 23.1.6，LLVM 22 槽仍保留给 Mesa、Firefox、Eigen 等已验证例外。
 
-当前 `/boot` 只确认存在一套 `7.2.10-x64v3` 内核、initramfs、配置和 System.map。这是“单内核已启动”的事实，不是“已经保留可启动后备内核”。下次升级应先保留当前文件或准备可启动 LiveCD，等新版本实际启动后再清理。
+当前 `/boot` 只保留一套 `7.2.14-musl-x64v3` 内核和 initramfs；根文件系统另有最新正常快照与本次签名修复前的 initramfs 私有备份。单 release 的镜像不是可直接启动的历史内核，下次内核更新仍应先保留可启动回退项或准备 LiveCD，等新版本真实启动后再清理旧文件。
 
 较早的 Btrfs 与 rEFInd 救援过程见：[Gentoo 在 Btrfs 与 rEFInd 环境下的启动修复记录](/posts/gentoo-refind-btrfs-rescue/gentoo-refind-btrfs-rescue/)。本文从系统已经稳定可启动的状态继续，重点记录换内核时如何保留回退路径并验证外围模块。
 
@@ -70,17 +70,21 @@ eselect kernel list
 XANMOD_RELEASE='replace-with-release-from-lib-modules'
 XANMOD_IMAGE='/boot/vmlinuz-replace-with-exact-filename'
 sbverify --list "${XANMOD_IMAGE}"
-modinfo -k "${XANMOD_RELEASE}" -F signer nvidia
+for module in /lib/modules/"${XANMOD_RELEASE}"/video/nvidia*.ko; do
+  tail -c 64 "$module" | grep -a '~Module signature appended~'
+done
 sed -n '1,120p' /boot/refind_linux.conf
 ```
 
-将两个 `replace-with-...` 值分别替换为 `/lib/modules` 中实际生成的 release 和 `/boot` 中的精确文件名。重启后至少验证：
+将两个 `replace-with-...` 值分别替换为 `/lib/modules` 中实际生成的 release 和 `/boot` 中的精确文件名。Linux 的外部模块签名可以是追加在 `.ko` 末尾的 PKCS#7 数据；此时 `modinfo -F signer` 可能为空，不能把空输出单独判定为未签名。2026-12-02 的一次同版内核重建就出现了“内核强制模块签名，但安装树 6,494 个模块全部漏签”的情况，修复方式是先用本机 MOK 补齐尾部签名，再重建 initramfs。重启后至少验证：
 
 ```bash
 uname -r
 mokutil --sb-state
 nvidia-smi
-modinfo -F signer nvidia
+for module in /lib/modules/"$(uname -r)"/video/nvidia*.ko; do
+  tail -c 64 "$module" | grep -a '~Module signature appended~'
+done
 ```
 
 本次重启后的实际检查结果为：
