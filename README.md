@@ -38,7 +38,11 @@ Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
 generated game-theory figures with `bun run tools/generate-academic-figures.ts`,
 or verify them without writing using the same command with `--check`.
 `tests/academic-figures.test.ts` checks the original examples and reproducibility.
-The SVGs use local text and shapes and require no browser execution.
+Run `bun run check:svg-layout` with a locally installed Chromium or Edge browser
+to render every figure and inspect actual `getBBox()` bounds for clipping, box
+overflow, and unintended text overlap. This optional visual audit is not part of
+the CI browser surface; set `CHROME_PATH` or `EDGE_PATH` if the browser is not in
+a standard location.
 
 Optional article explorers cover Bayes, binary impurity, k-NN, neural-network
 forward propagation, Alpha–Beta search, auction matrices, sequential auctions

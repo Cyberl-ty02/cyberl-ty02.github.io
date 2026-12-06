@@ -15,6 +15,7 @@
     "check": "bun run check:types && bun run test:contracts && bun run check:content",
     "check:content": "bun run tools/check-content.ts",
     "check:generated": "bun run tools/check-generated.ts",
+    "check:svg-layout": "bun run tools/check-svg-layout.ts",
     "check:types": "bunx tsc --noEmit",
     "check:types:fast": "bun check --no-script --no-pretty",
     "clean": "bunx hexo clean",

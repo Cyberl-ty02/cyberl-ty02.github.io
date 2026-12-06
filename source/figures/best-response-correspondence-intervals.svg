@@ -1,69 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 800" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 930" role="img" aria-labelledby="title desc">
 <title id="title">三类最佳回应对应关系</title>
 <desc id="desc">三个坐标图以 p 为行玩家选 U 的概率、q 为列玩家选 L 的概率。A 只有内部完全混合交点，B 在 p=1 的边界上形成连续闭区间，C 有两个纯均衡和一个内部混合均衡。蓝橙虚线与实线分别表示两方最佳回应对应关系，绿点或线段是交集。</desc>
 <style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
-<rect width="480" height="800" rx="12" fill="#f4f8fc"/>
+<rect width="480" height="930" rx="12" fill="#f4f8fc"/>
 <text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">三类最佳回应对应关系</text>
 <text x="24" y="58" font-size="20" fill="#4c6074" text-anchor="start">p=行玩家选 U 的概率，q=列玩家选 L 的概率。</text>
-<rect x="24" y="78" width="432" height="196" rx="8" fill="#fff" stroke="#b7c8d9"/>
-<text x="38" y="102" font-size="21" fill="#2461a5" text-anchor="start">A. 唯一内部完全混合均衡</text>
-<line x1="112" y1="258" x2="430" y2="258" stroke="#4c6074" stroke-width="2"/>
-<line x1="112" y1="258" x2="112" y2="114" stroke="#4c6074" stroke-width="2"/>
-<text x="430" y="280" font-size="19" fill="#4c6074" text-anchor="end">p</text>
-<text x="94" y="114" font-size="19" fill="#4c6074" text-anchor="end">q</text>
-<text x="112" y="276" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
-<text x="430" y="276" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
-<text x="98" y="258" font-size="17" fill="#4c6074" text-anchor="end">0</text>
-<text x="98" y="114" font-size="17" fill="#4c6074" text-anchor="end">1</text>
-<line x1="112" y1="258" x2="112" y2="171.60000000000002" stroke="#2461a5" stroke-width="2"/>
-<line x1="112" y1="171.60000000000002" x2="430" y2="171.60000000000002" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>
-<line x1="430" y1="171.60000000000002" x2="430" y2="114" stroke="#2461a5" stroke-width="2"/>
-<line x1="112" y1="114" x2="231.25" y2="114" stroke="#9b5229" stroke-width="2"/>
-<line x1="231.25" y1="114" x2="231.25" y2="258" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
-<line x1="231.25" y1="258" x2="430" y2="258" stroke="#9b5229" stroke-width="2"/>
-<circle cx="231.25" cy="171.60000000000002" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<text x="38" y="255" font-size="19" fill="#29704e" text-anchor="start">均衡：p=3/8，q=3/5</text>
-<rect x="24" y="286" width="432" height="196" rx="8" fill="#fff" stroke="#b7c8d9"/>
-<text x="38" y="310" font-size="21" fill="#2461a5" text-anchor="start">B. 边界上的连续均衡区间</text>
-<line x1="112" y1="466" x2="430" y2="466" stroke="#4c6074" stroke-width="2"/>
-<line x1="112" y1="466" x2="112" y2="322" stroke="#4c6074" stroke-width="2"/>
-<text x="430" y="488" font-size="19" fill="#4c6074" text-anchor="end">p</text>
-<text x="94" y="322" font-size="19" fill="#4c6074" text-anchor="end">q</text>
-<text x="112" y="484" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
-<text x="430" y="484" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
-<text x="98" y="466" font-size="17" fill="#4c6074" text-anchor="end">0</text>
-<text x="98" y="322" font-size="17" fill="#4c6074" text-anchor="end">1</text>
-<line x1="112" y1="466" x2="112" y2="322" stroke="#2461a5" stroke-width="2"/>
+<rect x="24" y="78" width="432" height="238" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="38" y="104" font-size="21" fill="#2461a5" text-anchor="start">A. 唯一内部完全混合均衡</text>
+<line x1="112" y1="258" x2="410" y2="258" stroke="#4c6074" stroke-width="2"/>
+<line x1="112" y1="258" x2="112" y2="160" stroke="#4c6074" stroke-width="2"/>
+<text x="418" y="266" font-size="18" fill="#4c6074" text-anchor="start">p</text>
+<text x="70" y="142" font-size="18" fill="#4c6074" text-anchor="end">q</text>
+<text x="112" y="266" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
+<text x="410" y="266" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
+<text x="102" y="258" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<text x="102" y="160" font-size="17" fill="#4c6074" text-anchor="end">1</text>
+<line x1="112" y1="258" x2="112" y2="199.2" stroke="#2461a5" stroke-width="2"/>
+<line x1="112" y1="199.2" x2="410" y2="199.2" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="410" y1="199.2" x2="410" y2="160" stroke="#2461a5" stroke-width="2"/>
+<line x1="112" y1="160" x2="223.75" y2="160" stroke="#9b5229" stroke-width="2"/>
+<line x1="223.75" y1="160" x2="223.75" y2="258" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="223.75" y1="258" x2="410" y2="258" stroke="#9b5229" stroke-width="2"/>
+<circle cx="223.75" cy="199.2" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="38" y="297" font-size="19" fill="#29704e" text-anchor="start">均衡：p=3/8，q=3/5</text>
+<rect x="24" y="330" width="432" height="238" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="38" y="356" font-size="21" fill="#2461a5" text-anchor="start">B. 边界上的连续均衡区间</text>
+<line x1="112" y1="510" x2="410" y2="510" stroke="#4c6074" stroke-width="2"/>
+<line x1="112" y1="510" x2="112" y2="412" stroke="#4c6074" stroke-width="2"/>
+<text x="418" y="518" font-size="18" fill="#4c6074" text-anchor="start">p</text>
+<text x="70" y="394" font-size="18" fill="#4c6074" text-anchor="end">q</text>
+<text x="112" y="518" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
+<text x="410" y="518" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
+<text x="102" y="510" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<text x="102" y="412" font-size="17" fill="#4c6074" text-anchor="end">1</text>
+<line x1="112" y1="510" x2="112" y2="412" stroke="#2461a5" stroke-width="2"/>
 
 
-<line x1="112" y1="322" x2="430" y2="322" stroke="#9b5229" stroke-width="2"/>
-<line x1="430" y1="322" x2="430" y2="466" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="112" y1="412" x2="410" y2="412" stroke="#9b5229" stroke-width="2"/>
+<line x1="410" y1="412" x2="410" y2="510" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
 
-<circle cx="430" cy="466" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<circle cx="430" cy="322" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<text x="38" y="463" font-size="19" fill="#29704e" text-anchor="start">均衡：{ (p,q) | p=1，0≤q≤1 }</text>
-<rect x="24" y="494" width="432" height="196" rx="8" fill="#fff" stroke="#b7c8d9"/>
-<text x="38" y="518" font-size="21" fill="#2461a5" text-anchor="start">C. 两个纯均衡加一个内部混合均衡</text>
-<line x1="112" y1="674" x2="430" y2="674" stroke="#4c6074" stroke-width="2"/>
-<line x1="112" y1="674" x2="112" y2="530" stroke="#4c6074" stroke-width="2"/>
-<text x="430" y="696" font-size="19" fill="#4c6074" text-anchor="end">p</text>
-<text x="94" y="530" font-size="19" fill="#4c6074" text-anchor="end">q</text>
-<text x="112" y="692" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
-<text x="430" y="692" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
-<text x="98" y="674" font-size="17" fill="#4c6074" text-anchor="end">0</text>
-<text x="98" y="530" font-size="17" fill="#4c6074" text-anchor="end">1</text>
-<line x1="112" y1="674" x2="112" y2="612.2857142857143" stroke="#2461a5" stroke-width="2"/>
-<line x1="112" y1="612.2857142857143" x2="430" y2="612.2857142857143" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>
-<line x1="430" y1="612.2857142857143" x2="430" y2="530" stroke="#2461a5" stroke-width="2"/>
-<line x1="112" y1="530" x2="293.71428571428567" y2="530" stroke="#9b5229" stroke-width="2"/>
-<line x1="293.71428571428567" y1="530" x2="293.71428571428567" y2="674" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
-<line x1="293.71428571428567" y1="674" x2="430" y2="674" stroke="#9b5229" stroke-width="2"/>
-<circle cx="112" cy="674" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<circle cx="293.71428571428567" cy="612.2857142857143" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<circle cx="430" cy="530" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
-<text x="38" y="671" font-size="19" fill="#29704e" text-anchor="start">均衡：(0,0)、(4/7,3/7)、(1,1)</text>
-<text x="24" y="718" font-size="19" fill="#4c6074" text-anchor="start">蓝：行玩家 BR；橙：列玩家 BR；绿点：交集。</text>
-<text x="24" y="748" font-size="19" fill="#4c6074" text-anchor="start">B 中的绿色竖线段表示闭区间上的全部边界均衡。</text>
-<text x="24" y="778" font-size="19" fill="#4c6074" text-anchor="start">端点与并列最佳回应都保留，不擅自破平。</text>
+<circle cx="410" cy="510" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<circle cx="410" cy="412" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<line x1="410" y1="510" x2="410" y2="412" stroke="#29704e" stroke-width="5" stroke-linecap="round"/>
+<text x="38" y="549" font-size="19" fill="#29704e" text-anchor="start">均衡：{ (p,q) | p=1，0≤q≤1 }</text>
+<rect x="24" y="582" width="432" height="238" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="38" y="608" font-size="21" fill="#2461a5" text-anchor="start">C. 两个纯均衡加一个内部混合均衡</text>
+<line x1="112" y1="762" x2="410" y2="762" stroke="#4c6074" stroke-width="2"/>
+<line x1="112" y1="762" x2="112" y2="664" stroke="#4c6074" stroke-width="2"/>
+<text x="418" y="770" font-size="18" fill="#4c6074" text-anchor="start">p</text>
+<text x="70" y="646" font-size="18" fill="#4c6074" text-anchor="end">q</text>
+<text x="112" y="770" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
+<text x="410" y="770" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
+<text x="102" y="762" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<text x="102" y="664" font-size="17" fill="#4c6074" text-anchor="end">1</text>
+<line x1="112" y1="762" x2="112" y2="720" stroke="#2461a5" stroke-width="2"/>
+<line x1="112" y1="720" x2="410" y2="720" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="410" y1="720" x2="410" y2="664" stroke="#2461a5" stroke-width="2"/>
+<line x1="112" y1="664" x2="282.2857142857143" y2="664" stroke="#9b5229" stroke-width="2"/>
+<line x1="282.2857142857143" y1="664" x2="282.2857142857143" y2="762" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="282.2857142857143" y1="762" x2="410" y2="762" stroke="#9b5229" stroke-width="2"/>
+<circle cx="112" cy="762" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<circle cx="282.2857142857143" cy="720" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<circle cx="410" cy="664" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="38" y="801" font-size="19" fill="#29704e" text-anchor="start">均衡：(0,0)、(4/7,3/7)、(1,1)</text>
+<text x="24" y="846" font-size="19" fill="#4c6074" text-anchor="start">蓝：行玩家 BR；橙：列玩家 BR；绿点：交集。</text>
+<text x="24" y="876" font-size="19" fill="#4c6074" text-anchor="start">B 中的绿色竖线段表示闭区间上的全部边界均衡。</text>
+<text x="24" y="906" font-size="19" fill="#4c6074" text-anchor="start">端点与并列最佳回应都保留，不擅自破平。</text>
 </svg>

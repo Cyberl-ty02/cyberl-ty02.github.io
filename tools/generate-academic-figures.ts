@@ -16,8 +16,25 @@ const line = (x1: number, y1: number, x2: number, y2: number, color = muted, das
   `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2"${dashed ? ' stroke-dasharray="6 4"' : ""}${arrow ? ' marker-end="url(#arrow)"' : ""}/>`;
 const dot = (x: number, y: number, radius = 5, color = blue, hollow = false) =>
   `<circle cx="${x}" cy="${y}" r="${radius}" fill="${hollow ? "#fff" : color}" stroke="${color}" stroke-width="2"/>`;
+const star = (cx: number, cy: number, radius = 5, color = green) => {
+  const points = Array.from({ length: 10 }, (_, index) => {
+    const length = index % 2 === 0 ? radius : radius * 0.45;
+    const angle = -Math.PI / 2 + index * Math.PI / 5;
+    return `${(cx + Math.cos(angle) * length).toFixed(2)},${(cy + Math.sin(angle) * length).toFixed(2)}`;
+  }).join(" ");
+  return `<polygon points="${points}" fill="${color}"/>`;
+};
 const box = (x: number, y: number, width: number, lines: string[], color = blue) =>
   rect(x, y, width, lines.length * 30 + 20, "#fff", color) + lines.map((t, i) => text(x + width / 2, y + 26 + i * 30, t, 22, color, "middle")).join("\n");
+const textLines = (
+  x: number,
+  y: number,
+  lines: string[],
+  size = 18,
+  color = "#172b40",
+  lineHeight = 24,
+  anchor = "start",
+) => lines.map((line, index) => text(x, y + index * lineHeight, line, size, color, anchor)).join("\n");
 
 function svg(title: string, description: string, height: number, body: string[]) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 ${height}" role="img" aria-labelledby="title desc">
@@ -146,7 +163,7 @@ function payoffTable(x: number, y: number, rows: number[], cols: number[], marke
       out.push(text(left + 80, top + 28, ")", 23));
       if (marked && row[r]![c]) out.push(line(left + 22, top + 44, left + 36, top + 44, blue));
       if (marked && col[r]![c]) out.push(line(left + 57, top + 43, left + 71, top + 43, orange), line(left + 57, top + 48, left + 71, top + 48, orange));
-      if (ne) out.push(text(left + 93, top + 11, "★", 16, green, "middle"));
+      if (ne) out.push(star(left + 101, top + 13));
     });
   });
   return out.join("\n");
@@ -383,7 +400,7 @@ function bestResponseCorrespondenceFigure() {
       note: "p=3/8，q=3/5",
     },
     {
-      top: 286,
+      top: 330,
       title: "B. 边界上的连续均衡区间",
       rowThreshold: 2,
       colThreshold: 1,
@@ -391,7 +408,7 @@ function bestResponseCorrespondenceFigure() {
       note: "{ (p,q) | p=1，0≤q≤1 }",
     },
     {
-      top: 494,
+      top: 582,
       title: "C. 两个纯均衡加一个内部混合均衡",
       rowThreshold: 3 / 7,
       colThreshold: 4 / 7,
@@ -401,16 +418,17 @@ function bestResponseCorrespondenceFigure() {
   ] as const;
   const out: string[] = [text(24, 58, "p=行玩家选 U 的概率，q=列玩家选 L 的概率。", 20, muted)];
   for (const panel of panels) {
-    const left = 112, right = 430, top = panel.top + 36, bottom = panel.top + 180;
+    const left = 112, right = 410, top = panel.top + 82, bottom = panel.top + 180;
     const x = (value: number) => left + value * (right - left);
     const y = (value: number) => bottom - value * (bottom - top);
     out.push(
-      rect(24, panel.top, 432, 196),
-      text(38, panel.top + 24, panel.title, 21, blue),
+      rect(24, panel.top, 432, 238),
+      text(38, panel.top + 26, panel.title, 21, blue),
       line(left, bottom, right, bottom), line(left, bottom, left, top),
-      text(right, bottom + 22, "p", 19, muted, "end"), text(left - 18, top, "q", 19, muted, "end"),
-      text(left, bottom + 18, "0", 17, muted, "middle"), text(right, bottom + 18, "1", 17, muted, "middle"),
-      text(left - 14, bottom, "0", 17, muted, "end"), text(left - 14, top, "1", 17, muted, "end"),
+      text(right + 8, bottom + 8, "p", 18, muted),
+      text(70, top - 18, "q", 18, muted, "end"),
+      text(left, bottom + 8, "0", 17, muted, "middle"), text(right, bottom + 8, "1", 17, muted, "middle"),
+      text(left - 10, bottom, "0", 17, muted, "end"), text(left - 10, top, "1", 17, muted, "end"),
     );
     const rowThreshold = Math.min(1, panel.rowThreshold);
     out.push(
@@ -425,14 +443,17 @@ function bestResponseCorrespondenceFigure() {
       colThreshold < 1 ? line(x(colThreshold), y(0), x(1), y(0), orange) : "",
     );
     for (const [p, q] of panel.equilibria) out.push(dot(x(p), y(q), 6, green));
-    out.push(text(38, panel.top + 177, `均衡：${panel.note}`, 19, green));
+    if (panel.equilibria.length === 2 && panel.equilibria[0]![0] === panel.equilibria[1]![0]) {
+      out.push(`<line x1="${x(panel.equilibria[0]![0])}" y1="${y(panel.equilibria[0]![1])}" x2="${x(panel.equilibria[1]![0])}" y2="${y(panel.equilibria[1]![1])}" stroke="${green}" stroke-width="5" stroke-linecap="round"/>`);
+    }
+    out.push(text(38, panel.top + 219, `均衡：${panel.note}`, 19, green));
   }
   out.push(
-    text(24, 718, "蓝：行玩家 BR；橙：列玩家 BR；绿点：交集。", 19, muted),
-    text(24, 748, "B 中的绿色竖线段表示闭区间上的全部边界均衡。", 19, muted),
-    text(24, 778, "端点与并列最佳回应都保留，不擅自破平。", 19, muted),
+    text(24, 846, "蓝：行玩家 BR；橙：列玩家 BR；绿点：交集。", 19, muted),
+    text(24, 876, "B 中的绿色竖线段表示闭区间上的全部边界均衡。", 19, muted),
+    text(24, 906, "端点与并列最佳回应都保留，不擅自破平。", 19, muted),
   );
-  return svg("三类最佳回应对应关系", "三个坐标图以 p 为行玩家选 U 的概率、q 为列玩家选 L 的概率。A 只有内部完全混合交点，B 在 p=1 的边界上形成连续闭区间，C 有两个纯均衡和一个内部混合均衡。蓝橙虚线与实线分别表示两方最佳回应对应关系，绿点或线段是交集。", 800, out);
+  return svg("三类最佳回应对应关系", "三个坐标图以 p 为行玩家选 U 的概率、q 为列玩家选 L 的概率。A 只有内部完全混合交点，B 在 p=1 的边界上形成连续闭区间，C 有两个纯均衡和一个内部混合均衡。蓝橙虚线与实线分别表示两方最佳回应对应关系，绿点或线段是交集。", 930, out);
 }
 
 function threePlayerReductionFigure() {
@@ -463,52 +484,168 @@ function threePlayerReductionFigure() {
 
 function completeStrategyFigure() {
   const out = [
-    text(24, 66, "玩家 1 有两个信息集：根节点与 L 后节点。", 20, muted),
-    box(183, 94, 114, ["玩家 1"]),
-    line(240, 145, 116, 222, muted, false, true), line(240, 145, 360, 222, muted, false, true),
-    text(160, 184, "S"), text(300, 184, "G"),
-    box(28, 222, 176, ["S 后结束：(4,3)"], muted),
-    box(300, 222, 152, ["玩家 2"], blue),
-    line(376, 273, 248, 346, muted, false, true), line(376, 273, 440, 346, muted, false, true),
-    text(300, 314, "L"), text(414, 314, "R"),
-    box(396, 346, 74, ["(2,4)"], muted),
-    box(184, 346, 128, ["玩家 1 再行动"], blue),
-    line(248, 400, 184, 474, muted, false, true), line(248, 400, 312, 474, muted, false, true),
-    text(202, 440, "X"), text(294, 440, "Y"),
-    box(132, 474, 104, ["(6,2)"], green), box(292, 474, 104, ["(5,1)"], muted),
-    text(24, 552, "收益矩阵（行：完整策略；列：L/R）", 20, blue),
-    text(78, 580, "S,X  (4,3)  (4,3)", 19), text(78, 606, "S,Y  (4,3)  (4,3)", 19),
-    text(78, 632, "G,X  (6,2)  (2,4)", 19), text(78, 658, "G,Y  (5,1)  (2,4)", 19),
-    text(24, 706, "NE：S,X/R 与 S,Y/R；SPE：只保留 S,X/R。", 20, green),
-    text(24, 736, "不同完整策略可有同一 outcome。", 19, muted),
+    textLines(24, 65, [
+      "根节点选 S 或 G；若到达 L，再选 X 或 Y。",
+      "完整策略须同时规定根行动与 L 后行动。",
+    ], 18, muted, 24),
+
+    rect(24, 112, 432, 350, "#edf4fb", "#c7d7e6"),
+    text(40, 137, "① 实际路径与完整条件计划", 20, blue),
+    rect(198, 158, 84, 44, "#fff", blue),
+    text(240, 181, "玩家 1", 20, blue, "middle"),
+
+    line(224, 202, 120, 260, muted, false, true),
+    line(256, 202, 394, 260, muted, false, true),
+    text(145, 224, "S", 20, "#172b40", "middle"),
+    text(338, 224, "G", 20, "#172b40", "middle"),
+
+    rect(50, 260, 140, 48, "#fff", green),
+    text(120, 285, "终点 (4,3)", 20, green, "middle"),
+    text(120, 322, "S 后不再行动", 17, muted, "middle"),
+
+    rect(330, 260, 128, 48, "#fff", blue),
+    text(394, 285, "玩家 2", 20, blue, "middle"),
+
+    line(355, 308, 250, 365, muted, false, true),
+    line(420, 308, 430, 365, muted, false, true),
+    text(285, 333, "L", 20, "#172b40", "middle"),
+    text(435, 333, "R", 20, "#172b40", "middle"),
+
+    rect(160, 365, 180, 48, "#fff", blue),
+    text(250, 390, "玩家 1（L 后）", 19, blue, "middle"),
+    rect(365, 365, 90, 48, "#fff", muted),
+    text(410, 390, "(2,4)", 19, muted, "middle"),
+
+    line(210, 413, 135, 460, muted, false, true),
+    line(270, 413, 320, 460, muted, false, true),
+    text(155, 438, "X", 20, "#172b40", "middle"),
+    text(304, 438, "Y", 20, "#172b40", "middle"),
+
+    rect(75, 460, 120, 48, "#fff", green),
+    text(135, 485, "(6,2)", 20, green, "middle"),
+    text(135, 518, "X 最优", 17, green, "middle"),
+    rect(275, 460, 100, 48, "#fff", muted),
+    text(325, 485, "(5,1)", 20, muted, "middle"),
+
+    rect(24, 548, 432, 300, "#fff", "#c7d7e6"),
+    text(40, 574, "② 完整策略式收益矩阵", 20, blue),
+    text(40, 599, "行：玩家 1 完整策略；列：玩家 2 行动", 17, muted),
+
+    ...[
+      ["策略 / 行动", "L", "R"],
+      ["S, X", "(4,3)", "(4,3) ★"],
+      ["S, Y", "(4,3)", "(4,3) ★"],
+      ["G, X", "(6,2)", "(2,4)"],
+      ["G, Y", "(5,1)", "(2,4)"],
+    ].flatMap((row, rowIndex) => row.map((value, columnIndex) => {
+      const x = 40 + columnIndex * 132;
+      const y = 616 + rowIndex * 38;
+      const isHeader = rowIndex === 0;
+      const isMarked = rowIndex === 1 || rowIndex === 2;
+      return rect(
+          x,
+          y,
+          128,
+          34,
+          isHeader ? "#dce9f6" : isMarked && columnIndex === 2 ? "#e4f4eb" : "#fff",
+          isHeader ? blue : isMarked && columnIndex === 2 ? green : "#b7c8d9",
+        ) + text(
+          x + 64,
+          y + 17,
+          value,
+          isHeader ? 18 : 17,
+          isHeader ? blue : isMarked && columnIndex === 2 ? green : "#172b40",
+          "middle",
+        );
+    })),
+    rect(40, 804, 240, 38, "#fff", green),
+    text(160, 822, "★ R 列中的两个纯策略 NE", 16, green, "middle"),
+
+    textLines(24, 855, [
+      "NE：((S,X),R) 与 ((S,Y),R)",
+      "SPE：只保留 ((S,X),R)；实际均衡路径从 S 结束。",
+      "S 后不会到达 L，但完整策略仍须规定 L 后的 X/Y。",
+    ], 18, green, 25),
+
+    text(24, 950, "不同完整策略组合可以产生同一个 outcome。", 17, muted),
   ];
-  return svg("完整策略、收益矩阵与实际路径", "玩家 1 在根节点选 S 或 G，若进入 L 后再选 X 或 Y；玩家 2 在 G 后选 L 或 R。完整策略写作根行动与 L 后行动的条件组合。收益矩阵有两个纯 NE，但因 L 后 Y 不是最优，只有 S,X 与 R 满足逆向归纳。", 760, out);
+  return svg("完整策略、收益矩阵与实际路径", "玩家 1 在根节点选择 S 或 G；若进入 L，再选择 X 或 Y。玩家 2 在 G 后选择 L 或 R。收益始终按玩家 1、玩家 2 排列。收益矩阵有两个纯策略 NE，但 L 后的 Y 不是玩家 1 的最优回应，因此只有 S,X 与 R 构成唯一纯策略 SPE。实际均衡路径在根节点选择 S 后结束。", 984, out);
 }
 
 function credibleAndMultistageFigure() {
   const { rows } = multistageBackwardInduction();
-  return svg("可信行动与多阶段逆向归纳", "上半图市场进入博弈中，E 选择 Out 或 In，I 在 In 后选择 Accommodate 或 Fight。In 后 Fight 使 I 得 2，低于 Accommodate 的 4，所以 Fight 是不可信威胁；两个纯 NE 中只有 Enter,Accommodate 是 SPE。下半图从第 3 阶段向前传递收益，第 1 阶段的玩家 2 比较停止 7 与延续 6，选择停止。", 718, [
-    text(24, 66, "① 市场进入：只在到达 In 子博弈后检查 I。", 21, blue),
-    box(172, 96, 136, ["进入者 E"], blue),
-    line(240, 146, 126, 224, muted, false, true), line(240, 146, 354, 224, muted, false, true),
-    text(170, 186, "Out"), text(286, 186, "In"),
-    box(28, 224, 146, ["(2,6)"], muted), box(302, 224, 150, ["在位者 I"], orange),
-    line(377, 274, 330, 340, muted, false, true), line(377, 274, 430, 340, muted, false, true),
-    text(330, 310, "A"), text(420, 310, "F"),
-    box(278, 340, 104, ["(5,4)"], green), box(390, 340, 82, ["(−1,2)"], orange),
-    text(24, 404, "NE：Out/F 与 Enter/A；SPE：只有 Enter/A。", 20, green),
-    text(24, 474, "② Continue / Stop：从最后阶段向前比较同一玩家收益。", 21, blue),
-    ...rows.flatMap((row, index) => {
-      const y = 510 + index * 62;
+  const reverseRows = [...rows].reverse();
+  const decisionText = [
+    "5 < 6：Continue",
+    "5 < 6：Continue",
+    "7 > 6：Stop",
+  ];
+  const valueText = ["V3=(6,6)", "V2=(6,6)", "V1=(4,7)"];
+  const continuationText = ["Continue = V4 = (6,6)", "Continue = V3 = (6,6)", "Continue = V2 = (6,6)"];
+  return svg("可信行动与多阶段逆向归纳", "上图市场进入博弈中，E 选择 Out 或 In；若选择 In，I 选择 A 或 F。选择 F 时 I 得 2，低于选择 A 的 4，因此 F 是不可信威胁。纯 NE 为 Out,F 与 In,A，唯一纯 SPE 为 In,A。下图从终止值 V4=(6,6) 开始，按 Stage 3、Stage 2、Stage 1 的顺序比较当前玩家的自身收益。前两阶段选择 Continue，第一阶段玩家 2 选择 Stop。实际路径在第一阶段停止，但完整策略仍规定后续未到达阶段的条件行动。", 1115, [
+    textLines(24, 66, [
+      "① 市场进入：在 In 后的子博弈检查 A/F。",
+      "记号为 Out/In 与 A/F；每格收益按 (E,I) 排列。",
+    ], 18, muted, 24),
+
+    rect(187, 112, 106, 44, "#fff", blue),
+    text(240, 135, "进入者 E", 19, blue, "middle"),
+    line(213, 156, 120, 202, muted, false, true),
+    line(267, 156, 365, 202, muted, false, true),
+    text(145, 178, "Out", 18, "#172b40", "middle"),
+    text(342, 178, "In", 18, "#172b40", "middle"),
+
+    rect(55, 202, 130, 46, "#fff", muted),
+    text(120, 225, "(2,6)", 19, muted, "middle"),
+    rect(305, 202, 120, 46, "#fff", orange),
+    text(365, 225, "在位者 I", 19, orange, "middle"),
+
+    line(328, 248, 275, 294, muted, false, true),
+    line(402, 248, 428, 294, muted, false, true),
+    text(280, 274, "A", 18, "#172b40", "middle"),
+    text(432, 274, "F", 18, "#172b40", "middle"),
+    rect(225, 294, 100, 46, "#fff", green),
+    text(275, 317, "(5,4)", 19, green, "middle"),
+    rect(378, 294, 78, 46, "#fff", orange),
+    text(417, 317, "(−1,2)", 18, orange, "middle"),
+
+    textLines(24, 370, [
+      "纯 NE：(Out,F) 与 (In,A)",
+      "唯一纯 SPE：(In,A)；F 是不可信威胁。",
+    ], 18, green, 25),
+
+    text(24, 431, "② 多阶段逆向递推", 20, blue),
+    text(24, 457, "计算顺序：Stage 3 → Stage 2 → Stage 1", 18, blue),
+    rect(166, 478, 148, 34, "#e4f4eb", green),
+    text(240, 495, "终止值 V4=(6,6)", 18, green, "middle"),
+
+    ...reverseRows.flatMap((row, index) => {
+      const top = 528 + index * 130;
       const player = row.player + 1;
       return [
-        rect(24, y - 22, 432, 48),
-        text(42, y + 2, `t=${row.stage}，玩家 ${player}`, 20),
-        text(242, y + 2, `Stop ${row.stop.join(",")} / 继续 ${row.continuation.join(",")}`, 19, muted),
-        text(426, y + 2, `V=(${row.value.join(",")})`, 19, green, "end"),
+        rect(24, top, 432, 110, index === 2 ? "#fff7ef" : "#fff", index === 2 ? orange : "#c7d7e6"),
+        text(40, top + 25, `Stage ${row.stage} · 玩家 ${player}`, 19, index === 2 ? orange : blue),
+        text(40, top + 57, `Stop = (${row.stop.join(",")})`, 18, muted),
+        text(40, top + 86, continuationText[index]!, 18, muted),
+        rect(245, top + 18, 194, 76, index === 2 ? "#fff7ef" : "#edf4fb", index === 2 ? orange : "#c7d7e6"),
+        text(342, top + 42, decisionText[index]!, 18, index === 2 ? orange : green, "middle"),
+        text(342, top + 70, `${valueText[index]}`, 20, green, "middle"),
+        ...(index < reverseRows.length - 1 ? [
+          line(450, top + 114, 450, top + 125, muted, false, true),
+        ] : []),
       ];
     }),
-    text(24, 696, "完整策略仍规定未到达阶段：t2 继续，t3 继续。", 19, muted),
+
+    textLines(24, 930, [
+      "计算方向从最后阶段向前；",
+      "博弈时间仍从 Stage 1 向后。",
+      "实际路径在 Stage 1 停止；",
+      "完整 SPE 仍规定 Stage 2、Stage 3 的 Continue。",
+    ], 17, muted, 30),
+    textLines(24, 1054, [
+      "每个阶段只比较当前决策者",
+      "自己的收益分量，不比较收益总和。",
+    ], 17, green, 30),
   ]);
 }
 
