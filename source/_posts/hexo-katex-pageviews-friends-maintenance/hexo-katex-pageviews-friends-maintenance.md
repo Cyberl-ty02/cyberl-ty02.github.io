@@ -27,7 +27,7 @@ tags:
 
 ## 正文与 Twikoo 共用 KaTeX
 
-正文由 Hexo 的 Markdown 渲染阶段处理，Twikoo 评论则在浏览器中异步出现。两者生命周期不同，但可以共享锁定的 `katex@0.19.0`：构建端通过 Hexo 插件生成正文 HTML，浏览器端把同一套 auto-render 配置桥接给 Twikoo。
+正文由 Hexo 的 Markdown 渲染阶段处理，Twikoo 评论则在浏览器中异步出现。两者生命周期不同，但可以共享锁定的 `katex@0.19.1`：构建端通过 Hexo 插件生成正文 HTML，浏览器端把同一套 auto-render 配置桥接给 Twikoo。
 
 KaTeX 的 CSS、字体和许可证都从锁文件对应的包复制到站内资源目录，并纳入运行资源 manifest。这样 Pages 不依赖临时 CDN，字体与样式版本也不会和 JavaScript 悄悄错位。评论仍由 Twikoo 自己完成 Markdown 消毒与挂载，本站只提供受限的公式渲染接口。
 
