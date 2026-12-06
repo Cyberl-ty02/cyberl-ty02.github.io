@@ -73,7 +73,7 @@ const auditHtml = `<!doctype html>
     body{margin:0;background:#fff;font-family:system-ui,sans-serif}
     #stage{display:grid;grid-template-columns:repeat(3,480px);gap:24px;align-items:start}
     .figure{width:480px}
-    .figure svg{display:block;width:480px;height:auto}
+    .figure iframe{display:block;width:480px;height:auto;border:0}
     #result{white-space:pre-wrap}
   </style>
 </head>
@@ -135,17 +135,28 @@ function cleanLabel(value) {
 }
 
 async function auditFigure(name) {
-  const source = await fetch("/source/figures/" + encodeURIComponent(name)).then(response => response.text());
+  const sourcePromise = fetch("/source/figures/" + encodeURIComponent(name)).then(response => response.text());
   const host = document.createElement("section");
   host.className = "figure";
   host.dataset.figure = name;
-  const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
-  if (parsed.querySelector("parsererror") || parsed.documentElement.localName !== "svg") {
+  const frame = document.createElement("iframe");
+  frame.title = name;
+  frame.src = "/source/figures/" + encodeURIComponent(name);
+  const loaded = new Promise((resolve, reject) => {
+    frame.addEventListener("load", resolve, { once: true });
+    frame.addEventListener("error", () => reject(new Error(\`Could not load SVG: \${name}\`)), { once: true });
+  });
+  host.appendChild(frame);
+  document.getElementById("stage").append(host);
+  await loaded;
+  const svg = frame.contentDocument?.documentElement;
+  if (!svg || svg.localName !== "svg" || !svg.viewBox?.baseVal) {
     throw new Error(\`Invalid SVG document: \${name}\`);
   }
-  host.appendChild(document.importNode(parsed.documentElement, true));
-  document.getElementById("stage").append(host);
-  const svg = host.querySelector("svg");
+  frame.style.width = "480px";
+  frame.style.height = \`\${svg.viewBox.baseVal.height}px\`;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const source = await sourcePromise;
   const viewBox = rootBox(svg);
   const problems = [];
 
@@ -207,8 +218,7 @@ async function auditFigure(name) {
 
 (async () => {
   try {
-    const figures = [];
-    for (const name of figureNames) figures.push(await auditFigure(name));
+    const figures = await Promise.all(figureNames.map(name => auditFigure(name)));
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const problems = figures.flatMap(figure => figure.problems.map(problem => figure.name + ": " + problem));
@@ -302,13 +312,12 @@ try {
       throw new Error("Browser audit timed out after 15 seconds");
     }),
   ]);
-  const [stderr, exitCode] = await Promise.all([
+  child.kill();
+  await Promise.all([
+    new Response(child.stdout).text(),
     new Response(child.stderr).text(),
     child.exited,
   ]);
-  if (exitCode !== 0) {
-    throw new Error(`Browser exited ${exitCode}: ${stderr.trim()}`);
-  }
 } finally {
   server.stop(true);
   const resolvedProfile = path.resolve(profile);

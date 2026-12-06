@@ -157,9 +157,11 @@ function payoffTable(x: number, y: number, rows: number[], cols: number[], marke
       const left = x + 60 + j * cellWidth;
       const p = strategicPayoffs[r]![c]!;
       const ne = marked && row[r]![c] && col[r]![c];
+      const firstPayoffX = left + (p[0] < 0 ? 32 : 29);
+      const secondPayoffX = left + (p[1] < 0 ? 66 : 64);
       out.push(rect(left, top, cellWidth - 5, 58, ne ? "#e4f4eb" : "#fff", ne ? green : "#b7c8d9"));
-      out.push(text(left + 10, top + 28, "(", 23), text(left + 29, top + 28, p[0], 23, marked && row[r]![c] ? blue : "#172b40", "middle"));
-      out.push(text(left + 46, top + 28, ",", 23), text(left + 64, top + 28, p[1], 23, marked && col[r]![c] ? orange : "#172b40", "middle"));
+      out.push(text(left + 10, top + 28, "(", 23), text(firstPayoffX, top + 28, p[0], 23, marked && row[r]![c] ? blue : "#172b40", "middle"));
+      out.push(text(left + 46, top + 28, ",", 23), text(secondPayoffX, top + 28, p[1], 23, marked && col[r]![c] ? orange : "#172b40", "middle"));
       out.push(text(left + 80, top + 28, ")", 23));
       if (marked && row[r]![c]) out.push(line(left + 22, top + 44, left + 36, top + 44, blue));
       if (marked && col[r]![c]) out.push(line(left + 57, top + 43, left + 71, top + 43, orange), line(left + 57, top + 48, left + 71, top + 48, orange));
@@ -416,7 +418,7 @@ function bestResponseCorrespondenceFigure() {
       note: "(0,0)、(4/7,3/7)、(1,1)",
     },
   ] as const;
-  const out: string[] = [text(24, 58, "p=行玩家选 U 的概率，q=列玩家选 L 的概率。", 20, muted)];
+  const out: string[] = [text(24, 65, "p=行玩家选 U 的概率，q=列玩家选 L 的概率。", 20, muted)];
   for (const panel of panels) {
     const left = 112, right = 410, top = panel.top + 82, bottom = panel.top + 180;
     const x = (value: number) => left + value * (right - left);
