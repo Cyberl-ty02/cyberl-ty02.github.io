@@ -35,7 +35,7 @@ tags:
 ```text
 GitHub Pages
   └─ Hexo 8.1.2 + Kratos-Rebirth 3.0.1
-       └─ 本地打包的 Twikoo 2.0.15 客户端
+       └─ 本地打包的 Twikoo 2.0.19 客户端
             └─ Netlify Functions
                  └─ MongoDB Atlas / twikoo
 ```
@@ -74,7 +74,7 @@ https://<site>.netlify.app/.netlify/functions/twikoo
 
 ## 从 Markdown 到 Twikoo 记录
 
-Waline 备份里的正文并不等同于 Twikoo 最终保存和显示的 HTML。转换器需要保留 Unicode、换行、链接、代码块和引用关系，同时拒绝脚本、事件属性及危险 URL。为此我对照 Twikoo 2.0.15 的评论提交、导入及 Markdown 渲染逻辑，用合成数据覆盖纯文本、Markdown、HTML、特殊字符和 XSS 样例，再生成经过消毒的候选 HTML。
+Waline 备份里的正文并不等同于 Twikoo 最终保存和显示的 HTML。转换器需要保留 Unicode、换行、链接、代码块和引用关系，同时拒绝脚本、事件属性及危险 URL。为此我对照当时使用的 Twikoo 2.0.15 的评论提交、导入及 Markdown 渲染逻辑，用合成数据覆盖纯文本、Markdown、HTML、特殊字符和 XSS 样例，再生成经过消毒的候选 HTML。
 
 候选映射大致如下：
 
@@ -125,7 +125,7 @@ type CommentProviderName = "twikoo" | "disabled";
 const DEFAULT_COMMENT_PROVIDER = "twikoo";
 ```
 
-`disabled` 是应急关闭模式，不加载客户端，也不请求评论后端。Twikoo 没有配置完成时同样拒绝请求占位 URL。客户端文件和 locale 从锁定的 `twikoo@2.0.15` 包复制到本站静态资源中，避免页面运行时再依赖第三方 CDN；其 MIT `LICENSE` 也随资源一并保留。
+`disabled` 是应急关闭模式，不加载客户端，也不请求评论后端。Twikoo 没有配置完成时同样拒绝请求占位 URL。客户端文件和 locale 从锁定的 `twikoo@2.0.19` 包复制到本站静态资源中，避免页面运行时再依赖第三方 CDN；其 MIT `LICENSE` 也随资源一并保留。
 
 主题的评论容器仍沿用 `data-path`，某些带有 `waline` 字样的 class 一度被保留为 Kratos-Rebirth 的兼容选择器。这种名字不能单独证明 Waline 仍在运行：判断标准应是生成页面是否加载旧 JS/CSS、是否请求旧 endpoint，以及旧 Provider 是否还能被选择。完成上线验收后，Waline 的 TypeScript 入口、生成的 JS/CSS 和 `@waline/client` 依赖才作为独立提交移除。
 
@@ -143,7 +143,7 @@ Kratos-Rebirth 使用 PJAX。首屏加载成功并不代表切换文章后还能
 - 兼容主题既有的 `window.loadComments` 懒加载约定；
 - 同时处理正常的 `success → complete` 和浏览器历史恢复时仅触发 `complete` 的情况。
 
-Twikoo 2.0.15 没有供这类场景直接调用的公开 destroy/abort 接口，所以这里不能只写一行重复 `init()`。必须让旧异步任务失去继续挂载的资格。
+当时使用的 Twikoo 2.0.15 没有供这类场景直接调用的公开 destroy/abort 接口，所以这里不能只写一行重复 `init()`。必须让旧异步任务失去继续挂载的资格。
 
 ## 隔离演练通过，不等于历史已经正确
 

@@ -22,6 +22,7 @@ import {
   installKatexBridge,
   protectAmbiguousInlineDollars,
   resolveTwikooCommentCounts,
+  TWIKOO_CLIENT_URL,
   TWIKOO_KATEX_OPTIONS,
 } from "../frontend/twikoo.ts";
 
@@ -241,6 +242,17 @@ describe("comment paths", () => {
 });
 
 describe("Twikoo PJAX initialization", () => {
+  test("pins the client cache key to the vendored package version", async () => {
+    const packageJson = JSON.parse(
+      await Bun.file(new URL("../package.json", import.meta.url)).text(),
+    ) as { devDependencies: { twikoo: string } };
+
+    expect(packageJson.devDependencies.twikoo).toBe("2.0.19");
+    expect(TWIKOO_CLIENT_URL).toBe(
+      `/comments/twikoo/twikoo.min.js?v=${packageJson.devDependencies.twikoo}`,
+    );
+  });
+
   test("protects currency while preserving supported comment math delimiters", () => {
     expect(protectAmbiguousInlineDollars("USD $5 and $10; $5 to $10")).toBe(
       String.raw`USD \$5 and \$10; \$5 to \$10`,
