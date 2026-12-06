@@ -139,7 +139,11 @@ async function auditFigure(name) {
   const host = document.createElement("section");
   host.className = "figure";
   host.dataset.figure = name;
-  host.innerHTML = source;
+  const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+  if (parsed.querySelector("parsererror") || parsed.documentElement.localName !== "svg") {
+    throw new Error(\`Invalid SVG document: \${name}\`);
+  }
+  host.appendChild(document.importNode(parsed.documentElement, true));
   document.getElementById("stage").append(host);
   const svg = host.querySelector("svg");
   const viewBox = rootBox(svg);
