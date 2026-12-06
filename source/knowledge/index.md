@@ -23,7 +23,7 @@ date: 2026-12-06 11:20:00
 
 ### 逻辑与概率
 
-4. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：模型、语义后承、确定子句和反证。
+4. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：命题、联结词、真值表、等价变换、CNF、模型、语义后承和归结反证。
 5. [条件概率与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/)：条件概率、贝叶斯公式、基率效应、平滑与对数评分。
 
 ### 机器学习基础

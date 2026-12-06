@@ -282,6 +282,10 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
     "public/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/index.html",
     "可信行动与不可信威胁",
   ],
+  [
+    "public/posts/propositional-logic-resolution/propositional-logic-resolution/index.html",
+    "切换 P、Q，检查六种逻辑联结词",
+  ],
 ];
 
 for (const [path, expected] of expectedRenderedText) {

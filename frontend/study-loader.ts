@@ -1,4 +1,5 @@
-const explorerUrl = new URL("study-explorers.js", import.meta.url).href;
+const assetVersion = "20261206-1";
+const explorerUrl = new URL(`study-explorers.js?v=${assetVersion}`, import.meta.url).href;
 const selector = "details[data-study-visual][open]";
 
 export function installStudyLoader(doc: Document, win: Window & typeof globalThis) {

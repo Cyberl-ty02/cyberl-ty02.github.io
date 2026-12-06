@@ -1,4 +1,6 @@
-import { alphaBetaTrace, bayes, classifyNeighbours, forwardPass, gameLayout, impurity, trainingPoints } from "./study-models.ts";
+import {
+  alphaBetaTrace, bayes, classifyNeighbours, forwardPass, gameLayout, impurity, logicTruthRow, logicTruthRows, trainingPoints,
+} from "./study-models.ts";
 import { auctionBids, auctionMatrix, auctionUtilities, auctionValues, sequentialAuction, sequentialOptima, sequentialValue, votingOutcome, votingProfiles, votingRules } from "./ia-study-models.ts";
 
 function html<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, content = "") {
@@ -223,6 +225,71 @@ function showMlp(panel: HTMLElement) {
   };
   button(row, "重置", () => { x1.reset(); x2.reset(); threshold.reset(); activation.selectedIndex = 0; update(); });
   bind(row, update);
+}
+
+function showLogic(panel: HTMLElement) {
+  const row = controls(panel);
+  let p = false;
+  let q = false;
+  const switches = html(row, "fieldset");
+  switches.className = "study-logic-switches";
+  html(switches, "legend", "选择当前赋值");
+  const pToggle = button(switches, "", () => { p = !p; update(); });
+  const qToggle = button(switches, "", () => { q = !q; update(); });
+  pToggle.className = "study-logic-toggle";
+  qToggle.className = "study-logic-toggle";
+
+  const basic = dataTable(panel, "基本联结词（输入行与上方真值表一致）", ["P", "Q", "¬P", "¬Q", "P∧Q", "P∨Q", "P⊕Q"]);
+  const conditional = dataTable(panel, "条件联结词", ["P", "Q", "P⇒Q", "P⇔Q"]);
+  basic.table.classList.add("study-logic-table");
+  conditional.table.classList.add("study-logic-table");
+  const bit = (value: boolean) => value ? "1" : "0";
+  const addRows = (body: HTMLTableSectionElement, values: (row: typeof logicTruthRows[number]) => readonly boolean[]) =>
+    logicTruthRows.map((truth, index) => {
+      const tr = html(body, "tr");
+      tr.dataset.logicRow = String(index);
+      values(truth).forEach((value, column) => {
+        if (column === 0) html(tr, "th", bit(value)).scope = "row";
+        else html(tr, "td", bit(value));
+      });
+      return tr;
+    });
+  const basicRows = addRows(basic.body, truth => [
+    truth.p, truth.q, truth.notP, truth.notQ, truth.conjunction, truth.disjunction, truth.xor,
+  ]);
+  const conditionalRows = addRows(conditional.body, truth => [
+    truth.p, truth.q, truth.implication, truth.biconditional,
+  ]);
+  const out = status(panel);
+  const detail = html(panel, "p");
+  detail.className = "study-returns";
+
+  function update() {
+    const truth = logicTruthRow(p, q);
+    pToggle.textContent = "P = " + (p ? "真" : "假");
+    qToggle.textContent = "Q = " + (q ? "真" : "假");
+    pToggle.setAttribute("aria-pressed", String(p));
+    qToggle.setAttribute("aria-pressed", String(q));
+    const selected = (p ? 2 : 0) + (q ? 1 : 0);
+    for (const tableRows of [basicRows, conditionalRows]) {
+      tableRows.forEach((tr, index) => {
+        tr.classList.toggle("study-logic-selected", index === selected);
+        tr.setAttribute("aria-current", String(index === selected));
+      });
+    }
+    out.textContent = `P=${bit(truth.p)}，Q=${bit(truth.q)}：`
+      + `¬P=${bit(truth.notP)}，¬Q=${bit(truth.notQ)}，`
+      + `AND=${bit(truth.conjunction)}，OR=${bit(truth.disjunction)}，XOR=${bit(truth.xor)}，`
+      + `Implication=${bit(truth.implication)}，Biconditional=${bit(truth.biconditional)}。`;
+    detail.textContent = truth.implication
+      ? truth.p
+        ? "当前前件为真、后件为真，所以材料蕴含为真。"
+        : "当前前件为假；材料蕴含不要求后件如何，因此该蕴含为真。"
+      : "当前前件为真而后件为假，这是蕴含唯一为假的情形。";
+  }
+
+  button(row, "重置为 P=假、Q=假", () => { p = false; q = false; update(); });
+  update();
 }
 
 function showAlphaBeta(panel: HTMLElement) {
@@ -481,7 +548,7 @@ function showVoting(panel: HTMLElement) {
 
 const renderers = new Map([
   ["bayes", showBayes], ["entropy", showEntropy], ["knn", showKnn],
-  ["mlp", showMlp], ["alpha-beta", showAlphaBeta],
+  ["mlp", showMlp], ["logic-connectives", showLogic], ["alpha-beta", showAlphaBeta],
   ["auction-matrix", showAuctionMatrix], ["sequential-auction", showSequentialAuction], ["voting", showVoting],
 ]);
 
