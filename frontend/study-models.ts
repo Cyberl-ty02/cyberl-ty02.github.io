@@ -5,6 +5,39 @@ export function bayes(prior: number, sensitivity: number, falsePositive: number)
   return { trueAlert, falseAlert, evidence, posterior: evidence ? trueAlert / evidence : null };
 }
 
+export type LogicTruthRow = {
+  p: boolean;
+  q: boolean;
+  notP: boolean;
+  notQ: boolean;
+  conjunction: boolean;
+  disjunction: boolean;
+  xor: boolean;
+  implication: boolean;
+  biconditional: boolean;
+};
+
+export function logicTruthRow(p: boolean, q: boolean): LogicTruthRow {
+  return {
+    p,
+    q,
+    notP: !p,
+    notQ: !q,
+    conjunction: p && q,
+    disjunction: p || q,
+    xor: p !== q,
+    implication: !p || q,
+    biconditional: p === q,
+  };
+}
+
+export const logicTruthRows: readonly LogicTruthRow[] = [
+  logicTruthRow(false, false),
+  logicTruthRow(false, true),
+  logicTruthRow(true, false),
+  logicTruthRow(true, true),
+];
+
 export function impurity(p: number) {
   const term = (q: number) => q === 0 ? 0 : -q * Math.log2(q);
   return { entropy: term(p) + term(1 - p), gini: 2 * p * (1 - p) };

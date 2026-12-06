@@ -18,9 +18,21 @@ tags:
 
 <!-- more -->
 
-## 先约定符号究竟描述什么
+## 从命题、公式与赋值说起
 
-命题逻辑（propositional logic）的原子命题是取真或假的陈述。这里约定：
+命题逻辑研究由陈述组成的公式。一个命题（proposition）会取真或假；原子命题（atomic proposition）不能再从当前语言内部拆成更小的命题；由联结词和括号组合出的公式称为复合公式（compound formula）。公式的字符串形状属于语法（syntax），公式在某个赋值下是否成立属于语义（semantics）。
+
+| 概念 | 本文中的含义 |
+| --- | --- |
+| Proposition / 命题 | 能按当前模型判断真假的陈述 |
+| Atomic proposition / 原子命题 | 当前语言中不再拆分的命题变元，例如 $P$ |
+| Compound formula / 复合公式 | 用联结词连接公式所得的对象，例如 $P\Rightarrow Q$ |
+| Truth value / 真值 | 经典二值逻辑中的真或假 |
+| Valuation / 赋值或解释 | 给每个原子命题指定一个真值 |
+| Model / 模型 | 使指定公式或知识库成立的赋值 |
+| Logical connective / 逻辑联结词 | 从已有公式构造新公式的运算符 |
+
+这里继续约定：
 
 | 符号 | 含义 |
 | --- | --- |
@@ -30,22 +42,57 @@ tags:
 
 这些是同一次任务判定中的布尔状态，不是实际系统的测量，也不暗含时间、因果或概率。下面的规则是为讲解构造的模型假设；现实系统若还有资源、授权或时间条件，需要显式加入模型。
 
-采用经典二值逻辑，用 1 表示真、0 表示假。常见的五种联结词为否定 $\neg$、合取 $\land$、析取 $\lor$、蕴含 $\Rightarrow$ 和双条件 $\Leftrightarrow$。否定只作用于紧随其后的公式；复杂组合用括号写清范围，不依赖自然语言的停顿。
+采用经典二值逻辑，用 1 表示真、0 表示假。给定一个赋值 $v$ 后，原子命题先取得真值，复合公式再按联结词的真值条件计算。公式“能否写得出来”和公式“在当前赋值下是否为真”因此是两个不同问题。
 
-先看前三种：
+### 六个常用联结词
 
-| $P$ | $Q$ | $\neg P$ | $P\land Q$ | $P\lor Q$ |
-| --- | --- | --- | --- | --- |
-| 0 | 0 | 1 | 0 | 0 |
-| 0 | 1 | 1 | 0 | 1 |
-| 1 | 0 | 0 | 0 | 1 |
-| 1 | 1 | 0 | 1 | 1 |
+基本语言通常包含否定、合取、析取、蕴含和双条件。异或是常用的扩展联结词；不同教材也可能把 NAND 或 NOR 选作功能完备的基本集合，因此“基本五种”只是常见的教学约定，并不是所有形式语言必须采用的唯一签名。
 
-这里的析取是包容性的“或”：两者都真时也为真，不是“恰好一个为真”。基本语言和模型概念可对照[命题逻辑公开资料](https://inst.eecs.berkeley.edu/~cs188/textbook/logic/propositional.html)。
+| 名称与符号 | 何时为真 | 回到本文命题 | 常见误解 |
+| --- | --- | --- | --- |
+| NOT，否定，$\neg P$ | 当且仅当 $P$ 为假 | “输入不满足约束” | 不要把 $\neg$ 的优先级或作用范围交给自然语言猜测 |
+| AND，合取，$P\land Q$ | $P,Q$ 同时为真 | “既满足约束又允许入队” | 日常“和”未必表达逻辑合取，仍以明确定义为准 |
+| OR，析取，$P\lor Q$ | $P,Q$ 至少一个为真 | “满足约束或允许入队” | 默认析取是包容性的，双方都真时仍为真 |
+| XOR，异或，$P\oplus Q$ | $P,Q$ 恰好一个为真 | “满足约束与允许入队恰好发生一个” | 不能把异或自动看作五种基本联结词之一 |
+| Implication，蕴含，$P\Rightarrow Q$ | 只要 $P$ 为真，$Q$ 就必须为真；只有 $P=1,Q=0$ 时为假 | “只要满足约束，就允许入队” | 前件为假时公式为真，不代表现实中发生了因果机制 |
+| Biconditional，双条件，$P\Leftrightarrow Q$ | $P,Q$ 真值相同 | “满足约束当且仅当允许入队” | 它同时表达两个方向，不能只保留其中一个方向 |
 
-## “只要”和“只有”为什么容易写反
+若把 NAND、NOR 作为延伸，可定义为：
 
-蕴含的真值规则是：只有前件真、后件假时，$P\Rightarrow Q$ 才为假。
+$$
+P\uparrow Q\equiv\neg(P\land Q)
+$$
+
+$$
+P\downarrow Q\equiv\neg(P\lor Q).
+$$
+
+它们与数字电路中的门名称相连，但本文不展开电路综合问题。
+
+### 四行真值表
+
+两个原子 $P,Q$ 共有四种赋值。下面把结果拆成几张较窄的表，避免把全部列挤在同一行。
+
+| $P$ | $Q$ | $\neg P$ | $\neg Q$ |
+| --- | --- | --- | --- |
+| 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 0 | 0 |
+
+| $P$ | $Q$ | $P\land Q$ | $P\lor Q$ |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 1 |
+
+| $P$ | $Q$ | $P\oplus Q$ |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
 
 | $P$ | $Q$ | $P\Rightarrow Q$ | $P\Leftrightarrow Q$ |
 | --- | --- | --- | --- |
@@ -54,11 +101,151 @@ tags:
 | 1 | 0 | 0 | 0 |
 | 1 | 1 | 1 | 1 |
 
+这里的 OR 是包容性析取，异或才要求二者恰好一真。蕴含只有前件真、后件假时为假；前件为假时公式为真，是材料蕴含（material implication）的定义，不表示前件实际发生，也不证明两件事存在因果关系。双条件只在真值相同时为真。
+
+下面可以切换 $P,Q$ 的取值，逐项检查同一行的结果。静态真值表仍保留在上方；JavaScript 未加载时不影响阅读。
+
+<details data-study-visual="logic-connectives">
+<summary>
+<span class="study-summary-icon" aria-hidden="true">↔</span>
+<span class="study-summary-copy"><span class="study-summary-eyebrow">可交互演示</span><span class="study-summary-title">切换 P、Q，检查六种逻辑联结词</span></span>
+<span class="study-summary-action" aria-hidden="true"></span>
+</summary>
+
+静态摘要：$P=1,Q=0$ 时，$\neg P=0$，$P\land Q=0$，$P\lor Q=1$，$P\oplus Q=1$，$P\Rightarrow Q=0$，$P\Leftrightarrow Q=0$。
+
+</details>
+
+基本语言和模型概念可对照[命题逻辑公开资料](https://inst.eecs.berkeley.edu/~cs188/textbook/logic/propositional.html)。
+
+### 优先级与括号
+
+一种常见约定按“否定 → 合取 → 析取 → 蕴含 → 双条件”的顺序绑定，但教材、形式语言和编程语言可能采用不同规则。混合使用联结词时，优先写括号；这比依赖记忆中的默认优先级更可靠。
+
+- $\neg(P\land Q)$ 表示“并非二者同时为真”；$(\neg P)\land Q$ 表示“$P$ 为假且 $Q$ 为真”，两者在 $P=0,Q=0$ 时就不同。
+- $P\lor Q$ 与 $P\oplus Q$ 在 $P=Q=1$ 时不同，前者为真，后者为假。
+- $P\Rightarrow Q$ 与 $Q\Rightarrow P$ 的方向不同；只有双条件 $P\Leftrightarrow Q$ 才同时断言两个方向。
+- 连续出现多个蕴含时，例如 $P\Rightarrow Q\Rightarrow R$，不同语法规则可能采用不同结合方式，应写成 $P\Rightarrow(Q\Rightarrow R)$ 或 $(P\Rightarrow Q)\Rightarrow R$。
+
+编程语言中的运算符优先级不能直接充当命题逻辑的统一语法标准。
+
+## “只要”和“只有”为什么容易写反
+
 “只要输入满足约束，就允许入队”写成 $P\Rightarrow Q$：$P$ 是 $Q$ 的充分条件，$Q$ 是 $P$ 的必要条件。
 
 “只有输入满足约束，才允许入队”则写成 $Q\Rightarrow P$。如果希望两个方向同时成立，才写 $P\Leftrightarrow Q$。不能因为中文叙述听起来合理，就擅自给单向规则补上逆命题。
 
-前件为假时蕴含为真，是这里采用的材料蕴含（material implication）的定义。它没有断言前件实际上发生，也没有证明两件事存在因果联系。
+英文表达也需要逐字转换，而不能只根据“if”所在的位置猜方向：
+
+| 英文表达 | 公式 | 阅读要点 |
+| --- | --- | --- |
+| If $P$, then $Q$ | $P\Rightarrow Q$ | $P$ 足以触发 $Q$ |
+| $Q$ if $P$ | $P\Rightarrow Q$ | if 后面给出的是前件 |
+| $P$ only if $Q$ | $P\Rightarrow Q$ | $Q$ 是 $P$ 的必要条件，不是充分条件 |
+| $P$ is sufficient for $Q$ | $P\Rightarrow Q$ | 有 $P$ 就保证 $Q$ |
+| $P$ is necessary for $Q$ | $Q\Rightarrow P$ | 要发生 $Q$，必须有 $P$ |
+| $P$ if and only if $Q$ | $P\Leftrightarrow Q$ | 两个方向都成立 |
+
+围绕原命题 $P\Rightarrow Q$，常见变形如下：
+
+| 名称 | 公式 | 与原命题的关系 |
+| --- | --- | --- |
+| 原命题 | $P\Rightarrow Q$ | 起点 |
+| 逆命题（converse） | $Q\Rightarrow P$ | 一般不与原命题等价 |
+| 否命题（inverse） | $\neg P\Rightarrow\neg Q$ | 一般不与原命题等价 |
+| 逆否命题（contrapositive） | $\neg Q\Rightarrow\neg P$ | 与原命题等价 |
+
+逆命题与否命题彼此是逆否关系，所以它们彼此等价；但两者不必和原命题等价。把一个方向的理解直接搬到另一个方向，是常见推理错误。
+
+| 推理形式 | 前提 | 结论 | 是否有效 |
+| --- | --- | --- | --- |
+| Modus ponens / 肯定前件 | $P$，$P\Rightarrow Q$ | $Q$ | 有效 |
+| Modus tollens / 否定后件 | $\neg Q$，$P\Rightarrow Q$ | $\neg P$ | 有效 |
+| Affirming the consequent / 肯定后件 | $Q$，$P\Rightarrow Q$ | $P$ | 无效：$Q$ 未保证它只能由 $P$ 产生 |
+| Denying the antecedent / 否定前件 | $\neg P$，$P\Rightarrow Q$ | $\neg Q$ | 无效：材料蕴含不禁止前件为假时后件为真 |
+
+以本文含义为例，看到“允许入队”并不能反推出“输入满足约束”，因为规则没有排除其他入队途径；看到“输入不满足约束”也不能反推出“不允许入队”。这两种结论都需要额外的规则或事实。
+
+## 逻辑等价、等价变换与 CNF
+
+逻辑等价（logical equivalence）的两个公式在每个赋值下都有相同真值，记作 $F\equiv G$。下面的定律是公式模式；把 $F,G,H$ 替换为具体公式时，应先补足括号。
+
+| 名称 | 等价式 |
+| --- | --- |
+| 双重否定 | $\neg\neg F\equiv F$ |
+| 德摩根律 | $\neg(F\land G)\equiv\neg F\lor\neg G$<br>$\neg(F\lor G)\equiv\neg F\land\neg G$ |
+| 交换律 | $F\land G\equiv G\land F$<br>$F\lor G\equiv G\lor F$ |
+| 结合律 | $(F\land G)\land H\equiv F\land(G\land H)$<br>$(F\lor G)\lor H\equiv F\lor(G\lor H)$ |
+| 分配律 | $F\land(G\lor H)$<br>$\equiv(F\land G)\lor(F\land H)$<br>$F\lor(G\land H)$<br>$\equiv(F\lor G)\land(F\lor H)$ |
+| 幂等律 | $F\land F\equiv F$<br>$F\lor F\equiv F$ |
+| 吸收律 | $F\lor(F\land G)\equiv F$<br>$F\land(F\lor G)\equiv F$ |
+| 排中律 | $F\lor\neg F\equiv\top$ |
+| 矛盾律 | $F\land\neg F\equiv\bot$ |
+| 蕴含消除 | $F\Rightarrow G\equiv\neg F\lor G$ |
+| 双条件消除 | $F\Leftrightarrow G$<br>$\equiv(F\Rightarrow G)$<br>$\land(G\Rightarrow F)$ |
+| 逆否等价 | $F\Rightarrow G\equiv\neg G\Rightarrow\neg F$ |
+| 异或展开 | $F\oplus G\equiv(F\lor G)$<br>$\land\neg(F\land G)$<br>$\equiv(F\land\neg G)$<br>$\lor(\neg F\land G)$ |
+
+例如，对蕴含式取否定并不是简单地把每个原子都取反：
+
+$$
+\neg(P\Rightarrow Q)
+$$
+
+$$
+\equiv\neg(\neg P\lor Q)
+$$
+
+$$
+\equiv\neg\neg P\land\neg Q
+$$
+
+$$
+\equiv P\land\neg Q.
+$$
+
+结果说明：一个蕴含式为假，当且仅当前件为真而后件为假。
+
+合取范式（conjunctive normal form，CNF）是子句的合取，每个子句是若干文字的析取；文字则是原子命题或其否定。以
+
+$$
+F=P\Rightarrow(Q\land R)
+$$
+
+为例，转换步骤是：
+
+1. 蕴含消除：$F\equiv\neg P\lor(Q\land R)$。
+2. 否定已经在原子命题上，无需再使用德摩根律。
+3. 使用析取对合取的分配律：$F\equiv(\neg P\lor Q)\land(\neg P\lor R)$。
+4. 把每个析取子句写成集合，得到 $\{\{\neg P,Q\},\{\neg P,R\}\}$。
+5. 枚举全部八个赋值，核对原式与 CNF 的真值。
+
+为便于逐行核对，下面把原式记为 $F$，把所得 CNF 记为 $G$：
+
+$$
+F=P\Rightarrow(Q\land R),\qquad
+G=(\neg P\lor Q)\land(\neg P\lor R).
+$$
+
+| $P$ | $Q$ | $R$ | $F$ | $G$ |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 1 | 1 |
+| 0 | 0 | 1 | 1 | 1 |
+| 0 | 1 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 0 | 0 |
+| 1 | 1 | 0 | 0 | 0 |
+| 1 | 1 | 1 | 1 | 1 |
+
+本推导中的每一步都保持逻辑等价，因此最终 CNF 与原式在所有 $P,Q,R$ 赋值下真值相同。Tseitin 转换可以使用辅助变量并保持等可满足性，但它不再是在原变量空间逐点保持真值的同一个公式，也不应和这里的等价变换混写。
+
+| 概念 | 核心问题 | 不等同于什么 |
+| --- | --- | --- |
+| Logical equivalence / 逻辑等价 | 两个公式是否在每个赋值下同真同假 | 不只是某一个模型里结果相同 |
+| Semantic entailment / 语义后承 | 每个满足前提的模型是否也满足结论 | 不等于语法上已经写出证明 |
+| Syntactic derivability / 语法可推导 | 选定的证明系统能否从前提产生结论 | 可靠性、完备性都需要单独说明 |
+| Equisatisfiability / 等可满足 | 两个公式是否同为可满足或同为不可满足 | 不保证拥有相同模型或相同原变量上的等价式 |
 
 ## 可满足、永真与矛盾是不同问题
 
@@ -221,6 +408,41 @@ $\square$ 是空子句：没有任何文字能够使这个析取为真。因此�
 ## 快速复习
 
 <details>
+<summary>OR 与 XOR 在什么赋值下结果不同？</summary>
+
+二者只在两个命题同时为真时不同：包容性 OR 的 $P\lor Q$ 为真，而 XOR 的 $P\oplus Q$ 为假。其余三种输入下，两者结果相同。
+
+</details>
+
+<details>
+<summary>“输入满足约束，only if 允许入队”应怎样写？</summary>
+
+写成 $P\Rightarrow Q$。这里“允许入队”是“输入满足约束”的必要条件；only if 后面给出的是后件，不能改写成 $Q\Rightarrow P$。
+
+</details>
+
+<details>
+<summary>$\neg(P\Rightarrow Q)$ 等价于什么？</summary>
+
+等价于 $P\land\neg Q$：前提真且结论假，正是条件关系被反例推翻的唯一情形。
+
+</details>
+
+<details>
+<summary>把 $P\Rightarrow(Q\land R)$ 转成 CNF 的关键步骤是什么？</summary>
+
+先用蕴含消除得到 $\neg P\lor(Q\land R)$，再使用分配律得到 $(\neg P\lor Q)\land(\neg P\lor R)$，最后可写成子句集 $\{\{\neg P,Q\},\{\neg P,R\}\}$。
+
+</details>
+
+<details>
+<summary>逻辑等价、语义后承和语法可推导有什么区别？</summary>
+
+逻辑等价比较两个公式的全部真值；语义后承要求前提的每个模型都满足结论；语法可推导则指某个证明系统能否按规则产生结论。证明系统的可靠性和完备性决定了后两者在各范围内如何连接。
+
+</details>
+
+<details>
 <summary>检查 KB 的可满足性与检查 KB 后承查询有什么区别？</summary>
 
 可满足性寻找使 KB 为真的一个或多个模型；后承要求所有满足 KB 的模型都满足查询。归结反证检查的是“KB 加上查询否定”是否不可满足。
@@ -252,3 +474,5 @@ AI 基础知识系列可按以下顺序阅读，各篇也可独立查阅：
 3. [策略式博弈与纳什均衡](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/)
 4. [Minimax 与剪枝](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)
 5. **命题逻辑与归结反证（本文）**
+
+概率、分类与机器学习的后续依赖，以及博弈论与多智能体决策的另一条路径，统一整理在[知识索引](/knowledge/)中；本页顺序只表示一个可选的入门路线。

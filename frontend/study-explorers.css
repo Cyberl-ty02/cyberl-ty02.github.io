@@ -337,3 +337,51 @@ html[data-theme="dark"] details[data-study-visual] .study-controls {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+.study-logic-switches {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  padding: .45rem .65rem .65rem;
+  border: 1px solid var(--study-border);
+  border-radius: .55rem;
+}
+.study-logic-switches legend {
+  padding-inline: .3rem;
+  color: var(--study-muted);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.study-logic-toggle {
+  min-width: 7rem;
+  padding: .45rem .75rem;
+  border: 1px solid var(--study-border);
+  border-radius: 999px;
+  color: var(--study-copy);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.study-logic-toggle[aria-pressed="true"] {
+  color: #fff;
+  background: var(--study-accent);
+  border-color: var(--study-accent);
+}
+html[data-theme="dark"] .study-logic-toggle[aria-pressed="true"] { color: #0b1b24; }
+.study-controls .study-logic-table { font-size: clamp(.72rem, 2.5vw, 1rem); }
+.study-logic-table tr.study-logic-selected :is(th, td) {
+  background: #dcefff;
+  color: #123b52;
+  font-weight: 700;
+}
+html[data-theme="dark"] .study-logic-table tr.study-logic-selected :is(th, td) {
+  background: #294b5e;
+  color: #f5fbff;
+}
+.study-logic-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

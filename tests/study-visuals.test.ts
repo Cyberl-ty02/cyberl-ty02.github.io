@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { enhanceStudy } from "../frontend/study-explorers.ts";
-import { alphaBetaTrace, bayes, classifyNeighbours, forwardPass, impurity } from "../frontend/study-models.ts";
+import { alphaBetaTrace, bayes, classifyNeighbours, forwardPass, impurity, logicTruthRow } from "../frontend/study-models.ts";
 
 const { JSDOM } = require("jsdom") as {
   JSDOM: new (html: string) => { window: Window & typeof globalThis };
@@ -110,6 +110,26 @@ describe("article visualisation models", () => {
     expect(right?.results.L).toEqual({ value: 6, bound: "上界" });
     expect(right?.results.Z).toEqual(first?.results.Z);
   });
+
+  test("computes every propositional connective for all four assignments", () => {
+    const rows = [
+      [false, false],
+      [false, true],
+      [true, false],
+      [true, true],
+    ] as const;
+    expect(rows.map(([p, q]) => {
+      const d = logicTruthRow(p, q);
+      return [d.p ? 1 : 0, d.q ? 1 : 0, d.notP ? 1 : 0, d.notQ ? 1 : 0,
+        d.conjunction ? 1 : 0, d.disjunction ? 1 : 0, d.xor ? 1 : 0,
+        d.implication ? 1 : 0, d.biconditional ? 1 : 0];
+    })).toEqual([
+      [0, 0, 1, 1, 0, 0, 0, 1, 1],
+      [0, 1, 1, 0, 0, 1, 1, 1, 0],
+      [1, 0, 0, 1, 0, 1, 1, 0, 0],
+      [1, 1, 0, 0, 1, 1, 0, 1, 1],
+    ]);
+  });
 });
 
 describe("article visualisation controls", () => {
@@ -138,12 +158,13 @@ describe("article visualisation controls", () => {
   });
 
   test("retains the fallback and mounts each element only once", () => {
-    for (const name of ["bayes", "entropy", "knn", "mlp", "alpha-beta"]) {
+    for (const name of ["bayes", "entropy", "knn", "mlp", "logic-connectives", "alpha-beta"]) {
       const { root } = widget(name);
       enhanceStudy(root);
       expect(root.querySelectorAll(".study-controls")).toHaveLength(1);
       expect(root.textContent).toContain("静态说明");
-      expect(root.querySelector("svg")?.getAttribute("role")).toBe("img");
+      if (name === "logic-connectives") expect(root.querySelectorAll("table")).toHaveLength(2);
+      else expect(root.querySelector("svg")?.getAttribute("role")).toBe("img");
     }
     expect(widget("constructor").root.querySelector(".study-controls")).toBeNull();
   });
@@ -180,5 +201,26 @@ describe("article visualisation controls", () => {
     for (let i = 0; i < 100 && !next?.disabled; i++) next?.click();
     expect(root.querySelector("output")?.textContent).toContain("4 次");
     expect(labels().filter(i => i === "×")).toHaveLength(3);
+  });
+
+  test("switches P and Q, highlights both truth-table rows and explains implication", () => {
+    const { root } = widget("logic-connectives");
+    const [pToggle, qToggle] = root.querySelectorAll<HTMLButtonElement>(".study-logic-toggle");
+    const reset = [...root.querySelectorAll("button")].find(button => button.textContent?.startsWith("重置"))!;
+    expect(root.querySelectorAll("tbody")).toHaveLength(2);
+    expect(root.querySelectorAll(".study-logic-selected")).toHaveLength(2);
+    expect([...root.querySelectorAll<HTMLTableRowElement>('tr[aria-current="true"]')].map(row => row.dataset.logicRow))
+      .toEqual(["0", "0"]);
+    qToggle!.click();
+    pToggle!.click();
+    qToggle!.click();
+    expect(root.querySelector("output")?.textContent).toContain(
+      "P=1，Q=0：¬P=0，¬Q=1，AND=0，OR=1，XOR=1，Implication=0，Biconditional=0",
+    );
+    expect(root.textContent).toContain("当前前件为真而后件为假，这是蕴含唯一为假的情形");
+    expect([...root.querySelectorAll<HTMLTableRowElement>('tr[aria-current="true"]')].map(row => row.dataset.logicRow))
+      .toEqual(["2", "2"]);
+    reset.click();
+    expect(root.querySelector("output")?.textContent).toContain("P=0，Q=0");
   });
 });
