@@ -61,7 +61,6 @@ if (!browser) {
   throw new Error("Chromium or Edge was not found. Set CHROME_PATH or EDGE_PATH to run the visual SVG audit.");
 }
 
-const figureNamesJson = JSON.stringify(figureNames).replaceAll("<", "\\u003c");
 const auditHtml = `<!doctype html>
 <html lang="en">
 <head>
@@ -81,8 +80,6 @@ const auditHtml = `<!doctype html>
 <main id="stage" aria-label="Rendered academic SVG figures"></main>
 <pre id="result">pending</pre>
 <script>
-const figureNames = ${figureNamesJson};
-
 function rootBox(svg) {
   const viewBox = svg.viewBox.baseVal;
   return { x: viewBox.x, y: viewBox.y, width: viewBox.width, height: viewBox.height };
@@ -218,6 +215,7 @@ async function auditFigure(name) {
 
 (async () => {
   try {
+    const figureNames = await fetch("/__svg-figures").then(response => response.json());
     const figures = await Promise.all(figureNames.map(name => auditFigure(name)));
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -267,6 +265,9 @@ const server = Bun.serve({
       return new Response(auditHtml, {
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+    }
+    if (url.pathname === "/__svg-figures") {
+      return Response.json(figureNames);
     }
     if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
       try {
