@@ -19,7 +19,7 @@
 <line x1="90" y1="156" x2="104" y2="156" stroke="#2461a5" stroke-width="2"/>
 <line x1="125" y1="155" x2="139" y2="155" stroke="#9b5229" stroke-width="2"/>
 <line x1="125" y1="160" x2="139" y2="160" stroke="#9b5229" stroke-width="2"/>
-<text x="161" y="123" font-size="16" fill="#29704e" text-anchor="middle">★</text>
+<polygon points="169.00,120.00 170.32,123.18 173.76,123.45 171.14,125.70 171.94,129.05 169.00,127.25 166.06,129.05 166.86,125.70 164.24,123.45 167.68,123.18" fill="#29704e"/>
 <rect x="182" y="112" width="109" height="58" rx="8" fill="#e4f4eb" stroke="#29704e"/>
 <text x="192" y="140" font-size="23" fill="#172b40" text-anchor="start">(</text>
 <text x="211" y="140" font-size="23" fill="#2461a5" text-anchor="middle">4</text>
@@ -29,7 +29,7 @@
 <line x1="204" y1="156" x2="218" y2="156" stroke="#2461a5" stroke-width="2"/>
 <line x1="239" y1="155" x2="253" y2="155" stroke="#9b5229" stroke-width="2"/>
 <line x1="239" y1="160" x2="253" y2="160" stroke="#9b5229" stroke-width="2"/>
-<text x="275" y="123" font-size="16" fill="#29704e" text-anchor="middle">★</text>
+<polygon points="283.00,120.00 284.32,123.18 287.76,123.45 285.14,125.70 285.94,129.05 283.00,127.25 280.06,129.05 280.86,125.70 278.24,123.45 281.68,123.18" fill="#29704e"/>
 <rect x="296" y="112" width="109" height="58" rx="8" fill="#fff" stroke="#b7c8d9"/>
 <text x="306" y="140" font-size="23" fill="#172b40" text-anchor="start">(</text>
 <text x="325" y="140" font-size="23" fill="#2461a5" text-anchor="middle">2</text>
@@ -77,7 +77,7 @@
 <line x1="239" y1="284" x2="253" y2="284" stroke="#9b5229" stroke-width="2"/>
 <rect x="296" y="236" width="109" height="58" rx="8" fill="#fff" stroke="#b7c8d9"/>
 <text x="306" y="264" font-size="23" fill="#172b40" text-anchor="start">(</text>
-<text x="325" y="264" font-size="23" fill="#172b40" text-anchor="middle">-1</text>
+<text x="328" y="264" font-size="23" fill="#172b40" text-anchor="middle">-1</text>
 <text x="342" y="264" font-size="23" fill="#172b40" text-anchor="start">,</text>
 <text x="360" y="264" font-size="23" fill="#172b40" text-anchor="middle">0</text>
 <text x="376" y="264" font-size="23" fill="#172b40" text-anchor="start">)</text>
