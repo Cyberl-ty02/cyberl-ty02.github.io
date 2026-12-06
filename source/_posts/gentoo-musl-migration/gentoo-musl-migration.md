@@ -10,6 +10,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统维护
+
 ---
 
 这篇文章整理我把日常 Gentoo PC 从 glibc／LLVM 迁到 musl／LLVM 的安装路线。桌面继续使用 SonicDE、XLibre 和 OpenRC；闭源应用、Java 与 CUDA 则按各自的 ABI 和运行环境安排，不把所有兼容库塞进主系统。

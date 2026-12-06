@@ -1,23 +1,9 @@
 import { parsePostMetadata } from "./content-contracts.ts";
-
-const allowedCategories = new Set([
-  "Linux 与 BSD",
-  "开发工具",
-  "Windows",
-  "网站与博客",
-  "随笔与摘录",
-]);
-
-const allowedTags = new Set([
-  "Linux",
-  "Gentoo",
-  "Windows",
-  "开发工具",
-  "系统维护",
-  "Python",
-  "博客",
-  "随笔",
-]);
+import {
+  allowedCategories,
+  allowedTags,
+  maximumTagsPerPost,
+} from "./taxonomy.ts";
 
 const privacyPatterns: ReadonlyArray<[RegExp, string]> = [
   [/回国|回到国内|出国后|旅居|现居(?:住)?(?:于|在)/u, "可能泄露居住或行程信息的措辞"],
@@ -32,6 +18,9 @@ const privacyPatterns: ReadonlyArray<[RegExp, string]> = [
 
 const problems: string[] = [];
 const postGlob = new Bun.Glob("source/_posts/**/*.md");
+const usedTags = new Set<string>();
+const categoryCounts = new Map<string, number>();
+const tagCounts = new Map<string, number>();
 let postCount = 0;
 
 for await (const path of postGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
@@ -52,21 +41,37 @@ for await (const path of postGlob.scan({ cwd: process.cwd(), onlyFiles: true }))
   }
   if (!metadata.category || !allowedCategories.has(metadata.category)) {
     problems.push(`${path}: 分类不在约定集合中：${metadata.category ?? "<missing>"}`);
+  } else {
+    categoryCounts.set(metadata.category, (categoryCounts.get(metadata.category) ?? 0) + 1);
   }
   if (!metadata.tags) {
     problems.push(`${path}: tags 必须是 YAML 字符串列表`);
   } else {
-    if (metadata.tags.length === 0 || metadata.tags.length > 2) {
-      problems.push(`${path}: 标签数量必须为 1–2 个，当前为 ${metadata.tags.length}`);
+    if (metadata.tags.length === 0 || metadata.tags.length > maximumTagsPerPost) {
+      problems.push(`${path}: 标签数量必须为 1–${maximumTagsPerPost} 个，当前为 ${metadata.tags.length}`);
+    }
+    if (new Set(metadata.tags).size !== metadata.tags.length) {
+      problems.push(`${path}: 标签不得重复`);
     }
     for (const tag of metadata.tags) {
-      if (!allowedTags.has(tag)) problems.push(`${path}: 标签不在约定集合中：${tag}`);
+      if (!tag.trim()) {
+        problems.push(`${path}: 标签不得为空`);
+      } else if (!allowedTags.has(tag)) {
+        problems.push(`${path}: 标签不在约定集合中：${tag}`);
+      } else {
+        usedTags.add(tag);
+        tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+      }
     }
   }
 
   for (const [pattern, description] of privacyPatterns) {
     if (pattern.test(contents)) problems.push(`${path}: 检测到${description}`);
   }
+}
+
+for (const tag of allowedTags) {
+  if (!usedTags.has(tag)) problems.push(`taxonomy 标签没有正式文章使用：${tag}`);
 }
 
 const themeConfig = await Bun.file("_config.kratos-rebirth.yml").text();
@@ -139,4 +144,9 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`内容检查通过：${postCount} 篇文章，分类、标签、捐赠开关与基础隐私规则均符合约定。`);
+const categorySummary = [...categoryCounts].map(([name, count]) => `${name} ${count}`).join("，");
+const tagSummary = [...tagCounts].map(([name, count]) => `${name} ${count}`).join("，");
+console.log(
+  `内容检查通过：${postCount} 篇文章；分类：${categorySummary}；` +
+  `标签：${tagSummary}；捐赠开关与基础隐私规则均符合约定。`,
+);

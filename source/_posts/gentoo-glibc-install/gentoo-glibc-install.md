@@ -10,6 +10,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统配置
+
 ---
 
 ## 简介

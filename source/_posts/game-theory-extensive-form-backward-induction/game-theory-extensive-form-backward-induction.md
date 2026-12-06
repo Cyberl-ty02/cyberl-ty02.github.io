@@ -5,9 +5,12 @@ toc: true
 donate: false
 share: true
 date: 2026-11-17 23:04:00
-categories: 随笔与摘录
+categories: 人工智能与数学
 tags:
-- 随笔
+- 博弈论
+- 序贯决策
+- 纳什均衡
+
 ---
 
 在有先后顺序的交互中，一个“如果你这样做，我就那样做”的威胁，可能从来没有被执行，却影响了前面的选择。问题在于：真到了那个节点，威胁者还愿意那么做吗？
@@ -119,3 +122,21 @@ $(G,L,(u,y))$ 同样依靠未执行的 $y$ 维持：玩家 2 在 $L$ 得到 2，
 以上资料用于核对定义和一般结论；本文树形结构、收益、策略表与枚举结果均为独立构造。
 
 相关笔记：[混合策略与拍卖](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/)；若转而研究联盟价值如何分配，可阅读[Shapley 值与 Banzhaf 指数](/posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf/)。
+
+## 进阶专题与快速复习
+
+需要把完整条件策略逐项转成收益矩阵、对比 NE 与唯一 SPE、分析市场进入中的不可信威胁，或证明多阶段 Continue / Stop 递推时，请继续阅读[完整策略、可信威胁与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/)。
+
+<details>
+<summary>为什么纯策略 SPE 一定是 NE？</summary>
+
+整棵博弈本身也是适当子博弈。SPE 要求在整局中没有人能通过改变完整策略单边获益，所以它满足 NE 条件。
+
+</details>
+
+<details>
+<summary>唯一 SPE 为什么不等于唯一 NE？</summary>
+
+路径之外的行动可能让普通 NE 成立，却在该行动真正被到达时不满足最佳回应；SPE 会逐个子博弈排除这些组合。
+
+</details>

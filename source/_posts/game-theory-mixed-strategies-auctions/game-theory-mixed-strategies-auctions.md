@@ -5,9 +5,12 @@ toc: true
 donate: false
 share: true
 date: 2026-11-17 23:04:00
-categories: 随笔与摘录
+categories: 人工智能与数学
 tags:
-- 随笔
+- 博弈论
+- 纳什均衡
+- 机制设计
+
 ---
 
 一个策略只要固定下来，就会被对方针对；一个报价看似保守，却可能恰好错失有利交易。这两类问题都涉及不确定性，但不能套用同一个“随机一下就好”的解释。
@@ -140,3 +143,21 @@ $$
 公开资料用于核对通用理论；本文路线矩阵、资源估值和计算均为独立构造。
 
 相关笔记：[效用、最佳回应与纳什均衡](/posts/game-theory-utility-nash-equilibrium/game-theory-utility-nash-equilibrium/)，以及[扩展式博弈与逆向归纳](/posts/game-theory-extensive-form-backward-induction/game-theory-extensive-form-backward-induction/)。
+
+## 进阶阅读与快速复习
+
+若希望保留完整最佳回应对应关系、边界均衡区间和 support 外的检查，可继续阅读[最佳回应对应关系与均衡区间](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/)；机制设计与多轮期望效用的完整个案见[拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/)。
+
+<details>
+<summary>为什么无差异方程解出的有时是“对手”的概率？</summary>
+
+无差异条件要求对手的混合使自己 support 中的纯策略并列最优，所以行玩家的无差异方程通常确定列玩家的概率，反过来也一样。
+
+</details>
+
+<details>
+<summary>二价拍卖中的真实报价为什么是弱占优？</summary>
+
+固定其他人的最高报价后，真实报价不会产生负收益，也不会错过正收益机会；它与给定约束下某些较低或较高报价可能并列，因此不是处处严格占优。
+
+</details>

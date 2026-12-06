@@ -7,8 +7,9 @@ share: true
 date: 2025-01-07 11:43:31
 categories: 开发工具
 tags:
+- 系统配置
 - 开发工具
-- 系统维护
+
 ---
 
 本文保留几份常用配置片段。当前维护中的完整配置以 [Cyberl-ty02/dotfiles](https://github.com/Cyberl-ty02/dotfiles) 仓库为准；下方每节标题直接指向对应文件。部分片段自 2025 年初写下后已经与当前配置不同，相关位置会明确标为历史或最小示例。

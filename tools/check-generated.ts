@@ -8,6 +8,7 @@ import {
   twikooLocaleNames,
   vendoredRuntimeArtifacts,
 } from "./runtime-artifacts.ts";
+import { categories, tags, taxonomySlug } from "./taxonomy.ts";
 
 const problems: string[] = [];
 const homePath = "public/index.html";
@@ -25,6 +26,20 @@ if (!(await home.exists())) {
   }
   if (html.includes("pageview-count")) {
     problems.push(`${homePath}: 首页不应输出文章访问量占位`);
+  }
+}
+
+for (const category of categories) {
+  const path = `public/categories/${taxonomySlug(category)}/index.html`;
+  if (!(await Bun.file(path).exists())) {
+    problems.push(`${path}: 缺少正式分类页面`);
+  }
+}
+
+for (const tag of tags) {
+  const path = `public/tags/${taxonomySlug(tag)}/index.html`;
+  if (!(await Bun.file(path).exists())) {
+    problems.push(`${path}: 缺少正式标签页面`);
   }
 }
 
@@ -250,6 +265,22 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
   [
     "public/posts/hexo-waline-bun-notes/hexo-waline-bun-notes/index.html",
     "TypeScript 检查层",
+  ],
+  [
+    "public/knowledge/index.html",
+    "路径 A：人工智能基础",
+  ],
+  [
+    "public/posts/hello-world/hello-world/index.html",
+    "2026 年 12 月内容结构更新",
+  ],
+  [
+    "public/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/index.html",
+    "Best-response correspondence",
+  ],
+  [
+    "public/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/index.html",
+    "可信行动与不可信威胁",
   ],
 ];
 

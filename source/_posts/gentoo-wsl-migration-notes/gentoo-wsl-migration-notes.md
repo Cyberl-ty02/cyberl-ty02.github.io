@@ -9,6 +9,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- Windows
+
 ---
 
 实体机的当期安装入口见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)和[Gentoo glibc 安装指南](/posts/gentoo-glibc/gentoo-glibc/)。本文保留 WSL 与旧实体机迁移的历史现场。

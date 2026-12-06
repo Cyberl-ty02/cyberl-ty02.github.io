@@ -44,6 +44,91 @@ export function bestResponses() {
   return { row, col };
 }
 
+export const weakDeletionPayoffs = [
+  [[2, 0], [0, 3]],
+  [[2, 3], [-1, 0]],
+  [[0, 3], [2, 0]],
+] as const;
+
+export function pureNashEquilibria(matrix: ReadonlyArray<ReadonlyArray<readonly [number, number]>>) {
+  const profiles: Array<readonly [number, number]> = [];
+  matrix.forEach((row, i) => row.forEach((_, j) => {
+    const rowBest = matrix.every((other, k) => other[j]![0] <= matrix[i]![j]![0]);
+    const colBest = row.every((other, k) => other[1] <= row[j]![1]);
+    if (rowBest && colBest) profiles.push([i, j]);
+  }));
+  return profiles;
+}
+
+export const uniqueMixedPayoffs = [
+  [[3, -3], [-2, 2]],
+  [[-1, 1], [4, -4]],
+] as const;
+
+export const boundaryIntervalPayoffs = [
+  [[4, 2], [3, 2]],
+  [[3, 1], [0, 0]],
+] as const;
+
+export const twoPureAndMixedPayoffs = [
+  [[4, 3], [0, 0]],
+  [[0, 0], [3, 4]],
+] as const;
+
+export const threePlayerDominancePayoffs = {
+  C: [
+    [[2, 1, 0], [0, 0, 0]],
+    [[0, 0, 0], [1, 2, 0]],
+  ],
+  D: [
+    [[2, 1, 5], [0, 0, 5]],
+    [[0, 0, 5], [1, 2, 5]],
+  ],
+} as const;
+
+export const reducedThreePlayerPayoffs = [
+  [[2, 1], [0, 0]],
+  [[0, 0], [1, 2]],
+] as const;
+
+export const candidateEquilibriumPayoffs = [
+  [[4, -4], [-2, 2]],
+  [[-2, 2], [1, -1]],
+] as const;
+
+export const completeStrategyOutcomes: Readonly<Record<string, readonly [number, number]>> = {
+  "S,X": [4, 3],
+  "S,Y": [4, 3],
+  "G,X": [6, 2],
+  "G,Y": [5, 1],
+};
+
+export const completeStrategyMatrix = [
+  [[4, 3], [4, 3]],
+  [[4, 3], [4, 3]],
+  [[6, 2], [2, 4]],
+  [[5, 1], [2, 4]],
+] as const;
+
+export const entryThreatPayoffs = [
+  [[2, 6], [2, 6]],
+  [[5, 4], [-1, 2]],
+] as const;
+
+export function multistageBackwardInduction() {
+  const stages = [
+    { stage: 3, player: 1, stop: [4, 5] as const, continuation: [6, 6] as const },
+    { stage: 2, player: 0, stop: [5, 1] as const, continuation: [6, 6] as const },
+    { stage: 1, player: 1, stop: [4, 7] as const, continuation: [6, 6] as const },
+  ];
+  let value: readonly [number, number] = [0, 0];
+  const rows = stages.map((item) => {
+    value = item.continuation[item.player]! >= item.stop[item.player]! ? item.continuation : item.stop;
+    return { ...item, value };
+  }).reverse();
+  return { rows, value };
+}
+
 function payoffTable(x: number, y: number, rows: number[], cols: number[], marked = false, cellWidth = 114) {
   const { row, col } = bestResponses();
   const out = [text(x + 5, y + 22, "行 / 列", 20)];
@@ -287,6 +372,146 @@ function votingComparison() {
   return svg("同一组选票，三种规则如何选择", "13 人剖面中，Plurality 分数 7,6,0，Copeland 为 2,0,-2，两者选 A；Borda 为 29,32,17，选 B。A 是 Condorcet 赢家。不同计分尺度不相互比较。", 765, out);
 }
 
+function bestResponseCorrespondenceFigure() {
+  const panels = [
+    {
+      top: 78,
+      title: "A. 唯一内部完全混合均衡",
+      rowThreshold: 3 / 5,
+      colThreshold: 3 / 8,
+      equilibria: [[3 / 8, 3 / 5]],
+      note: "p=3/8，q=3/5",
+    },
+    {
+      top: 286,
+      title: "B. 边界上的连续均衡区间",
+      rowThreshold: 2,
+      colThreshold: 1,
+      equilibria: [[1, 0], [1, 1]],
+      note: "{ (p,q) | p=1，0≤q≤1 }",
+    },
+    {
+      top: 494,
+      title: "C. 两个纯均衡加一个内部混合均衡",
+      rowThreshold: 3 / 7,
+      colThreshold: 4 / 7,
+      equilibria: [[0, 0], [4 / 7, 3 / 7], [1, 1]],
+      note: "(0,0)、(4/7,3/7)、(1,1)",
+    },
+  ] as const;
+  const out: string[] = [text(24, 58, "p=行玩家选 U 的概率，q=列玩家选 L 的概率。", 20, muted)];
+  for (const panel of panels) {
+    const left = 112, right = 430, top = panel.top + 36, bottom = panel.top + 180;
+    const x = (value: number) => left + value * (right - left);
+    const y = (value: number) => bottom - value * (bottom - top);
+    out.push(
+      rect(24, panel.top, 432, 196),
+      text(38, panel.top + 24, panel.title, 21, blue),
+      line(left, bottom, right, bottom), line(left, bottom, left, top),
+      text(right, bottom + 22, "p", 19, muted, "end"), text(left - 18, top, "q", 19, muted, "end"),
+      text(left, bottom + 18, "0", 17, muted, "middle"), text(right, bottom + 18, "1", 17, muted, "middle"),
+      text(left - 14, bottom, "0", 17, muted, "end"), text(left - 14, top, "1", 17, muted, "end"),
+    );
+    const rowThreshold = Math.min(1, panel.rowThreshold);
+    out.push(
+      line(x(0), bottom, x(0), y(rowThreshold), blue),
+      rowThreshold < 1 ? line(x(0), y(rowThreshold), x(1), y(rowThreshold), blue, true) : "",
+      rowThreshold < 1 ? line(x(1), y(rowThreshold), x(1), top, blue) : "",
+    );
+    const colThreshold = panel.colThreshold;
+    out.push(
+      colThreshold > 0 ? line(x(0), y(1), x(colThreshold), y(1), orange) : "",
+      line(x(colThreshold), y(1), x(colThreshold), y(0), orange, true),
+      colThreshold < 1 ? line(x(colThreshold), y(0), x(1), y(0), orange) : "",
+    );
+    for (const [p, q] of panel.equilibria) out.push(dot(x(p), y(q), 6, green));
+    out.push(text(38, panel.top + 177, `均衡：${panel.note}`, 19, green));
+  }
+  out.push(
+    text(24, 718, "蓝：行玩家 BR；橙：列玩家 BR；绿点：交集。", 19, muted),
+    text(24, 748, "B 中的绿色竖线段表示闭区间上的全部边界均衡。", 19, muted),
+    text(24, 778, "端点与并列最佳回应都保留，不擅自破平。", 19, muted),
+  );
+  return svg("三类最佳回应对应关系", "三个坐标图以 p 为行玩家选 U 的概率、q 为列玩家选 L 的概率。A 只有内部完全混合交点，B 在 p=1 的边界上形成连续闭区间，C 有两个纯均衡和一个内部混合均衡。蓝橙虚线与实线分别表示两方最佳回应对应关系，绿点或线段是交集。", 800, out);
+}
+
+function threePlayerReductionFigure() {
+  const out = [
+    text(24, 69, "玩家 3 选 C 时，所有位置第三坐标为 0。", 20, muted),
+    text(24, 100, "改选 D 后，所有位置第三坐标严格变为 5。", 20, green),
+  ];
+  for (const [x, label, value, color] of [[52, "C", "0", muted], [260, "D", "5", green]] as const) {
+    out.push(rect(x, 126, 168, 154, "#fff", color), text(x + 84, 154, `玩家 3：${label}`, 22, color, "middle"));
+    for (let row = 0; row < 2; row += 1) {
+      for (let col = 0; col < 2; col += 1) {
+        out.push(rect(x + 18 + col * 64, 176 + row * 44, 60, 36), text(x + 48 + col * 64, 194 + row * 44, value, 22, color, "middle"));
+      }
+    }
+  }
+  out.push(
+    line(222, 202, 252, 202, muted, false, true),
+    text(237, 188, "严格支配", 17, green, "middle"),
+    text(24, 322, "固定玩家 3 的唯一剩余策略 D，读取前两位收益：", 20),
+    text(58, 348, "U/L=(2,1)，U/R=(0,0)", 20, muted),
+    text(58, 376, "D/L=(0,0)，D/R=(1,2)", 20, muted),
+    box(24, 414, 432, ["纯策略 NE：(U,L,D) 与 (D,R,D)", "混合：P(U)=2/3，P(L)=1/3，P(D)=1"]),
+    text(24, 528, "原博弈的全部 NE 都把概率 0 给被严格支配的 C。", 20, green),
+    text(24, 562, "删除玩家 3 的策略后，最终组合仍须恢复其坐标。", 20, muted),
+  );
+  return svg("三玩家严格支配降维", "玩家 3 的 D 在四个前两位策略组合上都给出 5，严格高于 C 的 0。删除 C 后得到 2×2 协调博弈，纯均衡为 U,L,D 与 D,R,D；混合均衡为行玩家 U 概率 2/3、列玩家 L 概率 1/3、玩家 3 取 D。", 590, out);
+}
+
+function completeStrategyFigure() {
+  const out = [
+    text(24, 66, "玩家 1 有两个信息集：根节点与 L 后节点。", 20, muted),
+    box(183, 94, 114, ["玩家 1"]),
+    line(240, 145, 116, 222, muted, false, true), line(240, 145, 360, 222, muted, false, true),
+    text(160, 184, "S"), text(300, 184, "G"),
+    box(28, 222, 176, ["S 后结束：(4,3)"], muted),
+    box(300, 222, 152, ["玩家 2"], blue),
+    line(376, 273, 248, 346, muted, false, true), line(376, 273, 440, 346, muted, false, true),
+    text(300, 314, "L"), text(414, 314, "R"),
+    box(396, 346, 74, ["(2,4)"], muted),
+    box(184, 346, 128, ["玩家 1 再行动"], blue),
+    line(248, 400, 184, 474, muted, false, true), line(248, 400, 312, 474, muted, false, true),
+    text(202, 440, "X"), text(294, 440, "Y"),
+    box(132, 474, 104, ["(6,2)"], green), box(292, 474, 104, ["(5,1)"], muted),
+    text(24, 552, "收益矩阵（行：完整策略；列：L/R）", 20, blue),
+    text(78, 580, "S,X  (4,3)  (4,3)", 19), text(78, 606, "S,Y  (4,3)  (4,3)", 19),
+    text(78, 632, "G,X  (6,2)  (2,4)", 19), text(78, 658, "G,Y  (5,1)  (2,4)", 19),
+    text(24, 706, "NE：S,X/R 与 S,Y/R；SPE：只保留 S,X/R。", 20, green),
+    text(24, 736, "不同完整策略可有同一 outcome。", 19, muted),
+  ];
+  return svg("完整策略、收益矩阵与实际路径", "玩家 1 在根节点选 S 或 G，若进入 L 后再选 X 或 Y；玩家 2 在 G 后选 L 或 R。完整策略写作根行动与 L 后行动的条件组合。收益矩阵有两个纯 NE，但因 L 后 Y 不是最优，只有 S,X 与 R 满足逆向归纳。", 760, out);
+}
+
+function credibleAndMultistageFigure() {
+  const { rows } = multistageBackwardInduction();
+  return svg("可信行动与多阶段逆向归纳", "上半图市场进入博弈中，E 选择 Out 或 In，I 在 In 后选择 Accommodate 或 Fight。In 后 Fight 使 I 得 2，低于 Accommodate 的 4，所以 Fight 是不可信威胁；两个纯 NE 中只有 Enter,Accommodate 是 SPE。下半图从第 3 阶段向前传递收益，第 1 阶段的玩家 2 比较停止 7 与延续 6，选择停止。", 718, [
+    text(24, 66, "① 市场进入：只在到达 In 子博弈后检查 I。", 21, blue),
+    box(172, 96, 136, ["进入者 E"], blue),
+    line(240, 146, 126, 224, muted, false, true), line(240, 146, 354, 224, muted, false, true),
+    text(170, 186, "Out"), text(286, 186, "In"),
+    box(28, 224, 146, ["(2,6)"], muted), box(302, 224, 150, ["在位者 I"], orange),
+    line(377, 274, 330, 340, muted, false, true), line(377, 274, 430, 340, muted, false, true),
+    text(330, 310, "A"), text(420, 310, "F"),
+    box(278, 340, 104, ["(5,4)"], green), box(390, 340, 82, ["(−1,2)"], orange),
+    text(24, 404, "NE：Out/F 与 Enter/A；SPE：只有 Enter/A。", 20, green),
+    text(24, 474, "② Continue / Stop：从最后阶段向前比较同一玩家收益。", 21, blue),
+    ...rows.flatMap((row, index) => {
+      const y = 510 + index * 62;
+      const player = row.player + 1;
+      return [
+        rect(24, y - 22, 432, 48),
+        text(42, y + 2, `t=${row.stage}，玩家 ${player}`, 20),
+        text(242, y + 2, `Stop ${row.stop.join(",")} / 继续 ${row.continuation.join(",")}`, 19, muted),
+        text(426, y + 2, `V=(${row.value.join(",")})`, 19, green, "end"),
+      ];
+    }),
+    text(24, 696, "完整策略仍规定未到达阶段：t2 继续，t3 继续。", 19, muted),
+  ]);
+}
+
 export function additionalFigures(): Record<string, string> {
   const shapleyBody = [
     text(24, 76, "TU 价值博弈：六个加入顺序等概率。", 21, muted),
@@ -301,6 +526,10 @@ export function additionalFigures(): Record<string, string> {
   shapleyBody.push(text(24, 590, "每行按加入过程计增量，合计均为 18。", 20, muted), text(24, 624, "等权的是 6 个排列，不是 4 个前驱子集。", 20, muted));
   const cycle = votingScores(cycleProfile);
   return {
+    "best-response-correspondence-intervals.svg": bestResponseCorrespondenceFigure(),
+    "three-player-dominance-reduction.svg": threePlayerReductionFigure(),
+    "complete-strategies-and-outcomes.svg": completeStrategyFigure(),
+    "credible-actions-and-multistage-recursion.svg": credibleAndMultistageFigure(),
     "mixed-strategy-indifference.svg": svg("无差异条件确定的是对手的概率", "行玩家无差异解出列玩家概率 q=5/9，收益 8/3；列玩家无差异解出行玩家概率 p=4/7，收益 15/7。", 804, [
       ...mixedPlot(78, "行玩家：给定 q=Pr(X)", "q", [["实线：F，6−6q", p => 6 - 6 * p, blue], ["虚线：R，1+3q", p => 1 + 3 * p, orange]], 5 / 9, 8 / 3, "q=5/9 使行玩家无差异，收益 8/3。"),
       ...mixedPlot(444, "列玩家：给定 p=Pr(F)", "p", [["实线：X，1+2p", p => 1 + 2 * p, blue], ["虚线：Y，5−5p", p => 5 - 5 * p, orange]], 4 / 7, 15 / 7, "p=4/7 使列玩家无差异，收益 15/7。"),

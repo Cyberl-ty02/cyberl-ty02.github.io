@@ -9,6 +9,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统维护
+
 ---
 
 这篇文章整理一次 Gentoo OpenRC 桌面迁移：以 SonicDE 6.7.5 作为桌面主体，替换旧的 SDDM 登录链，补齐 XDG Desktop Portal 与 `libei`，同时保留仍有明确用途的 KDE 应用。目标不是为了“纯度”删除全部 KDE 软件，而是让每个组件都有清楚的职责和可验证的回退方式。

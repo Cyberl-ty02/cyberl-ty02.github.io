@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 718" role="img" aria-labelledby="title desc">
+<title id="title">可信行动与多阶段逆向归纳</title>
+<desc id="desc">上半图市场进入博弈中，E 选择 Out 或 In，I 在 In 后选择 Accommodate 或 Fight。In 后 Fight 使 I 得 2，低于 Accommodate 的 4，所以 Fight 是不可信威胁；两个纯 NE 中只有 Enter,Accommodate 是 SPE。下半图从第 3 阶段向前传递收益，第 1 阶段的玩家 2 比较停止 7 与延续 6，选择停止。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="718" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">可信行动与多阶段逆向归纳</text>
+<text x="24" y="66" font-size="21" fill="#2461a5" text-anchor="start">① 市场进入：只在到达 In 子博弈后检查 I。</text>
+<rect x="172" y="96" width="136" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="122" font-size="22" fill="#2461a5" text-anchor="middle">进入者 E</text>
+<line x1="240" y1="146" x2="126" y2="224" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="240" y1="146" x2="354" y2="224" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="170" y="186" font-size="22" fill="#172b40" text-anchor="start">Out</text>
+<text x="286" y="186" font-size="22" fill="#172b40" text-anchor="start">In</text>
+<rect x="28" y="224" width="146" height="50" rx="8" fill="#fff" stroke="#4c6074"/><text x="101" y="250" font-size="22" fill="#4c6074" text-anchor="middle">(2,6)</text>
+<rect x="302" y="224" width="150" height="50" rx="8" fill="#fff" stroke="#9b5229"/><text x="377" y="250" font-size="22" fill="#9b5229" text-anchor="middle">在位者 I</text>
+<line x1="377" y1="274" x2="330" y2="340" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="377" y1="274" x2="430" y2="340" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="330" y="310" font-size="22" fill="#172b40" text-anchor="start">A</text>
+<text x="420" y="310" font-size="22" fill="#172b40" text-anchor="start">F</text>
+<rect x="278" y="340" width="104" height="50" rx="8" fill="#fff" stroke="#29704e"/><text x="330" y="366" font-size="22" fill="#29704e" text-anchor="middle">(5,4)</text>
+<rect x="390" y="340" width="82" height="50" rx="8" fill="#fff" stroke="#9b5229"/><text x="431" y="366" font-size="22" fill="#9b5229" text-anchor="middle">(−1,2)</text>
+<text x="24" y="404" font-size="20" fill="#29704e" text-anchor="start">NE：Out/F 与 Enter/A；SPE：只有 Enter/A。</text>
+<text x="24" y="474" font-size="21" fill="#2461a5" text-anchor="start">② Continue / Stop：从最后阶段向前比较同一玩家收益。</text>
+<rect x="24" y="488" width="432" height="48" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="42" y="512" font-size="20" fill="#172b40" text-anchor="start">t=1，玩家 2</text>
+<text x="242" y="512" font-size="19" fill="#4c6074" text-anchor="start">Stop 4,7 / 继续 6,6</text>
+<text x="426" y="512" font-size="19" fill="#29704e" text-anchor="end">V=(4,7)</text>
+<rect x="24" y="550" width="432" height="48" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="42" y="574" font-size="20" fill="#172b40" text-anchor="start">t=2，玩家 1</text>
+<text x="242" y="574" font-size="19" fill="#4c6074" text-anchor="start">Stop 5,1 / 继续 6,6</text>
+<text x="426" y="574" font-size="19" fill="#29704e" text-anchor="end">V=(6,6)</text>
+<rect x="24" y="612" width="432" height="48" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="42" y="636" font-size="20" fill="#172b40" text-anchor="start">t=3，玩家 2</text>
+<text x="242" y="636" font-size="19" fill="#4c6074" text-anchor="start">Stop 4,5 / 继续 6,6</text>
+<text x="426" y="636" font-size="19" fill="#29704e" text-anchor="end">V=(6,6)</text>
+<text x="24" y="696" font-size="19" fill="#4c6074" text-anchor="start">完整策略仍规定未到达阶段：t2 继续，t3 继续。</text>
+</svg>

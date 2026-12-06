@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 760" role="img" aria-labelledby="title desc">
+<title id="title">完整策略、收益矩阵与实际路径</title>
+<desc id="desc">玩家 1 在根节点选 S 或 G，若进入 L 后再选 X 或 Y；玩家 2 在 G 后选 L 或 R。完整策略写作根行动与 L 后行动的条件组合。收益矩阵有两个纯 NE，但因 L 后 Y 不是最优，只有 S,X 与 R 满足逆向归纳。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="760" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">完整策略、收益矩阵与实际路径</text>
+<text x="24" y="66" font-size="20" fill="#4c6074" text-anchor="start">玩家 1 有两个信息集：根节点与 L 后节点。</text>
+<rect x="183" y="94" width="114" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="120" font-size="22" fill="#2461a5" text-anchor="middle">玩家 1</text>
+<line x1="240" y1="145" x2="116" y2="222" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="240" y1="145" x2="360" y2="222" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="160" y="184" font-size="22" fill="#172b40" text-anchor="start">S</text>
+<text x="300" y="184" font-size="22" fill="#172b40" text-anchor="start">G</text>
+<rect x="28" y="222" width="176" height="50" rx="8" fill="#fff" stroke="#4c6074"/><text x="116" y="248" font-size="22" fill="#4c6074" text-anchor="middle">S 后结束：(4,3)</text>
+<rect x="300" y="222" width="152" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="376" y="248" font-size="22" fill="#2461a5" text-anchor="middle">玩家 2</text>
+<line x1="376" y1="273" x2="248" y2="346" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="376" y1="273" x2="440" y2="346" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="300" y="314" font-size="22" fill="#172b40" text-anchor="start">L</text>
+<text x="414" y="314" font-size="22" fill="#172b40" text-anchor="start">R</text>
+<rect x="396" y="346" width="74" height="50" rx="8" fill="#fff" stroke="#4c6074"/><text x="433" y="372" font-size="22" fill="#4c6074" text-anchor="middle">(2,4)</text>
+<rect x="184" y="346" width="128" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="248" y="372" font-size="22" fill="#2461a5" text-anchor="middle">玩家 1 再行动</text>
+<line x1="248" y1="400" x2="184" y2="474" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="248" y1="400" x2="312" y2="474" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="202" y="440" font-size="22" fill="#172b40" text-anchor="start">X</text>
+<text x="294" y="440" font-size="22" fill="#172b40" text-anchor="start">Y</text>
+<rect x="132" y="474" width="104" height="50" rx="8" fill="#fff" stroke="#29704e"/><text x="184" y="500" font-size="22" fill="#29704e" text-anchor="middle">(6,2)</text>
+<rect x="292" y="474" width="104" height="50" rx="8" fill="#fff" stroke="#4c6074"/><text x="344" y="500" font-size="22" fill="#4c6074" text-anchor="middle">(5,1)</text>
+<text x="24" y="552" font-size="20" fill="#2461a5" text-anchor="start">收益矩阵（行：完整策略；列：L/R）</text>
+<text x="78" y="580" font-size="19" fill="#172b40" text-anchor="start">S,X  (4,3)  (4,3)</text>
+<text x="78" y="606" font-size="19" fill="#172b40" text-anchor="start">S,Y  (4,3)  (4,3)</text>
+<text x="78" y="632" font-size="19" fill="#172b40" text-anchor="start">G,X  (6,2)  (2,4)</text>
+<text x="78" y="658" font-size="19" fill="#172b40" text-anchor="start">G,Y  (5,1)  (2,4)</text>
+<text x="24" y="706" font-size="20" fill="#29704e" text-anchor="start">NE：S,X/R 与 S,Y/R；SPE：只保留 S,X/R。</text>
+<text x="24" y="736" font-size="19" fill="#4c6074" text-anchor="start">不同完整策略可有同一 outcome。</text>
+</svg>
