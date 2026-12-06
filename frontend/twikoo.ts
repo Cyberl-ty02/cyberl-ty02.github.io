@@ -44,7 +44,7 @@ declare global {
   }
 }
 
-const CLIENT_URL = "/comments/twikoo/twikoo.min.js?v=2.0.15";
+export const TWIKOO_CLIENT_URL = "/comments/twikoo/twikoo.min.js?v=2.0.19";
 let clientPromise: Promise<TwikooClient> | null = null;
 
 function requiredTwikooEnvId(config: CommentRuntimeConfig): string {
@@ -163,7 +163,7 @@ function loadTwikooClient(document: Document): Promise<TwikooClient> {
 
   const pending = new Promise<TwikooClient>((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = CLIENT_URL;
+    script.src = TWIKOO_CLIENT_URL;
     script.async = true;
     script.dataset.twikooClient = "local";
     script.addEventListener("load", () => {
@@ -291,7 +291,7 @@ export function createTwikooProvider(
       mount.dataset.twikooMount = "";
       context.container.replaceChildren(mount);
 
-      // Twikoo 2.0.15 没有公开的 destroy/abort 接口。唯一挂载 ID 防止旧请求在
+      // 当前 Twikoo 客户端没有公开的 destroy/abort 接口。唯一挂载 ID 防止旧请求在
       // PJAX 换页后选中新页面节点；串行队列则避免两个 init 互相卸载 Vue 应用。
       const initialize = initQueue.catch(() => undefined).then(async () => {
         if (context.signal.aborted || sequence !== loadSequence || !mount.isConnected) return;
