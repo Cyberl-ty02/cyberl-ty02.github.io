@@ -7,8 +7,9 @@ share: true
 date: 2025-01-07 11:42:15
 categories: 开发工具
 tags:
-- Linux
 - 开发工具
+- 系统配置
+
 ---
 
 这篇文章最初只整理 Windows 下的 Doom Emacs 命令，后来曾因主力编辑器切换而归档。2026-10-17 重新核验后，Gentoo PC 与 Windows 都已经完成 Doom Emacs 部署；Gentoo WSL 当前没有安装，仓库中的 WSL 配置只保留作以后重建的输入。本文分别记录 Linux XDG 布局与 Windows AppData 布局，不把其中一套目录规则套到另一套系统。

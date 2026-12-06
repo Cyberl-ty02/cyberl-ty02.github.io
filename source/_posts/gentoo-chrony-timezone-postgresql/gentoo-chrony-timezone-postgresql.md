@@ -9,6 +9,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统维护
+
 ---
 
 本文的旧集群使用 glibc locale。musl 新机的时区、locale 与 PostgreSQL ICU 选择见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；跨 libc 迁移采用逻辑导入导出。

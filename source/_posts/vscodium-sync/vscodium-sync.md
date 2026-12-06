@@ -8,7 +8,8 @@ date: 2026-05-12 18:03:17
 categories: 开发工具
 tags:
 - 开发工具
-- 系统维护
+- 系统配置
+
 ---
 
 Gentoo 上的实际部署入口见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)和[Gentoo glibc 安装指南](/posts/gentoo-glibc/gentoo-glibc/)。扩展清单的同步与账号认证分别处理。

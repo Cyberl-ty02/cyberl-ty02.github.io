@@ -5,9 +5,11 @@ toc: true
 donate: false
 share: true
 date: 2026-11-18 01:48:56
-categories: 随笔与摘录
+categories: 人工智能与数学
 tags:
-- 随笔
+- 博弈论
+- 纳什均衡
+
 ---
 
 删除一个“从来不更好”的策略，看起来只是简化表格。但如果它在某些情况下与其他策略并列最好，删除它就可能连同原来的均衡一起删掉。更细微的问题是：先删行还是先删列，最终留下的策略集合也可能不同。
@@ -211,3 +213,21 @@ AI 基础知识系列可按以下顺序阅读，各篇也可独立查阅：
 3. **策略式博弈与纳什均衡（本文）**
 4. [Minimax 与剪枝](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)
 5. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)
+
+## 进阶专题与快速复习
+
+本文保留了基础矩阵与弱删除路线。需要进一步区分 best-response function 与 correspondence、连续边界均衡、多玩家降维及候选均衡验证时，可继续阅读[最佳回应对应关系与均衡区间](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/)。
+
+<details>
+<summary>为什么严格被支配策略不能在 NE 中获得正概率？</summary>
+
+把这份正概率改给严格支配它的策略，会在保持其他部分不变时严格提高期望收益，所以原混合策略不是最佳回应。
+
+</details>
+
+<details>
+<summary>弱删除后为什么仍可能有 NE？</summary>
+
+删除只缩小可行集合，剩余非空有限博弈在允许混合策略时仍保证存在 NE；消失的是依赖被删策略的部分均衡，而不是所有均衡。
+
+</details>

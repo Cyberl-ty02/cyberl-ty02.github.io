@@ -9,6 +9,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统维护
+
 ---
 
 这篇文章记录 Gentoo OpenRC 桌面环境中的两组历史问题：中文界面全部落到旧文鼎字体，以及 KDE/SonicDE 中音量托盘缺失。字体问题已经完成修复和验证；当前系统也已安装音量部件并迁移到 SonicDE 6.7.5。旧现象仍保留用于诊断，不代表当前机器仍处于故障状态。

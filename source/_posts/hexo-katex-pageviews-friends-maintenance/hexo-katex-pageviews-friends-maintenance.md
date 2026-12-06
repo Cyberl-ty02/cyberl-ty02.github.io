@@ -9,7 +9,9 @@ updated: 2026-10-28 00:00:00
 categories: 网站与博客
 tags:
 - 博客
-- 开发工具
+- Hexo
+- 系统维护
+
 ---
 完成 [Phase 7 工程整理](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)以后，我没有继续把个人博客扩成一套平台，而是补了三个日常使用中真正缺少的小接口：正文与评论共用的数学公式、文章详情页访问量，以及不要求申请者手改 YAML 的友链入口。
 

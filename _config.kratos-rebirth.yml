@@ -27,6 +27,9 @@ nav:
     - label: 档案馆
       icon: file
       url: /archives/
+    - label: 知识索引
+      icon: graduation-cap
+      url: /knowledge/
     - label: 链接
       icon: link
       submenu:

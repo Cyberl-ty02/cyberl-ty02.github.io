@@ -142,6 +142,20 @@ changes file by file and port only compatible changes; never merge unrelated
 template history wholesale. Dependency updates must retain the lockfile and pass
 frozen installation plus the existing contracts.
 
+## Academic content
+
+Teaching articles define terms and variables before using them, retain the
+important derivation steps, state formula assumptions and boundaries, and keep
+original examples computationally verified. Prefer a concise link between a
+foundation article and an advanced topic over repeating the same derivation.
+Use categories and 1–3 tags from `tools/taxonomy.ts`; add a tag only when a
+formal article gives it long-term reuse value.
+
+When a result is finite or exact, prefer integer or rational verification and
+enumerate boundary, tie, and support cases where relevant. Keep prose, SVG
+figures, generated teaching data, and interactive components on the same model.
+A single example is evidence for that model, not automatically a general claim.
+
 ## Research reflection content
 
 Dissertation and research retrospectives must keep measured results,

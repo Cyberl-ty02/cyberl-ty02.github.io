@@ -1,7 +1,8 @@
 # Cyberl Blog
 
-Cyberl Blog is a personal technical blog about operating systems, development
-tools, and maintaining a modern Hexo site.
+Cyberl Blog is a personal technical and knowledge notebook about artificial
+intelligence, mathematics, operating systems, development tools, and maintaining
+a modern Hexo site.
 
 ## Website
 
@@ -67,6 +68,12 @@ entry points, generated-resource ownership, and release safety rules.
 
 - [Hexo 博客迁移 Waline 与 Bun 的踩坑记录](https://kagaranakaki.top/posts/hexo-waline-bun-notes/hexo-waline-bun-notes/)
 - [从 Gitalk、Waline 到 Twikoo：Hexo 博客评论迁移与数据修复实践](https://kagaranakaki.top/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)
+
+The site's two reader paths are indexed at
+[`https://kagaranakaki.top/knowledge/`](https://kagaranakaki.top/knowledge/):
+artificial-intelligence foundations and game theory / multi-agent decision
+making. Article metadata uses the shared categories and tags in
+`tools/taxonomy.ts`.
 
 ## License
 

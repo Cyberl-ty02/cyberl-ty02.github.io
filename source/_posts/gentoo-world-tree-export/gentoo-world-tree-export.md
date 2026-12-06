@@ -9,6 +9,8 @@ categories: Linux 与 BSD
 tags:
 - Linux
 - Gentoo
+- 系统维护
+
 ---
 
 Gentoo 的 `/var/lib/portage/world` 记录用户明确选择的包或 set，不是已安装依赖的完整快照。早期版本的本文只演示把整个 world 文件交给 `xargs emerge`；当前 dotfiles 已增加按角色拆分的清单，这更适合新系统分阶段恢复。

@@ -9,6 +9,8 @@ categories: Windows
 tags:
 - Windows
 - 开发工具
+- 系统配置
+
 ---
 
 这篇文章最初记录 Scoop Git 的 Windows Terminal profile。2026-10-17 重新核验时，当前 Windows 已改用 winget 安装的 Git for Windows，Scoop Git 已移除；Scoop 仍可继续管理其他工具，但不再承担 Git。

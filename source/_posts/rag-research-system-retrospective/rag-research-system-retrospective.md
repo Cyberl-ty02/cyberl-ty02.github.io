@@ -5,9 +5,12 @@ toc: true
 donate: false
 share: true
 date: 2026-11-18 02:05:51
-categories: 随笔与摘录
+categories: 人工智能与数学
 tags:
-- 随笔
+- RAG
+- 研究工程
+- 实验评估
+
 ---
 
 这篇复盘来自我完成一个长期研究型 AI 项目后的整理。项目从机构信息问答原型开始，处理制度、流程和服务说明这类 institutional information。最初关心的是能不能接入资料、回答问题，再给它一个可以交互的界面。等到需要冻结实验、比较 baseline、开展真人研究并解释实现时，我才逐渐意识到：功能能运行，只是这类系统的一个起点。

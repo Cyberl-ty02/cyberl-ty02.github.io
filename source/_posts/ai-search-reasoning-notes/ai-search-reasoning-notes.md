@@ -5,9 +5,11 @@ toc: true
 donate: false
 share: true
 date: 2026-11-18 01:48:56
-categories: 随笔与摘录
+categories: 人工智能与数学
 tags:
-- 随笔
+- 人工智能基础
+- 搜索算法
+
 ---
 
 一条路线只需两次转移，另一条要走三次，哪条更好？如果每次转移的成本不同，答案就不能只看步数。搜索算法的保证始于问题定义：我们在找任意可行解、最浅的解，还是总代价最低的解？
@@ -155,6 +157,22 @@ $$
 滑块也可以用所有非空块到目标位置的曼哈顿距离总和作为 $h$。每次只移动一块一格，该总和最多改变 1，因而不高估所需步数且满足单位成本的一致性。它能改善搜索顺序，却不改变哪些状态可达；奇偶性是另一类结构信息。
 
 若关心的是一个配置本身的质量，而非从起点走到它的最低成本，可以继续读[局部搜索与遗传算法](/posts/local-search-optimization-notes/local-search-optimization-notes/)。若下一步由对手选择，则需要[Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)的模型。
+
+## 快速复习
+
+<details>
+<summary>Admissible 与 consistent 的区别是什么？</summary>
+
+可采纳性要求每个 $h(n)$ 都不高估到目标的真实最低代价；一致性还要求三角不等式式的局部约束。前者保证树搜索中的最优性，图搜索、重复节点和重开条件需要继续核对。
+
+</details>
+
+<details>
+<summary>为什么“分支数相同”不能直接说明两个状态图的搜索量相同？</summary>
+
+排列数描述标签排列，不一定等于从给定起点可达的状态数。还要考虑合法动作、去重、目标结构及搜索前沿峰值。
+
+</details>
 
 ## 复查方法与延伸阅读
 

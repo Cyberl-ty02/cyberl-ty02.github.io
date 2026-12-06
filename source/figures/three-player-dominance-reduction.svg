@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 590" role="img" aria-labelledby="title desc">
+<title id="title">三玩家严格支配降维</title>
+<desc id="desc">玩家 3 的 D 在四个前两位策略组合上都给出 5，严格高于 C 的 0。删除 C 后得到 2×2 协调博弈，纯均衡为 U,L,D 与 D,R,D；混合均衡为行玩家 U 概率 2/3、列玩家 L 概率 1/3、玩家 3 取 D。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="590" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">三玩家严格支配降维</text>
+<text x="24" y="69" font-size="20" fill="#4c6074" text-anchor="start">玩家 3 选 C 时，所有位置第三坐标为 0。</text>
+<text x="24" y="100" font-size="20" fill="#29704e" text-anchor="start">改选 D 后，所有位置第三坐标严格变为 5。</text>
+<rect x="52" y="126" width="168" height="154" rx="8" fill="#fff" stroke="#4c6074"/>
+<text x="136" y="154" font-size="22" fill="#4c6074" text-anchor="middle">玩家 3：C</text>
+<rect x="70" y="176" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="100" y="194" font-size="22" fill="#4c6074" text-anchor="middle">0</text>
+<rect x="134" y="176" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="164" y="194" font-size="22" fill="#4c6074" text-anchor="middle">0</text>
+<rect x="70" y="220" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="100" y="238" font-size="22" fill="#4c6074" text-anchor="middle">0</text>
+<rect x="134" y="220" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="164" y="238" font-size="22" fill="#4c6074" text-anchor="middle">0</text>
+<rect x="260" y="126" width="168" height="154" rx="8" fill="#fff" stroke="#29704e"/>
+<text x="344" y="154" font-size="22" fill="#29704e" text-anchor="middle">玩家 3：D</text>
+<rect x="278" y="176" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="308" y="194" font-size="22" fill="#29704e" text-anchor="middle">5</text>
+<rect x="342" y="176" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="372" y="194" font-size="22" fill="#29704e" text-anchor="middle">5</text>
+<rect x="278" y="220" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="308" y="238" font-size="22" fill="#29704e" text-anchor="middle">5</text>
+<rect x="342" y="220" width="60" height="36" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="372" y="238" font-size="22" fill="#29704e" text-anchor="middle">5</text>
+<line x1="222" y1="202" x2="252" y2="202" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="237" y="188" font-size="17" fill="#29704e" text-anchor="middle">严格支配</text>
+<text x="24" y="322" font-size="20" fill="#172b40" text-anchor="start">固定玩家 3 的唯一剩余策略 D，读取前两位收益：</text>
+<text x="58" y="348" font-size="20" fill="#4c6074" text-anchor="start">U/L=(2,1)，U/R=(0,0)</text>
+<text x="58" y="376" font-size="20" fill="#4c6074" text-anchor="start">D/L=(0,0)，D/R=(1,2)</text>
+<rect x="24" y="414" width="432" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="440" font-size="22" fill="#2461a5" text-anchor="middle">纯策略 NE：(U,L,D) 与 (D,R,D)</text>
+<text x="240" y="470" font-size="22" fill="#2461a5" text-anchor="middle">混合：P(U)=2/3，P(L)=1/3，P(D)=1</text>
+<text x="24" y="528" font-size="20" fill="#29704e" text-anchor="start">原博弈的全部 NE 都把概率 0 给被严格支配的 C。</text>
+<text x="24" y="562" font-size="20" fill="#4c6074" text-anchor="start">删除玩家 3 的策略后，最终组合仍须恢复其坐标。</text>
+</svg>
