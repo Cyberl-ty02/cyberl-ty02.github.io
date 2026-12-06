@@ -149,7 +149,7 @@ if (await home.exists()) {
     problems.push(`${homePath}: 仍从第三方 CDN 加载 Twikoo 客户端`);
   }
   for (const asset of [
-    "/katex/katex.min.css?v=0.19.0",
+    "/katex/katex.min.css?v=0.19.1",
     "/katex/katex-overrides.css?v=20261027-1",
     "/comments/comments.js?v=20261028-1",
     "/comments/comments.css?v=20261028-1",
