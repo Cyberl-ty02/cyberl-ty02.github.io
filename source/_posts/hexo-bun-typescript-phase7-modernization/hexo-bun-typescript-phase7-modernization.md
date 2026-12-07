@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-27 00:00:00
-updated: 2026-10-28 00:00:00
+updated: 2026-12-07 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -138,6 +138,12 @@ manifest 中运行资源的 SHA-256
 下一步计划是从完全没有此前对话的维护线程出发，只读取仓库、Git 历史、README、`AGENTS.md` 和合同，观察它能否准确恢复边界并提出小而安全的修改。这个恢复测试在本文发布时尚未执行，因此不能写成已经完成的成果。
 
 最终，这个博客并没有因为 Phase 7 变成一套平台。它仍是 Hexo、一个上游主题和一组静态文件；变化在于每层现在有了更清楚的来源、验证方法和停止边界。对个人项目来说，这种“足够可复现、足够可解释，但不过度建设”的状态，才是现代化真正要达到的结果。
+
+## 2026-12 后续：工程边界进入真实维护
+
+2026 年 12 月的集中维护实际使用了这套工程边界：安全依赖先通过独立 PR 更新，Twikoo 评论前后端随后分阶段发布；冻结安装、完整测试、生产构建、linked worktree、GitHub Actions 和 Pages 验收都产生了新的真实证据。它说明 TypeScript 与运行资源合同不仅描述一次重构，也能约束后续维护。
+
+这次维护没有执行“只读取仓库与公开历史、完全没有此前对话”的独立恢复测试，因此本文原先留下的 clean-context recovery 项目仍未完成。更完整的供应链判断、混合版本评论测试和证据边界，见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
 
 ## 参考实现与记录
 

@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-22 00:00:00
-updated: 2026-10-27 00:00:00
+updated: 2026-12-07 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -254,6 +254,12 @@ CI 会在 Ubuntu Runner 上创建 detached linked worktree，在其中冻结安�
 8. **旧系统分两步退役。** 先让新系统稳定运行，再删除旧代码与依赖，回退路径会清楚得多。
 
 最终，评论系统只是换成了 Twikoo，迁移方法却比产品选择更长期：先确认事实来源，再缩小数据范围；先在隔离环境证明可恢复，再碰生产；最后把关键假设写成自动检查。下一次服务变化时，我至少不必再从一块“看起来能显示”的评论框开始猜。
+
+## 2026-12 后续状态
+
+2026 年 12 月，Twikoo 客户端与 Netlify 后端由 2.0.15 协调升级到 2.0.19，继续使用原生 Turnstile。两者通过独立发布边界分阶段上线：后端先部署，再更新博客内固定客户端；历史生产评论没有因版本升级再次迁移或重写。
+
+升级同时处理了锁文件中的依赖公告，并在隔离测试库中验证四组客户端/后端组合。生产验收确认了客户端版本、评论读取、PJAX 和 Turnstile 展示，但没有写入或删除生产评论。供应链分析、验证码测试边界与发布方法见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
 
 ## 参考资料与许可
 
