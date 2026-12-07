@@ -158,12 +158,16 @@ describe("article visualisation controls", () => {
   });
 
   test("retains the fallback and mounts each element only once", () => {
-    for (const name of ["bayes", "entropy", "knn", "mlp", "logic-connectives", "alpha-beta"]) {
+    for (const name of [
+      "bayes", "entropy", "knn", "mlp", "logic-connectives", "alpha-beta",
+      "search-stepper", "search-complexity",
+    ]) {
       const { root } = widget(name);
       enhanceStudy(root);
       expect(root.querySelectorAll(".study-controls")).toHaveLength(1);
       expect(root.textContent).toContain("静态说明");
       if (name === "logic-connectives") expect(root.querySelectorAll("table")).toHaveLength(2);
+      else if (name === "search-complexity") expect(root.querySelectorAll("tbody")).toHaveLength(2);
       else expect(root.querySelector("svg")?.getAttribute("role")).toBe("img");
     }
     expect(widget("constructor").root.querySelector(".study-controls")).toBeNull();

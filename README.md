@@ -45,17 +45,21 @@ the CI browser surface; set `CHROME_PATH` or `EDGE_PATH` if the browser is not i
 a standard location.
 
 Optional article explorers cover Bayes, binary impurity, k-NN, neural-network
-forward propagation, Alpha–Beta search, auction matrices, sequential auctions
-and social-choice rules. Their native `<details>` panels retain
+forward propagation, logic truth tables, Alpha–Beta pruning, BFS/DFS/IDS graph
+search, search complexity and resource budgets, auction matrices, sequential
+auctions and social-choice rules. Their native `<details>` panels retain
 static explanations when JavaScript is unavailable. `frontend/study-loader.ts`
 loads the shared explorer module and stylesheet only when a panel is opened,
 including after PJAX navigation. Models live in `frontend/study-models.ts` and
-`frontend/ia-study-models.ts`; the latter is also shared by the static auction
-and voting figures. DOM controls live in `frontend/study-explorers.ts`, and styles in
+`frontend/ia-study-models.ts`, with search traces and exact `BigInt` resource
+bounds in `frontend/search-study-models.ts`. The IA models are also shared by the
+static auction and voting figures. DOM controls live in `frontend/study-explorers.ts`, and styles in
 `frontend/study-explorers.css`. Rebuild the tracked `source/study/` outputs with
 `bun run build:runtime`; `tests/study-visuals.test.ts` checks the examples, boundary
 cases and controls. `tests/ia-study-visuals.test.ts` compares the IA examples
 with the public article tables and enumerates deviations and two-round paths.
+`tests/search-study-visuals.test.ts` pins traversal orders, Graph Search filtering,
+IDS repetition counts, exact resource calculations and control behavior.
 These components use no external service or runtime framework.
 
 ## Maintenance
