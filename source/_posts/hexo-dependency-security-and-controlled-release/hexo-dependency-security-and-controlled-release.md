@@ -173,7 +173,7 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 - [从 Twikoo 2.0.15 到 2.0.19 的变更](https://github.com/twikoojs/twikoo/compare/2.0.15...2.0.19)
 - [Cloudflare Turnstile 服务端验证](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Netlify Functions 文档](https://docs.netlify.com/build/functions/overview/)
-- [Bun 锁文件与冻结安装说明](https://bun.sh/docs/install/lockfile)
+- [Bun 锁文件与冻结安装说明](https://bun.sh/docs/pm/lockfile)
 - [Hexo 文档](https://hexo.io/docs/)
 - [`GHSA-w5hq-g745-h8pq`](https://github.com/advisories/GHSA-w5hq-g745-h8pq)
 
