@@ -166,9 +166,10 @@ describe("IA controls and retained fallbacks", () => {
     return { root, dom, input, text: () => root.querySelector("output")!.textContent! };
   }
 
-  test("all nine renderers mount once and retain static text", () => {
+  test("all eleven renderers mount once and retain static text", () => {
     for (const name of [
       "bayes", "entropy", "knn", "mlp", "logic-connectives", "alpha-beta",
+      "search-stepper", "search-complexity",
       "auction-matrix", "sequential-auction", "voting",
     ]) {
       const { root } = widget(name);

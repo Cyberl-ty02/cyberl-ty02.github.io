@@ -151,6 +151,12 @@ foundation article and an advanced topic over repeating the same derivation.
 Use categories and 1–3 tags from `tools/taxonomy.ts`; add a tag only when a
 formal article gives it long-term reuse value.
 
+Foundation and advanced study articles may include a Knowledge Quick Reference
+that combines core terms, conditional mnemonics, a small formula sheet, an
+execution or self-check checklist, common misconceptions, and links to the
+corresponding diagram or interactive model. Keep each shortcut next to its
+assumptions; do not turn a shorthand into a general theorem.
+
 When a result is finite or exact, prefer integer or rational verification and
 enumerate boundary, tie, and support cases where relevant. Keep prose, SVG
 figures, generated teaching data, and interactive components on the same model.

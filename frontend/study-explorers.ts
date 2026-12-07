@@ -2,6 +2,9 @@ import {
   alphaBetaTrace, bayes, classifyNeighbours, forwardPass, gameLayout, impurity, logicTruthRow, logicTruthRows, trainingPoints,
 } from "./study-models.ts";
 import { auctionBids, auctionMatrix, auctionUtilities, auctionValues, sequentialAuction, sequentialOptima, sequentialValue, votingOutcome, votingProfiles, votingRules } from "./ia-study-models.ts";
+import {
+  computeSearchComplexity, searchGraph, searchStateLayout, searchStrategies, searchTrace,
+} from "./search-study-models.ts";
 
 function html<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, content = "") {
   const node = parent.ownerDocument.createElement(tag);
@@ -352,6 +355,175 @@ function showAlphaBeta(panel: HTMLElement) {
   update();
 }
 
+function showSearchStepper(panel: HTMLElement) {
+  const row = controls(panel);
+  const strategy = select(row, "搜索方式", searchStrategies.map(item => item.label));
+  const { doc, chart } = plot(panel, "0 0 480 340", "原创状态图，高亮当前节点、Frontier 与已取出状态");
+  const positions = new Map(searchStateLayout.map(node => [node.state, node]));
+  for (const [from, targets] of Object.entries(searchGraph)) {
+    const source = positions.get(from as keyof typeof searchGraph)!;
+    for (const target of targets) {
+      const destination = positions.get(target)!;
+      chart.append(svg(doc, "line", {
+        x1: source.x, y1: source.y + 20, x2: destination.x, y2: destination.y - 20,
+        class: "study-grid cursor",
+      }));
+    }
+  }
+  const nodes = new Map(searchStateLayout.map(node => {
+    const rect = svg(doc, "rect", {
+      x: node.x - 24, y: node.y - 20, width: 48, height: 40, rx: 8, class: "study-neutral",
+    });
+    const label = svg(doc, "text", { x: node.x, y: node.y + 5, "text-anchor": "middle" }, node.state);
+    chart.append(rect, label);
+    return [node.state, rect] as const;
+  }));
+  chart.append(svg(doc, "text", { x: 18, y: 327 }, "目标 G 在取出后检测；箭头表示状态图的有向边。"));
+  const out = status(panel);
+  const detail = html(panel, "p");
+  detail.className = "study-returns";
+  const snapshot = html(panel, "p");
+  snapshot.className = "study-search-snapshot";
+  const previous = button(row, "上一步", () => { index = Math.max(0, index - 1); update(); });
+  const next = button(row, "下一步", () => { index = Math.min(frames.length - 1, index + 1); update(); });
+  button(row, "重置", restart);
+  let index = 0;
+  let frames = searchTrace(searchStrategies[0].id);
+
+  function restart() {
+    strategy.selectedIndex = 0;
+    frames = searchTrace(searchStrategies[0].id);
+    index = 0;
+    update();
+  }
+
+  function update() {
+    const frame = frames[index]!;
+    const current = frame.selected?.state ?? null;
+    const frontier = new Set(frame.frontier.map(entry => entry.state));
+    const visited = new Set(frame.visitedPaths.flatMap(path => path.split(" > ")));
+    nodes.forEach((rect, state) => {
+      rect.setAttribute("class", state === current
+        ? "study-pale-blue current"
+        : frontier.has(state)
+          ? "study-pale-green"
+          : visited.has(state)
+            ? "study-search-visited"
+            : "study-neutral");
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === frames.length - 1;
+    out.textContent = `${frame.action} · 当前 ${frame.selected?.state ?? "无"}`
+      + ` · Frontier ${frame.frontier.length} 个 · 生成 ${frame.generated} 个树节点`
+      + ` · 扩展 ${frame.expanded} 个非目标节点`
+      + (frame.depthLimit === null ? "" : ` · 深度限制 ${frame.depthLimit}，本轮生成 ${frame.roundGenerated} 个`);
+    const frontierText = frame.frontier.length === 0
+      ? "空"
+      : frame.frontier.map(entry => `${entry.state}（${entry.path.join("→")}）`).join(" · ");
+    snapshot.replaceChildren();
+    const frontierLine = html(snapshot, "span", "Frontier：" + frontierText);
+    frontierLine.className = "study-search-frontier";
+    html(snapshot, "span", "已取出：" + (frame.visitedPaths.join(" → ") || "无"));
+    html(snapshot, "span", frame.discovered === null
+      ? "Discovered：不适用（该 Tree Search 不做全局状态去重）"
+      : "Discovered：" + frame.discovered.join("、"));
+    if (frame.filtered.length > 0) {
+      const filtered = html(snapshot, "span");
+      filtered.textContent = "重复过滤：" + frame.filtered.map(item => `${item.path.join("→")}（${item.reason}）`).join("；");
+      filtered.className = "study-search-filtered";
+    }
+    detail.textContent = frame.note
+      + " 生成节点不一定会被展开，累计生成数也不等于某一时刻 Frontier 中的节点数。"
+      + (frame.foundPath ? ` 最终路径：${frame.foundPath.join(" → ")}。` : "");
+  }
+
+  strategy.addEventListener("change", () => {
+    const selected = searchStrategies[strategy.selectedIndex]!;
+    frames = searchTrace(selected.id);
+    index = 0;
+    update();
+  });
+  restart();
+}
+
+function showSearchComplexity(panel: HTMLElement) {
+  const row = controls(panel);
+  const b = slider(row, "最大分支因子 b", 1, 8, 1, 2);
+  const d = slider(row, "最浅目标深度 d", 0, 10, 1, 3);
+  const maximum = slider(row, "最大搜索深度 m", 0, 12, 1, 5);
+  const cost = slider(row, "固定步长代价 c", 1, 10, 1, 1);
+  const speed = slider(row, "每秒生成节点数 r", 1, 100000, 1, 100);
+  const time = slider(row, "时间限制 T（秒）", 1, 60, 1, 2);
+  const memory = slider(row, "内存容量（节点）", 1, 1000000, 1, 1000);
+  const model = select(row, "统计模型", ["常用简化上界", "Frontier-only 紧上界"]);
+  const { body, table } = dataTable(panel, "BFS、DFS 与 IDS 的简化模型", ["策略", "生成数", "最大存储", "估计时间"]);
+  table.classList.add("study-search-complexity-table");
+  const { body: idsBody } = dataTable(panel, "IDS 分层重复次数与生成贡献", ["深度", "重复轮数", "该层节点", "贡献"]);
+  const out = status(panel);
+  const detail = html(panel, "p");
+  detail.className = "study-returns";
+  const integer = (value: bigint) => value.toLocaleString("en-US");
+
+  function reset() {
+    b.reset(); d.reset(); maximum.reset(); cost.reset(); speed.reset(); time.reset(); memory.reset();
+    model.selectedIndex = 0;
+    update();
+  }
+
+  function rowFor(name: string, generated: bigint, storage: bigint, seconds: bigint, fits: boolean) {
+    const tr = html(body, "tr");
+    html(tr, "th", name).scope = "row";
+    html(tr, "td", integer(generated));
+    html(tr, "td", integer(storage));
+    html(tr, "td", `${integer(seconds)} 秒 · ${fits ? "满足时间" : "超时"}`);
+    return tr;
+  }
+
+  function update() {
+    out.textContent = "";
+    body.replaceChildren();
+    idsBody.replaceChildren();
+    try {
+      const result = computeSearchComplexity({
+        b: b.read(),
+        d: d.read(),
+        m: maximum.read(),
+        costStep: cost.read(),
+        generatedPerSecond: speed.read(),
+        timeLimit: time.read(),
+        memoryCapacity: memory.read(),
+        model: model.selectedIndex === 0 ? "standard" : "frontier",
+      });
+      rowFor("BFS", result.generated.bfs, result.storage.bfs, result.seconds.bfs, result.timeFits.bfs);
+      rowFor("DFS", result.generated.dfs, result.storage.dfs, result.seconds.dfs, result.timeFits.dfs);
+      rowFor("IDS", result.generated.ids, result.storage.ids, result.seconds.ids, result.timeFits.ids);
+      result.idsLayers.forEach(layer => {
+        const tr = html(idsBody, "tr");
+        html(tr, "th", String(layer.depth)).scope = "row";
+        html(tr, "td", String(layer.repetitions));
+        html(tr, "td", integer(layer.nodes));
+        html(tr, "td", integer(layer.contribution));
+      });
+      const fit = (values: { bfs: boolean; dfs: boolean; ids: boolean }) =>
+        `BFS ${values.bfs ? "满足" : "超出"}、DFS ${values.dfs ? "满足" : "超出"}、IDS ${values.ids ? "满足" : "超出"}`;
+      out.textContent = `时间限制：${fit(result.timeFits)}；内存限制：${fit(result.memoryFits)}；`
+        + `等步长下最低解代价 c×d=${result.optimalCost}。`
+        + (model.selectedIndex === 1
+          ? ` BFS 严格出队检测生成数另为 ${integer(result.bfsFrontierGenerated)}。`
+          : "");
+      detail.textContent = model.selectedIndex === 0
+        ? "常用简化模型分别按全部目标层、全部最大深度层和 IDS 重复轮次计算；存储不含父指针、对象开销与全局 Closed List。"
+        : "Frontier-only 公式采用“深度 d 的最后一个节点为目标、出队时检测”的条件；BFS 还会展开同层前 b^d−1 个节点。m=d 时不生成下一层。";
+    } catch (error) {
+      out.textContent = error instanceof Error ? error.message : "参数组合无效。";
+      detail.textContent = "此时不给出资源结论；请保持 m≥d，并使用正的生成速度与容量。";
+    }
+  }
+
+  button(row, "重置", reset);
+  bind(row, update);
+}
+
 function dataTable(panel: HTMLElement, caption: string, headings: readonly string[]) {
   const table = html(panel, "table");
   table.className = "study-data-table";
@@ -549,6 +721,7 @@ function showVoting(panel: HTMLElement) {
 const renderers = new Map([
   ["bayes", showBayes], ["entropy", showEntropy], ["knn", showKnn],
   ["mlp", showMlp], ["logic-connectives", showLogic], ["alpha-beta", showAlphaBeta],
+  ["search-stepper", showSearchStepper], ["search-complexity", showSearchComplexity],
   ["auction-matrix", showAuctionMatrix], ["sequential-auction", showSequentialAuction], ["voting", showVoting],
 ]);
 
