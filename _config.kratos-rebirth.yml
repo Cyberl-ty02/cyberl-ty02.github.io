@@ -178,8 +178,8 @@ additional_injections:
     <link rel="stylesheet" href="/katex/katex-overrides.css?v=20261027-1" />
     <link rel="stylesheet" href="/comments/comments.css?v=20261028-1" />
     <link rel="stylesheet" href="/share/share.css?v=20261126-1" />
-    <link rel="stylesheet" href="/study/study-explorers.css?v=20261208-1" />
+    <link rel="stylesheet" href="/study/study-explorers.css?v=20261208-2" />
   after_footer: |
     <script defer type="module" src="/comments/comments.js?v=20261028-1"></script>
     <script defer type="module" src="/share/share.js?v=20261130-1"></script>
-    <script defer type="module" src="/study/study-loader.js?v=20261208-1"></script>
+    <script defer type="module" src="/study/study-loader.js?v=20261208-2"></script>
