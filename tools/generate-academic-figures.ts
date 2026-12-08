@@ -651,6 +651,46 @@ function credibleAndMultistageFigure() {
   ]);
 }
 
+function coalitionalCoreRegion() {
+  const [, minA, minB, minSum, minC, ac, bc, total] = coalitionValues;
+  const maxA = total - bc;
+  const maxB = total - ac;
+  const maxSum = total - minC;
+  const vertices = [
+    [minA, minSum - minA], [minA, maxB], [maxSum - maxB, maxB],
+    [maxA, maxSum - maxA], [maxA, minB], [minSum - minB, minB],
+  ] as const;
+  const x = (a: number) => 62 + 24 * a;
+  const y = (b: number) => 330 - 22 * b;
+  const rows = marginalRows();
+  const shapley = (player: number) =>
+    rows.reduce((sum, row) => sum + row.contributions[player]!, 0) / rows.length;
+
+  return svg("三人 TU 博弈的 Core", "效率等式消去 C 的收益后，绿色多边形表示所有通过联盟约束的分配。圆点为 Shapley 分配，叉号为被 AB 阻挡的分配 (4,2,12)。", 499, [
+    text(24, 74, "用 xC = 18 − xA − xB 消去一个坐标", 21, muted),
+    line(x(0), y(0), x(15), y(0), muted, false, true),
+    line(x(0), y(0), x(0), y(11), muted, false, true),
+    text(x(15), y(0) + 24, "xA", 19, muted, "middle"),
+    text(x(0) + 13, y(11) + 18, "xB", 19, muted),
+    ...[3, 8, 13].flatMap(a => [
+      line(x(a), y(0), x(a), y(0) + 6),
+      text(x(a), y(0) + 24, a, 19, muted, "middle"),
+    ]),
+    ...[1, 5, 10].flatMap(b => [
+      line(x(0) - 6, y(b), x(0), y(b)),
+      text(x(0) - 13, y(b), b, 19, muted, "end"),
+    ]),
+    `<polygon points="${vertices.map(([a, b]) => `${x(a)},${y(b)}`).join(" ")}" fill="#dceee3" stroke="${green}" stroke-width="2"/>`,
+    dot(x(shapley(0)), y(shapley(1)), 6, blue),
+    line(x(4) - 6, y(2) - 6, x(4) + 6, y(2) + 6, orange),
+    line(x(4) - 6, y(2) + 6, x(4) + 6, y(2) - 6, orange),
+    text(24, 395, "绿区含边界：所有联盟约束均成立", 21, green),
+    dot(31, 431, 6, blue),
+    text(49, 431, "Shapley 分配在 Core 内", 21, blue),
+    text(24, 465, "× (4, 2, 12) 被 AB 阻挡", 21, orange),
+  ]);
+}
+
 export function additionalFigures(): Record<string, string> {
   const shapleyBody = [
     text(24, 76, "TU 价值博弈：六个加入顺序等概率。", 21, muted),
@@ -701,6 +741,7 @@ export function additionalFigures(): Record<string, string> {
       text(24, 535, "每位候选都输一场，没有 Condorcet 赢家。", 20, muted),
     ]),
     "voting-rule-comparison.svg": votingComparison(),
+    "coalitional-core-feasible-region.svg": coalitionalCoreRegion(),
     "shapley-permutation-marginal-contribution.svg": svg("Shapley 值平均的是加入顺序", "六个排列，各列始终按 A,B,C 对齐。边际贡献合计 49,34,25，除以 6 得 Shapley 值，总和 18。", 660, shapleyBody),
     "banzhaf-coalition-critical-player.svg": svg("Banzhaf：先说明平均与归一化", "上半图是 TU 博弈的等权前驱子集边际贡献，下半图是独立加权投票案例。原始 swing 次数 5,3,1,1，概率型分母 8、归一化分母 10，区别于排列模型的 pivotal 计数。", 929, [
       text(24, 76, "① 三人 TU 博弈：每人有 4 个前驱子集", 21, blue),
