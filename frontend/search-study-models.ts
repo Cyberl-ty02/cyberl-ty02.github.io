@@ -97,9 +97,15 @@ function treeTrace(strategy: "bfs-tree" | "dfs-tree") {
   const visitedPaths: string[] = [];
   let generated = 1;
   let expanded = 0;
-  const frames = [baseFrame(0, "初始化", strategy === "bfs-tree"
+  const initial = baseFrame(0, "初始化", strategy === "bfs-tree"
     ? "使用 FIFO 队列；相邻状态按字母顺序加入队尾。"
-    : "使用 LIFO 栈；相邻状态逆序压栈，使字母靠前者先被取出。")];
+    : "使用 LIFO 栈；相邻状态逆序压栈，使字母靠前者先被取出。");
+  Object.assign(initial, {
+    frontier: frontier.map(copyEntry),
+    generated,
+    expanded,
+  });
+  const frames = [initial];
 
   while (frontier.length > 0 && frames.length < 100) {
     const selected = strategy === "bfs-tree" ? frontier.shift()! : frontier.pop()!;
@@ -145,7 +151,10 @@ function graphBfsTrace() {
   let generated = 1;
   let expanded = 0;
   const initial = baseFrame(0, "初始化", "Graph Search 把起点加入 Frontier 与 Discovered Set。");
+  initial.frontier = frontier.map(copyEntry);
   initial.discovered = [...discovered.keys()];
+  initial.generated = generated;
+  initial.expanded = expanded;
   const frames = [initial];
 
   while (frontier.length > 0 && frames.length < 100) {
@@ -265,7 +274,7 @@ function idsTrace() {
       const next = children(selected);
       generated += next.length;
       roundGenerated += next.length;
-      frontier = [...next.reverse(), ...frontier];
+      frontier.push(...next.reverse());
       const frame = baseFrame(frames.length, "取出并扩展", `生成 ${next.length} 个后继；本轮累计生成 ${roundGenerated} 个树节点。`);
       Object.assign(frame, {
         selected: copyEntry(selected),
@@ -337,7 +346,7 @@ export function computeSearchComplexity(input: SearchComplexityInput) {
   if (!Number.isSafeInteger(input.generatedPerSecond) || input.generatedPerSecond <= 0) {
     throw new RangeError("generatedPerSecond must be a positive integer.");
   }
-  if (!Number.isFinite(input.timeLimit) || input.timeLimit <= 0) throw new RangeError("timeLimit must be positive.");
+  const timeLimit = integer(input.timeLimit, "timeLimit", 1);
   const capacity = integer(input.memoryCapacity, "memoryCapacity", 1);
 
   const bfsStandard = geometricNodes(bValue, dValue);
@@ -358,7 +367,7 @@ export function computeSearchComplexity(input: SearchComplexityInput) {
   const bfsStandardStorage = levelD;
   const dfsStandardStorage = b * m + 1n;
   const idsStandardStorage = b * d + 1n;
-  const bfsFrontierStorage = levelD + (levelD - 1n) * (b - 1n);
+  const bfsFrontierStorage = levelD + (m > d ? (levelD - 1n) * (b - 1n) : 0n);
   const dfsFrontierStorage = 1n + (b - 1n) * m;
   const idsFrontierStorage = 1n + (b - 1n) * d;
 
@@ -382,9 +391,9 @@ export function computeSearchComplexity(input: SearchComplexityInput) {
     idsLayers,
     optimalCost: cost * d,
     timeFits: {
-      bfs: seconds.bfs <= BigInt(Math.ceil(input.timeLimit)),
-      dfs: seconds.dfs <= BigInt(Math.ceil(input.timeLimit)),
-      ids: seconds.ids <= BigInt(Math.ceil(input.timeLimit)),
+      bfs: seconds.bfs <= timeLimit,
+      dfs: seconds.dfs <= timeLimit,
+      ids: seconds.ids <= timeLimit,
     },
     memoryFits: {
       bfs: storage.bfs <= capacity,

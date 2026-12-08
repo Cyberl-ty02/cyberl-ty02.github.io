@@ -360,13 +360,28 @@ function showSearchStepper(panel: HTMLElement) {
   const strategy = select(row, "搜索方式", searchStrategies.map(item => item.label));
   const { doc, chart } = plot(panel, "0 0 480 340", "原创状态图，高亮当前节点、Frontier 与已取出状态");
   const positions = new Map(searchStateLayout.map(node => [node.state, node]));
+  const arrowId = "study-search-arrowhead";
+  const defs = svg(doc, "defs", {});
+  const marker = svg(doc, "marker", {
+    id: arrowId,
+    viewBox: "0 0 8 8",
+    refX: 7,
+    refY: 4,
+    markerWidth: 8,
+    markerHeight: 8,
+    orient: "auto",
+  });
+  marker.append(svg(doc, "path", { d: "M 0 0 L 8 4 L 0 8 z", class: "study-search-arrowhead" }));
+  defs.append(marker);
+  chart.append(defs);
   for (const [from, targets] of Object.entries(searchGraph)) {
     const source = positions.get(from as keyof typeof searchGraph)!;
     for (const target of targets) {
       const destination = positions.get(target)!;
       chart.append(svg(doc, "line", {
         x1: source.x, y1: source.y + 20, x2: destination.x, y2: destination.y - 20,
-        class: "study-grid cursor",
+        class: "study-grid cursor study-search-edge",
+        "marker-end": `url(#${arrowId})`,
       }));
     }
   }
@@ -399,6 +414,7 @@ function showSearchStepper(panel: HTMLElement) {
 
   function update() {
     const frame = frames[index]!;
+    const selectedStrategy = searchStrategies[strategy.selectedIndex]!;
     const current = frame.selected?.state ?? null;
     const frontier = new Set(frame.frontier.map(entry => entry.state));
     const visited = new Set(frame.visitedPaths.flatMap(path => path.split(" > ")));
@@ -421,7 +437,10 @@ function showSearchStepper(panel: HTMLElement) {
       ? "空"
       : frame.frontier.map(entry => `${entry.state}（${entry.path.join("→")}）`).join(" · ");
     snapshot.replaceChildren();
-    const frontierLine = html(snapshot, "span", "Frontier：" + frontierText);
+    const frontierDirection = selectedStrategy.id === "bfs-tree" || selectedStrategy.id === "bfs-graph"
+      ? "队首→队尾"
+      : "栈底→栈顶，从右端取出";
+    const frontierLine = html(snapshot, "span", `Frontier（${frontierDirection}）：${frontierText}`);
     frontierLine.className = "study-search-frontier";
     html(snapshot, "span", "已取出：" + (frame.visitedPaths.join(" → ") || "无"));
     html(snapshot, "span", frame.discovered === null
@@ -429,7 +448,8 @@ function showSearchStepper(panel: HTMLElement) {
       : "Discovered：" + frame.discovered.join("、"));
     if (frame.filtered.length > 0) {
       const filtered = html(snapshot, "span");
-      filtered.textContent = "重复过滤：" + frame.filtered.map(item => `${item.path.join("→")}（${item.reason}）`).join("；");
+      filtered.textContent = "累计重复过滤（截至当前步骤）："
+        + frame.filtered.map(item => `${item.path.join("→")}（${item.reason}）`).join("；");
       filtered.className = "study-search-filtered";
     }
     detail.textContent = frame.note
