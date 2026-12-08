@@ -20,7 +20,24 @@ tags:
 
 ## 特征函数描述联盟能够创造什么
 
-可转移效用合作博弈（transferable-utility game，TU game）写成 $(N,v)$，其中 $N$ 是玩家集合，特征函数（characteristic function）$v(S)$ 表示联盟 $S\subseteq N$ 可创造的总价值，约定 $v(\varnothing)=0$。
+可转移效用合作博弈（transferable-utility game，TU game）由有限玩家集合（player set）$N$ 和特征函数（characteristic function）$v$ 定义：
+
+$$
+G=(N,v),\qquad v:2^N\to\mathbb R,\qquad v(\varnothing)=0.
+$$
+
+联盟（coalition）是子集 $S\subseteq N$，$v(S)$ 表示该联盟可创造的总价值。大联盟（grand coalition）是 $N$ 本身。幂集（power set）$2^N$ 收录全部可能的联盟，每位玩家有加入或不加入两种选择，因此 $|2^N|=2^{|N|}$。
+
+联盟结构（coalition structure）$CS=\{S_1,\ldots,S_k\}$ 是 $N$ 的一种划分。各块非空、两两不交，并且并集为 $N$：
+
+$$
+S_j\ne\varnothing,\qquad S_i\cap S_j=\varnothing\ (i\ne j),\qquad
+\bigcup_{j=1}^k S_j=N.
+$$
+
+例如对 $N=\{A,B,C\}$，$\{A,B\}$ 是一个联盟，$2^N$ 收录包括空集在内的八个候选联盟，而 $CS=\{\{A,B\},\{C\}\}$ 表示实际形成的两个联盟。不同划分可以使用同一个特征函数 $v$。
+
+收益分配向量（payoff vector）$x=(x_i)_{i\in N}$ 给出每位玩家获得的价值。若各联盟把自身价值全部分给成员，一个可行结果（outcome）$(CS,x)$ 需要对每个块满足 $\sum_{i\in S_j}x_i=v(S_j)$。大联盟结构只有一个块，此时条件简化为 $\sum_{i\in N}x_i=v(N)$。例如下表的 $AB$ 与 $C$ 分别形成联盟时，两块各自分配 10 和 0。形成大联盟时，所有玩家共同分配 18。
 
 TU 假设价值可以在成员间分配；它不是说成员一定愿意接受任何分法，也不自动保证大联盟形成。玩家 $i$ 加入一个不含自己的联盟时，边际贡献（marginal contribution）为：
 
@@ -53,16 +70,22 @@ $$
 
 系数的来源很具体：如果 $S$ 恰好是 $i$ 的前驱集合，$S$ 内可排列 $|S|!$ 种，后面的玩家可排列 $(n-|S|-1)!$ 种。这里等概率的是**排列**，不是所有前驱子集。定义与排列解释可对照[合作博弈公开资料](https://ocw.mit.edu/courses/14-16-strategy-and-information-spring-2016/resources/mit14_16s16_cooperative/)。
 
-对本例列出全部排列，贡献列始终按 $A,B,C$ 排列：
+对本例列出全部排列。链上的数值依次是空联盟及每次加入后的联盟价值。相邻值相减得到该次加入的贡献，再填入对应玩家的固定列：
 
-| 加入顺序 | $A$ 的贡献 | $B$ 的贡献 | $C$ 的贡献 |
-| --- | --- | --- | --- |
-| $ABC$ | 3 | 7 | 8 |
-| $ACB$ | 3 | 10 | 5 |
-| $BAC$ | 9 | 1 | 8 |
-| $BCA$ | 13 | 1 | 4 |
-| $CAB$ | 8 | 10 | 0 |
-| $CBA$ | 13 | 5 | 0 |
+<div class="study-table-scroll" tabindex="0" role="region" aria-label="按加入顺序计算 Shapley 边际贡献">
+
+| 加入顺序 | 联盟价值链 | $A$ 的贡献 | $B$ 的贡献 | $C$ 的贡献 |
+| --- | --- | --- | --- | --- |
+| $ABC$ | $0\to3\to10\to18$ | 3 | 7 | 8 |
+| $ACB$ | $0\to3\to8\to18$ | 3 | 10 | 5 |
+| $BAC$ | $0\to1\to10\to18$ | 9 | 1 | 8 |
+| $BCA$ | $0\to1\to5\to18$ | 13 | 1 | 4 |
+| $CAB$ | $0\to0\to8\to18$ | 8 | 10 | 0 |
+| $CBA$ | $0\to0\to5\to18$ | 13 | 5 | 0 |
+
+</div>
+
+例如在 $BCA$ 中，$C$ 加入前是 $B$，加入后是 $BC$，贡献为 $5-1=4$，填入 $C$ 列。
 
 因此：
 
@@ -92,7 +115,7 @@ Null player 是边际贡献处处为 0 的玩家，是上述 dummy 且单独价�
 
 例如，在本例额外加入一个玩家 $d$，令其对所有联盟都固定增加 2，则 $d$ 是 dummy，Shapley 值为 2，但不是 null player。原玩家的边际贡献不因 $d$ 是否在场而改变，其 Shapley 值也不变。
 
-这些公理提供一种分配依据，并不意味着分配必然满足任何现实公平标准。Shapley 值一般也不保证属于核心（core）；若要判断联盟会不会阻止某种分配，还需要检查相应的稳定性条件。
+这些公理提供一种分配依据，各种现实公平标准仍需独立考察。若要判断某个联盟能否通过另行合作让成员都获得更高收益，还需要检查稳定性。[联盟稳定性与投票权力](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/) 用同一组数据计算核心（Core），并检验本例的 Shapley 分配。
 
 ## Banzhaf value：平均子集，而不是排列
 
@@ -105,13 +128,30 @@ $$
 
 这里等权的是其他玩家的全部子集。与 Shapley 不同，大小不同的联盟不会因其可对应的排列数而得到不同权重。
 
-对每位玩家枚举其他人的全部子集，可以把平均之前的计算完整列出：
+先展开 $A$ 的全部四个候选子集。即使没有其他玩家先加入，空集也要计入平均：
+
+<div class="study-table-scroll" tabindex="0" role="region" aria-label="玩家 A 的四项 Banzhaf 边际贡献">
+
+| 前驱联盟 $S$ | 加入后 | $v(S)$ | 加入后价值 | $\Delta_A(S)$ |
+| --- | --- | --- | --- | --- |
+| $\varnothing$ | $A$ | 0 | 3 | 3 |
+| $B$ | $AB$ | 1 | 10 | 9 |
+| $C$ | $AC$ | 0 | 8 | 8 |
+| $BC$ | $ABC$ | 5 | 18 | 13 |
+
+</div>
+
+对 $B$、$C$ 进行相同的子集枚举，三位玩家的计算可汇总为：
+
+<div class="study-table-scroll" tabindex="0" role="region" aria-label="三位玩家的 Banzhaf 子集贡献汇总">
 
 | 玩家 | 前驱子集（按顺序） | 对应边际贡献 | 合计 |
 | --- | --- | --- | --- |
 | $A$ | $\varnothing$、$B$、$C$、$BC$ | $3$、$9$、$8$、$13$ | 33 |
 | $B$ | $\varnothing$、$A$、$C$、$AC$ | $1$、$7$、$5$、$10$ | 23 |
 | $C$ | $\varnothing$、$A$、$B$、$AB$ | $0$、$5$、$4$、$8$ | 17 |
+
+</div>
 
 例如，$B$ 加入 $AC$ 的贡献为 $v(ABC)-v(AC)=18-8=10$。每行都有四个等权子集，因此分别除以 4：
 
@@ -128,7 +168,15 @@ $$
 
 ## 简单投票博弈的两种分母
 
-简单投票博弈的特征函数只取 0 或 1，分别表示联盟失败或获胜，并满足单调性。玩家加入使失败联盟变为获胜联盟时，是一次 swing；设这样的其他玩家子集共有 $\eta_i$ 个。
+标准单调简单博弈（simple game）要求 $v:2^N\to\{0,1\}$，其中 0 表示失败，1 表示获胜。其边界和单调性条件为：
+
+$$
+v(\varnothing)=0,\qquad v(N)=1,\qquad S\subseteq T\Rightarrow v(S)\le v(T).
+$$
+
+一般 TU 博弈允许联盟价值取实数。加权多数博弈（weighted majority game）按 $\sum_{i\in S}w_i\ge q$ 判定获胜。当权重 $w_i\ge0$ 且门槛（quota）满足 $0<q\le\sum_iw_i$ 时，该规则定义了一个单调简单博弈。
+
+玩家加入使失败联盟变为获胜联盟时，记作一次 swing。设对玩家 $i$ 而言，这样的其他玩家子集共有 $\eta_i$ 个。
 
 常见的两种 Banzhaf 指标是：
 

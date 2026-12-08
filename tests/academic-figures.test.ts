@@ -124,4 +124,70 @@ describe("academic teaching figures", () => {
       expect(source).not.toMatch(/url\((?!#)/u);
     }
   });
+
+  test("verifies Core feasibility and blocking with exact coalition sums", () => {
+    const coalitionPayoff = (allocation: number[], mask: number) =>
+      allocation.reduce((sum, payoff, i) => sum + ((mask & (1 << i)) ? payoff : 0), 0);
+    const blocking = (numerators: number[], denominator: number, values: readonly number[]) =>
+      values.flatMap((value, mask) =>
+        coalitionPayoff(numerators, mask) < denominator * value ? [mask] : []);
+
+    const shapleyNumerators = [0, 1, 2].map(i =>
+      marginalRows().reduce((sum, row) => sum + row.contributions[i]!, 0));
+    expect(coalitionPayoff(shapleyNumerators, 7)).toBe(6 * coalitionValues[7]);
+    expect(blocking(shapleyNumerators, 6, coalitionValues)).toEqual([]);
+    const blocked = [4, 2, 12];
+    const deviation = [6, 4, 0];
+    expect(blocking(blocked, 1, coalitionValues)).toEqual([3]);
+    expect(coalitionPayoff(deviation, 3)).toBe(coalitionValues[3]);
+    expect(deviation.slice(0, 2).map((value, i) => value - blocked[i]!)).toEqual([2, 2]);
+
+    for (const [a, b] of [[3, 7], [3, 10], [8, 10], [13, 5], [13, 1], [9, 1]] as const) {
+      const allocation = [a, b, 18 - a - b];
+      expect(blocking(allocation, 1, coalitionValues)).toEqual([]);
+      expect([1, 2, 3, 4, 5, 6].filter(mask =>
+        coalitionPayoff(allocation, mask) === coalitionValues[mask]).length).toBe(2);
+    }
+
+    const majority = [0, 0, 0, 1, 0, 1, 1, 1];
+    const pairs = [3, 5, 6];
+    expect([0, 1, 2].map(i => pairs.filter(mask => mask & (1 << i)).length)).toEqual([2, 2, 2]);
+    expect(pairs.reduce((sum, mask) => sum + majority[mask]!, 0)).toBeGreaterThan(2 * majority[7]!);
+    expect(blocking([1, 1, 1], 3, majority)).toEqual(pairs);
+  });
+
+  test("matches size-weighted swing counts against direct pivotal permutations", () => {
+    const weights = [5, 3, 2, 1];
+    const factorial = [1, 1, 2, 6];
+    for (const quota of [1, 8, 11]) {
+      const counts = weights.map((ownWeight, player) => {
+        const otherWeights = weights.filter((_, i) => i !== player);
+        const bySize = otherWeights.reduce<Array<[number, number]>>(
+          (subsets, weight) => [...subsets, ...subsets.map(([sum, size]): [number, number] =>
+            [sum + weight, size + 1])], [[0, 0]],
+        );
+        const counts = [0, 0, 0, 0];
+        for (const [weight, size] of bySize) {
+          if (quota - ownWeight <= weight && weight < quota) counts[size]!++;
+        }
+        return counts;
+      });
+      const pivots = [0, 0, 0, 0];
+      for (const order of permutations([0, 1, 2, 3])) {
+        let total = 0;
+        for (const player of order) {
+          total += weights[player]!;
+          if (total >= quota) {
+            pivots[player]!++;
+            break;
+          }
+        }
+      }
+      expect(counts.map(row => row.reduce((sum, count, size) =>
+        sum + count * factorial[size]! * factorial[3 - size]!, 0))).toEqual(pivots);
+      expect(pivots.reduce((sum, count) => sum + count, 0)).toBe(24);
+      if (quota === 8) expect(counts).toEqual([[0, 1, 3, 1], [0, 1, 2, 0], [0, 0, 1, 0], [0, 0, 1, 0]]);
+      if (quota === 11) expect(counts).toEqual(weights.map(() => [0, 0, 0, 1]));
+    }
+  });
 });

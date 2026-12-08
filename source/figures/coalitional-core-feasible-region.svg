@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 499" role="img" aria-labelledby="title desc">
+<title id="title">三人 TU 博弈的 Core</title>
+<desc id="desc">效率等式消去 C 的收益后，绿色多边形表示所有通过联盟约束的分配。圆点为 Shapley 分配，叉号为被 AB 阻挡的分配 (4,2,12)。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="499" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">三人 TU 博弈的 Core</text>
+<text x="24" y="74" font-size="21" fill="#4c6074" text-anchor="start">用 xC = 18 − xA − xB 消去一个坐标</text>
+<line x1="62" y1="330" x2="422" y2="330" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="62" y1="330" x2="62" y2="88" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="422" y="354" font-size="19" fill="#4c6074" text-anchor="middle">xA</text>
+<text x="75" y="106" font-size="19" fill="#4c6074" text-anchor="start">xB</text>
+<line x1="134" y1="330" x2="134" y2="336" stroke="#4c6074" stroke-width="2"/>
+<text x="134" y="354" font-size="19" fill="#4c6074" text-anchor="middle">3</text>
+<line x1="254" y1="330" x2="254" y2="336" stroke="#4c6074" stroke-width="2"/>
+<text x="254" y="354" font-size="19" fill="#4c6074" text-anchor="middle">8</text>
+<line x1="374" y1="330" x2="374" y2="336" stroke="#4c6074" stroke-width="2"/>
+<text x="374" y="354" font-size="19" fill="#4c6074" text-anchor="middle">13</text>
+<line x1="56" y1="308" x2="62" y2="308" stroke="#4c6074" stroke-width="2"/>
+<text x="49" y="308" font-size="19" fill="#4c6074" text-anchor="end">1</text>
+<line x1="56" y1="220" x2="62" y2="220" stroke="#4c6074" stroke-width="2"/>
+<text x="49" y="220" font-size="19" fill="#4c6074" text-anchor="end">5</text>
+<line x1="56" y1="110" x2="62" y2="110" stroke="#4c6074" stroke-width="2"/>
+<text x="49" y="110" font-size="19" fill="#4c6074" text-anchor="end">10</text>
+<polygon points="134,176 134,110 254,110 374,220 374,308 278,308" fill="#dceee3" stroke="#29704e" stroke-width="2"/>
+<circle cx="258" cy="205.33333333333331" r="6" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<line x1="152" y1="280" x2="164" y2="292" stroke="#9b5229" stroke-width="2"/>
+<line x1="152" y1="292" x2="164" y2="280" stroke="#9b5229" stroke-width="2"/>
+<text x="24" y="395" font-size="21" fill="#29704e" text-anchor="start">绿区含边界：所有联盟约束均成立</text>
+<circle cx="31" cy="431" r="6" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="49" y="431" font-size="21" fill="#2461a5" text-anchor="start">Shapley 分配在 Core 内</text>
+<text x="24" y="465" font-size="21" fill="#9b5229" text-anchor="start">× (4, 2, 12) 被 AB 阻挡</text>
+</svg>
