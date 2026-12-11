@@ -5,6 +5,8 @@ import {
   candidateEquilibriumPayoffs,
   completeStrategyMatrix,
   entryThreatPayoffs,
+  mixedIndifferenceThreshold,
+  mixedStrategyBestResponse,
   multistageBackwardInduction,
   pureNashEquilibria,
   reducedThreePlayerPayoffs,
@@ -27,15 +29,32 @@ describe("advanced game theory teaching models", () => {
 
   test("the three best-response examples expose different equilibrium structures", () => {
     expect(pureNashEquilibria(uniqueMixedPayoffs)).toEqual([]);
-    const interiorQ = 3 / 5;
-    const interiorP = 3 / 8;
-    expect(5 * interiorQ - 2).toBe(4 - 5 * interiorQ);
-    expect(-1 - 2 * interiorP).toBe(6 * interiorP - 4);
+    const interiorQ = mixedIndifferenceThreshold(uniqueMixedPayoffs, 0);
+    const interiorP = mixedIndifferenceThreshold(uniqueMixedPayoffs, 1);
+    expect(interiorQ).toBe(3 / 5);
+    expect(interiorP).toBe(1 / 2);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 0, 0.59)).toEqual([1]);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 0, interiorQ!)).toEqual([0, 1]);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 0, 0.61)).toEqual([0]);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 1, 0.49)).toEqual([0]);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 1, interiorP!)).toEqual([0, 1]);
+    expect(mixedStrategyBestResponse(uniqueMixedPayoffs, 1, 0.51)).toEqual([1]);
 
     expect(pureNashEquilibria(boundaryIntervalPayoffs)).toEqual([[0, 0], [0, 1]]);
+    expect(mixedStrategyBestResponse(boundaryIntervalPayoffs, 0, 0)).toEqual([0]);
+    expect(mixedStrategyBestResponse(boundaryIntervalPayoffs, 0, 1)).toEqual([0]);
+    expect(mixedStrategyBestResponse(boundaryIntervalPayoffs, 1, 0.99)).toEqual([0]);
+    expect(mixedStrategyBestResponse(boundaryIntervalPayoffs, 1, 1)).toEqual([0, 1]);
+
     expect(pureNashEquilibria(twoPureAndMixedPayoffs)).toEqual([[0, 0], [1, 1]]);
-    expect(7 * (3 / 7) - 3).toBe(0);
-    expect(7 * (4 / 7) - 4).toBe(0);
+    expect(mixedIndifferenceThreshold(twoPureAndMixedPayoffs, 0)).toBe(3 / 7);
+    expect(mixedIndifferenceThreshold(twoPureAndMixedPayoffs, 1)).toBe(4 / 7);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 0, 0)).toEqual([1]);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 0, 3 / 7)).toEqual([0, 1]);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 0, 1)).toEqual([0]);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 1, 0)).toEqual([1]);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 1, 4 / 7)).toEqual([0, 1]);
+    expect(mixedStrategyBestResponse(twoPureAndMixedPayoffs, 1, 1)).toEqual([0]);
   });
 
   test("a strictly dominated third-player action reduces cleanly to two exact fractions", () => {

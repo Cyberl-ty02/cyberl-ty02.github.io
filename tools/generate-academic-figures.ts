@@ -77,6 +77,28 @@ export function pureNashEquilibria(matrix: ReadonlyArray<ReadonlyArray<readonly 
   return profiles;
 }
 
+type TwoByTwoPayoffs = ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
+
+export function mixedStrategyBestResponse(
+  matrix: TwoByTwoPayoffs,
+  player: 0 | 1,
+  opponentStrategyZeroProbability: number,
+) {
+  const payoff = (strategy: 0 | 1) => player === 0
+    ? matrix[strategy]![0]![0] * opponentStrategyZeroProbability + matrix[strategy]![1]![0] * (1 - opponentStrategyZeroProbability)
+    : matrix[0]![strategy]![1] * opponentStrategyZeroProbability + matrix[1]![strategy]![1] * (1 - opponentStrategyZeroProbability);
+  const payoffs = [payoff(0), payoff(1)] as const;
+  const best = Math.max(...payoffs);
+  return ([0, 1] as const).filter(strategy => Math.abs(payoffs[strategy] - best) < Number.EPSILON * 16);
+}
+
+export function mixedIndifferenceThreshold(matrix: TwoByTwoPayoffs, player: 0 | 1) {
+  const [atZero, atOne] = player === 0
+    ? [matrix[0]![1]![0] - matrix[1]![1]![0], matrix[0]![0]![0] - matrix[1]![0]![0]]
+    : [matrix[1]![0]![1] - matrix[1]![1]![1], matrix[0]![0]![1] - matrix[0]![1]![1]];
+  return atZero === atOne ? null : atZero / (atZero - atOne);
+}
+
 export const uniqueMixedPayoffs = [
   [[3, -3], [-2, 2]],
   [[-1, 1], [4, -4]],
@@ -396,24 +418,21 @@ function bestResponseCorrespondenceFigure() {
     {
       top: 78,
       title: "A. 唯一内部完全混合均衡",
-      rowThreshold: 3 / 5,
-      colThreshold: 3 / 8,
-      equilibria: [[3 / 8, 3 / 5]],
-      note: "p=3/8，q=3/5",
+      matrix: uniqueMixedPayoffs,
+      equilibria: [[1 / 2, 3 / 5]],
+      note: "p=1/2，q=3/5",
     },
     {
       top: 330,
       title: "B. 边界上的连续均衡区间",
-      rowThreshold: 2,
-      colThreshold: 1,
+      matrix: boundaryIntervalPayoffs,
       equilibria: [[1, 0], [1, 1]],
       note: "{ (p,q) | p=1，0≤q≤1 }",
     },
     {
       top: 582,
       title: "C. 两个纯均衡加一个内部混合均衡",
-      rowThreshold: 3 / 7,
-      colThreshold: 4 / 7,
+      matrix: twoPureAndMixedPayoffs,
       equilibria: [[0, 0], [4 / 7, 3 / 7], [1, 1]],
       note: "(0,0)、(4/7,3/7)、(1,1)",
     },
@@ -432,18 +451,34 @@ function bestResponseCorrespondenceFigure() {
       text(left, bottom + 8, "0", 17, muted, "middle"), text(right, bottom + 8, "1", 17, muted, "middle"),
       text(left - 10, bottom, "0", 17, muted, "end"), text(left - 10, top, "1", 17, muted, "end"),
     );
-    const rowThreshold = Math.min(1, panel.rowThreshold);
-    out.push(
-      line(x(0), bottom, x(0), y(rowThreshold), blue),
-      rowThreshold < 1 ? line(x(0), y(rowThreshold), x(1), y(rowThreshold), blue, true) : "",
-      rowThreshold < 1 ? line(x(1), y(rowThreshold), x(1), top, blue) : "",
-    );
-    const colThreshold = panel.colThreshold;
-    out.push(
-      colThreshold > 0 ? line(x(0), y(1), x(colThreshold), y(1), orange) : "",
-      line(x(colThreshold), y(1), x(colThreshold), y(0), orange, true),
-      colThreshold < 1 ? line(x(colThreshold), y(0), x(1), y(0), orange) : "",
-    );
+    const rowAtZero = mixedStrategyBestResponse(panel.matrix, 0, 0);
+    const rowAtOne = mixedStrategyBestResponse(panel.matrix, 0, 1);
+    const rowThreshold = mixedIndifferenceThreshold(panel.matrix, 0);
+    if (rowAtZero.length === 1 && rowAtOne.length === 1 && rowAtZero[0] === rowAtOne[0]) {
+      const p = rowAtZero[0] === 0 ? 1 : 0;
+      out.push(line(x(p), top, x(p), bottom, blue));
+    } else if (rowThreshold !== null && rowThreshold >= 0 && rowThreshold <= 1) {
+      const pAtZero = rowAtZero[0] === 0 ? 1 : 0;
+      const pAtOne = rowAtOne[0] === 0 ? 1 : 0;
+      out.push(
+        line(x(pAtZero), bottom, x(pAtZero), y(rowThreshold), blue),
+        line(x(0), y(rowThreshold), x(1), y(rowThreshold), blue, true),
+        line(x(pAtOne), y(rowThreshold), x(pAtOne), top, blue),
+      );
+    }
+    const colAtZero = mixedStrategyBestResponse(panel.matrix, 1, 0);
+    const colAtOne = mixedStrategyBestResponse(panel.matrix, 1, 1);
+    const colThreshold = mixedIndifferenceThreshold(panel.matrix, 1);
+    if (colAtZero.length === 1 && colAtOne.length === 1 && colAtZero[0] === colAtOne[0]) {
+      const q = colAtZero[0] === 0 ? 1 : 0;
+      out.push(line(x(0), y(q), x(1), y(q), orange));
+    } else if (colThreshold !== null && colThreshold >= 0 && colThreshold <= 1) {
+      const qAtZero = colAtZero[0] === 0 ? 1 : 0;
+      const qAtOne = colAtOne[0] === 0 ? 1 : 0;
+      if (colThreshold > 0) out.push(line(x(0), y(qAtZero), x(colThreshold), y(qAtZero), orange));
+      out.push(line(x(colThreshold), y(1), x(colThreshold), y(0), orange, true));
+      if (colThreshold < 1) out.push(line(x(colThreshold), y(qAtOne), x(1), y(qAtOne), orange));
+    }
     for (const [p, q] of panel.equilibria) out.push(dot(x(p), y(q), 6, green));
     if (panel.equilibria.length === 2 && panel.equilibria[0]![0] === panel.equilibria[1]![0]) {
       out.push(`<line x1="${x(panel.equilibria[0]![0])}" y1="${y(panel.equilibria[0]![1])}" x2="${x(panel.equilibria[1]![0])}" y2="${y(panel.equilibria[1]![1])}" stroke="${green}" stroke-width="5" stroke-linecap="round"/>`);
