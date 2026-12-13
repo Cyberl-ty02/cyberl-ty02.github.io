@@ -1,3 +1,4 @@
+import { negotiationUtilities, offerVertices, rationalOffers, targetNegotiation, type Offer } from "./negotiation-study-models.ts";
 import {
   alphaBetaTrace, bayes, classifyNeighbours, forwardPass, gameLayout, impurity, logicTruthRow, logicTruthRows, trainingPoints,
 } from "./study-models.ts";
@@ -738,7 +739,56 @@ function showVoting(panel: HTMLElement) {
   bind(row, update);
 }
 
+function showTargetNegotiation(panel: HTMLElement) {
+  const row = controls(panel);
+  const target = slider(row, "A 的目标效用 t", 0, 16, 0.1, 10);
+  const options = html(panel, "div");
+  options.className = "study-toggles";
+  const label = html(options, "label");
+  const overlay = html(label, "input");
+  overlay.type = "checkbox";
+  label.append("显示个体理性区域 d = (1, 6)");
+  const { chart, doc } = plot(panel, "0 0 360 310", "效用空间中的有效报价");
+  const x = (a: number) => 38 + 18 * a;
+  const y = (b: number) => 263 - 14 * b;
+  const points = (offers: readonly Offer[]) => offers.map(negotiationUtilities)
+    .map(([a, b]) => `${x(a)},${y(b)}`).join(" ");
+  const region = svg(doc, "polygon", { points: points(rationalOffers), class: "study-pale-green" });
+  const d = svg(doc, "path", { d: `M${x(1) - 5} ${y(6)}h10 M${x(1)} ${y(6) - 5}v10`, class: "study-query" });
+  chart.append(svg(doc, "polygon", { points: points(offerVertices), class: "study-pale-blue" }), region, d);
+  for (const tick of [0, 4, 8, 12, 16]) {
+    chart.append(svg(doc, "text", { x: x(tick), y: 286, "text-anchor": "middle" }, String(tick)),
+      svg(doc, "text", { x: 26, y: y(tick) + 6, "text-anchor": "end" }, String(tick)));
+  }
+  const guide = svg(doc, "polyline", { class: "study-grid cursor", "stroke-dasharray": "4 4" });
+  const marker = svg(doc, "circle", { r: 7, class: "study-orange", stroke: "white", "stroke-width": 2 });
+  chart.append(svg(doc, "text", { x: 29, y: 22 }, "B"), svg(doc, "text", { x: 340, y: 269 }, "A"),
+    svg(doc, "path", { d: "M38 30V263H335", class: "study-grid" }),
+    svg(doc, "polyline", { points: points(offerVertices.slice(0, 3)), class: "study-curve" }), guide, marker);
+  const out = status(panel);
+  const shares = html(panel, "div");
+  const update = () => {
+    const t = target.read();
+    const { offer: [x1, x2], utilities: [a, b], individuallyRational, envyFree } = targetNegotiation(t);
+    for (const node of [region, d]) node.setAttribute("visibility", overlay.checked ? "visible" : "hidden");
+    marker.setAttribute("cx", String(x(a)));
+    marker.setAttribute("cy", String(y(b)));
+    guide.setAttribute("points", `38,${y(b)} ${x(a)},${y(b)} ${x(a)},263`);
+    const segment = t === 12 ? "折点" : t < 12 ? "第一段" : "第二段";
+    const message = `前沿${segment} · 最优报价 (${number(x1)}, ${number(x2)}) · A 效用 ${number(a)}，B 效用 ${number(b)}。`
+      + (envyFree ? "满足无羡慕。" : "存在羡慕。")
+      + (overlay.checked ? `绿色区域为可接受分配，十字为破裂点。${individuallyRational ? "双方均可接受。" : (a < 1 ? "A" : "B") + " 低于备用效用，此目标无法签约。"}` : "");
+    out.textContent = message;
+    chart.setAttribute("aria-label", message);
+    shares.textContent = `设备时段：A ${pct(x1)}，B ${pct(1 - x1)}。工时：A ${pct(x2)}，B ${pct(1 - x2)}。`;
+  };
+  button(row, "重置", () => { target.reset(); overlay.checked = false; update(); });
+  overlay.addEventListener("input", update);
+  bind(row, update);
+}
+
 const renderers = new Map([
+  ["target-negotiation", showTargetNegotiation],
   ["bayes", showBayes], ["entropy", showEntropy], ["knn", showKnn],
   ["mlp", showMlp], ["logic-connectives", showLogic], ["alpha-beta", showAlphaBeta],
   ["search-stepper", showSearchStepper], ["search-complexity", showSearchComplexity],

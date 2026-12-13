@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 774" role="img" aria-labelledby="title desc">
+<title id="title">报价与效用的仿射映射</title>
+<desc id="desc">单位正方形的四角依次映到 (0,16)、(12,9)、(16,0)、(4,7)。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="774" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">报价与效用的仿射映射</text>
+<text x="24" y="75" font-size="20" fill="#4c6074" text-anchor="start">① 至 ④ 对应同一份报价</text>
+<line x1="122" y1="348" x2="377" y2="348" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="122" y1="348" x2="122" y2="101" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="394" y="348" font-size="20" fill="#172b40" text-anchor="start">x₁</text>
+<text x="96" y="156" font-size="20" fill="#4c6074" text-anchor="end">x₂</text>
+<polygon points="122.00,348.00 346.00,348.00 346.00,124.00 122.00,124.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="122.00,348.00 346.00,348.00 346.00,124.00" fill="none" stroke="#29704e" stroke-width="4"/>
+<circle cx="122" cy="348" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="113" y="372" font-size="18" fill="#2461a5" text-anchor="end">① (0,0)</text>
+<circle cx="346" cy="348" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="355" y="372" font-size="18" fill="#2461a5" text-anchor="start">② (1,0)</text>
+<circle cx="346" cy="124" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="355" y="107" font-size="18" fill="#2461a5" text-anchor="start">③ (1,1)</text>
+<circle cx="122" cy="124" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="113" y="107" font-size="18" fill="#2461a5" text-anchor="end">④ (0,1)</text>
+<line x1="122" y1="665" x2="377" y2="665" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="122" y1="665" x2="122" y2="418" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="394" y="665" font-size="20" fill="#172b40" text-anchor="start">uA</text>
+<text x="96" y="473" font-size="20" fill="#4c6074" text-anchor="end">uB</text>
+<polygon points="122.00,441.00 290.00,539.00 346.00,665.00 178.00,567.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="122.00,441.00 290.00,539.00 346.00,665.00" fill="none" stroke="#29704e" stroke-width="4"/>
+<circle cx="122" cy="441" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="113" y="426" font-size="18" fill="#2461a5" text-anchor="end">① (0,16)</text>
+<circle cx="290" cy="539" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="299" y="521" font-size="18" fill="#2461a5" text-anchor="start">② (12,9)</text>
+<circle cx="346" cy="665" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="355" y="689" font-size="18" fill="#2461a5" text-anchor="start">③ (16,0)</text>
+<circle cx="178" cy="567" r="5" fill="#2461a5" stroke="#2461a5" stroke-width="2"/>
+<text x="111" y="575" font-size="18" fill="#2461a5" text-anchor="end">④ (4,7)</text>
+<text x="234" y="236" font-size="22" fill="#2461a5" text-anchor="middle">可行报价 X</text>
+<text x="240" y="403" font-size="19" fill="#4c6074" text-anchor="middle">按两人的权重换算 ↓</text>
+<text x="240" y="708" font-size="20" fill="#2461a5" text-anchor="middle">蓝色区域为可行效用集 S</text>
+<text x="240" y="742" font-size="19" fill="#29704e" text-anchor="middle">绿色粗线标出有效报价及其像</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 877" role="img" aria-labelledby="title desc">
+<title id="title">三种福利等值线</title>
+<desc id="desc">总和直线、最低效用 L 形与相对 (1,6) 的增益双曲线分别接触不同的有效点。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="877" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">三种福利等值线</text>
+<text x="24" y="72" font-size="19" fill="#4c6074" text-anchor="start">横轴 uA，纵轴 uB，范围均为 0 至 16</text>
+<line x1="43" y1="309" x2="246" y2="309" stroke="#4c6074" stroke-width="2"/>
+<line x1="43" y1="309" x2="43" y2="109" stroke="#4c6074" stroke-width="2"/>
+<text x="24" y="117" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<text x="26" y="309" font-size="16" fill="#4c6074" text-anchor="middle">0</text>
+<text x="235" y="327" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<polygon points="43.00,117.00 187.00,201.00 235.00,309.00 91.00,225.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="103.00,117.00 235.00,249.00" fill="none" stroke="#9b5229" stroke-width="4" stroke-dasharray="7 5"/>
+<polygon points="187.00,189.00 190.17,196.63 198.41,197.29 192.14,202.67 194.05,210.71 187.00,206.40 179.95,210.71 181.86,202.67 175.59,197.29 183.83,196.63" fill="#29704e"/>
+<text x="266" y="144" font-size="22" fill="#2461a5" text-anchor="start">总和</text>
+<text x="266" y="189" font-size="19" fill="#9b5229" text-anchor="start">uA + uB = 21</text>
+<text x="266" y="229" font-size="19" fill="#29704e" text-anchor="start">折点 (12, 9)</text>
+<line x1="43" y1="551" x2="246" y2="551" stroke="#4c6074" stroke-width="2"/>
+<line x1="43" y1="551" x2="43" y2="351" stroke="#4c6074" stroke-width="2"/>
+<text x="24" y="359" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<text x="26" y="551" font-size="16" fill="#4c6074" text-anchor="middle">0</text>
+<text x="235" y="569" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<polygon points="43.00,359.00 187.00,443.00 235.00,551.00 91.00,467.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="164.26,359.00 164.26,429.74 235.00,429.74" fill="none" stroke="#9b5229" stroke-width="4" stroke-dasharray="7 5"/>
+<polygon points="164.26,417.74 167.44,425.37 175.68,426.03 169.40,431.41 171.32,439.45 164.26,435.14 157.21,439.45 159.13,431.41 152.85,426.03 161.09,425.37" fill="#29704e"/>
+<text x="266" y="386" font-size="22" fill="#2461a5" text-anchor="start">最低效用</text>
+<text x="266" y="431" font-size="19" fill="#9b5229" text-anchor="start">min = 192/19</text>
+<text x="266" y="471" font-size="19" fill="#29704e" text-anchor="start">两人各得 192/19</text>
+<line x1="43" y1="793" x2="246" y2="793" stroke="#4c6074" stroke-width="2"/>
+<line x1="43" y1="793" x2="43" y2="593" stroke="#4c6074" stroke-width="2"/>
+<text x="24" y="601" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<text x="26" y="793" font-size="16" fill="#4c6074" text-anchor="middle">0</text>
+<text x="235" y="811" font-size="16" fill="#4c6074" text-anchor="middle">16</text>
+<polygon points="43.00,601.00 187.00,685.00 235.00,793.00 91.00,709.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="100.60,601.00 101.72,603.88 102.84,606.62 103.96,609.23 105.08,611.73 106.20,614.12 107.32,616.41 108.44,618.60 109.56,620.71 110.68,622.72 111.80,624.66 112.92,626.52 114.04,628.31 115.16,630.04 116.28,631.70 117.40,633.31 118.52,634.85 119.64,636.34 120.76,637.79 121.88,639.18 123.00,640.53 124.12,641.83 125.24,643.09 126.36,644.32 127.48,645.50 128.60,646.65 129.72,647.76 130.84,648.85 131.96,649.90 133.08,650.91 134.20,651.91 135.32,652.87 136.44,653.81 137.56,654.72 138.68,655.60 139.80,656.47 140.92,657.31 142.04,658.13 143.16,658.93 144.28,659.71 145.40,660.47 146.52,661.21 147.64,661.93 148.76,662.64 149.88,663.32 151.00,664.00 152.12,664.65 153.24,665.30 154.36,665.92 155.48,666.54 156.60,667.14 157.72,667.73 158.84,668.30 159.96,668.86 161.08,669.41 162.20,669.95 163.32,670.48 164.44,671.00 165.56,671.50 166.68,672.00 167.80,672.49 168.92,672.96 170.04,673.43 171.16,673.89 172.28,674.34 173.40,674.78 174.52,675.21 175.64,675.64 176.76,676.06 177.88,676.47 179.00,676.87 180.12,677.26 181.24,677.65 182.36,678.03 183.48,678.41 184.60,678.77 185.72,679.14 186.84,679.49 187.96,679.84 189.08,680.19 190.20,680.52 191.32,680.86 192.44,681.18 193.56,681.51 194.68,681.82 195.80,682.13 196.92,682.44 198.04,682.74 199.16,683.04 200.28,683.33 201.40,683.62 202.52,683.90 203.64,684.18 204.76,684.46 205.88,684.73 207.00,685.00 208.12,685.26 209.24,685.52 210.36,685.78 211.48,686.03 212.60,686.28 213.72,686.52 214.84,686.76 215.96,687.00 217.08,687.24 218.20,687.47 219.32,687.70 220.44,687.92 221.56,688.14 222.68,688.36 223.80,688.58 224.92,688.79 226.04,689.01 227.16,689.21 228.28,689.42 229.40,689.62 230.52,689.82 231.64,690.02 232.76,690.21 233.88,690.41 235.00,690.60" fill="none" stroke="#9b5229" stroke-width="4" stroke-dasharray="7 5"/>
+<polygon points="151.86,652.50 155.03,660.13 163.27,660.79 156.99,666.17 158.91,674.21 151.86,669.90 144.80,674.21 146.72,666.17 140.44,660.79 148.68,660.13" fill="#29704e"/>
+<text x="266" y="628" font-size="22" fill="#2461a5" text-anchor="start">增益乘积</text>
+<text x="266" y="673" font-size="19" fill="#9b5229" text-anchor="start">d = (1, 6)</text>
+<text x="266" y="713" font-size="19" fill="#29704e" text-anchor="start">乘积 12769/336</text>
+<line x1="55" y1="793" x2="55" y2="601" stroke="#4c6074" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="43" y1="721" x2="235" y2="721" stroke="#4c6074" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="55" cy="721" r="4" fill="#4c6074" stroke="#4c6074" stroke-width="2"/>
+<text x="24" y="846" font-size="20" fill="#4c6074" text-anchor="start">虚线为等值线，星号为最优接触点。</text>
+</svg>

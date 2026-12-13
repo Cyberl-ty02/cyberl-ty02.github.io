@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { negotiationUtilities, offerVertices, targetNegotiation, type Offer } from "../frontend/negotiation-study-models.ts";
 import { auctionBids, auctionMatrix, auctionUtilities, condorcetProfile, cycleProfile, votingScores } from "../frontend/ia-study-models.ts";
 export { auctionMass, auctionUtilities, bids, condorcetProfile, cycleProfile, firstRoundMass, votingScores } from "../frontend/ia-study-models.ts";
 
@@ -370,6 +371,74 @@ function mixedPlot(top: number, title: string, parameter: string, series: [strin
   out.push(line(x(probability), y(value), x(probability), y(0), muted, true), dot(x(probability), y(value), 6, green));
   out.push(text(420, top + 270, parameter, 22), text(24, top + 308, fraction, 22, green));
   return out;
+}
+
+function continuousNegotiationFigures() {
+  const polygon = (points: string) => `<polygon points="${points}" fill="#dceafa" stroke="${blue}" stroke-width="2"/>`;
+  const trace = (points: string, color = green, dashed = false) =>
+    `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="4"${dashed ? ' stroke-dasharray="7 5"' : ""}/>`;
+  const vertices = offerVertices.map(negotiationUtilities);
+  const coordinates = (points: readonly Offer[], x: (n: number) => number, y: (n: number) => number) =>
+    points.map(([a, b]) => `${x(a).toFixed(2)},${y(b).toFixed(2)}`).join(" ");
+  const spaces = [text(24, 75, "① 至 ④ 对应同一份报价", 20, muted)];
+  for (const utilities of [false, true]) {
+    const top = utilities ? 441 : 124;
+    const points = utilities ? vertices : offerVertices;
+    const unit = 224 / (utilities ? 16 : 1);
+    const x = (n: number) => 122 + n * unit, y = (n: number) => top + 224 - n * unit;
+    spaces.push(line(122, y(0), 377, y(0), muted, false, true), line(122, y(0), 122, top - 23, muted, false, true),
+      text(394, y(0), utilities ? "uA" : "x₁", 20), text(96, top + 32, utilities ? "uB" : "x₂", 20, muted, "end"),
+      polygon(coordinates(points, x, y)), trace(coordinates(points.slice(0, 3), x, y)));
+    points.forEach(([a, b], i) => {
+      const right = i === 1 || i === 2;
+      const dy = utilities ? [-15, -18, 24, 8][i]! : [24, 24, -17, -17][i]!;
+      spaces.push(dot(x(a), y(b), 5, blue), text(utilities && i === 3 ? 111 : x(a) + (right ? 9 : -9), y(b) + dy,
+        `${"①②③④"[i]} (${a},${b})`, 18, blue, right ? "start" : "end"));
+    });
+  }
+  spaces.push(text(234, 236, "可行报价 X", 22, blue, "middle"), text(240, 403, "按两人的权重换算 ↓", 19, muted, "middle"),
+    text(240, 708, "蓝色区域为可行效用集 S", 20, blue, "middle"), text(240, 742, "绿色粗线标出有效报价及其像", 19, green, "middle"));
+  const x = (n: number) => 56 + 23 * n, y = (n: number) => 451 - 22 * n;
+  const [a, b] = targetNegotiation(10).utilities;
+  const frontier = [text(24, 72, "B 的最高效用 f(t)", 20, muted),
+    line(x(0), y(0), 448, y(0), muted, false, true), line(x(0), y(0), x(0), 86, muted, false, true),
+    polygon(coordinates(vertices, x, y)), trace(coordinates(vertices.slice(0, 3), x, y)),
+    line(x(a), y(0), x(a), y(b), orange, true), line(x(0), y(b), x(a), y(b), orange, true),
+    dot(x(a), y(b), 6, orange), dot(x(12), y(9), 5, green),
+    text(36, y(16), 16, 18, muted, "middle"), text(26, y(b), "61/6", 17, orange, "middle"),
+    text(155, 112, "斜率 −7/12", 19, blue), text(306, 177, "(10, 61/6)", 18, orange, "middle"),
+    line(179, 126, x(5), y(16 - 35 / 12) - 5, blue), line(306, 192, x(a), y(b) - 10, orange), text(348, 235, "(12, 9)", 18, green),
+    text(371, 290, "斜率 −9/4", 18, blue), line(390, 305, x(14) + 4, y(4.5), blue),
+    ...[0, 10, 12, 16].map(t => text(x(t), 474, t, 18, t === 10 ? orange : muted, "middle")),
+    text(446, 474, "t", 19), text(24, 514, "0 ≤ t ≤ 12　　f(t) = 16 − 7t/12", 20, green),
+    text(24, 549, "12 < t ≤ 16　 f(t) = 36 − 9t/4", 20, green), text(24, 586, "虚线读数：A 得到 10，B 最多得到 61/6。", 19, muted)];
+  const welfare = [text(24, 72, "横轴 uA，纵轴 uB，范围均为 0 至 16", 19, muted)];
+  const product = 12769 / 336;
+  const curves: [string, number, Offer[], string, string][] = [
+    ["总和", 12, [[5, 16], [16, 5]], "uA + uB = 21", "折点 (12, 9)"],
+    ["最低效用", 192 / 19, [[192 / 19, 16], [192 / 19, 192 / 19], [16, 192 / 19]], "min = 192/19", "两人各得 192/19"],
+    ["增益乘积", 127 / 14, Array.from({ length: 121 }, (_, i) => {
+      const u = 1 + product / 10 + (15 - product / 10) * i / 120;
+      return [u, 6 + product / (u - 1)];
+    }), "d = (1, 6)", "乘积 12769/336"],
+  ];
+  curves.forEach(([title, target, curve, formula, result], i) => {
+    const top = 117 + 242 * i;
+    const px = (n: number) => 43 + 12 * n, py = (n: number) => top + 192 - 12 * n;
+    const [u, v] = targetNegotiation(target).utilities;
+    welfare.push(line(43, py(0), 246, py(0)), line(43, py(0), 43, top - 8),
+      text(24, top, 16, 16, muted, "middle"), text(26, py(0), 0, 16, muted, "middle"), text(235, py(0) + 18, 16, 16, muted, "middle"),
+      polygon(coordinates(vertices, px, py)), trace(coordinates(curve, px, py), orange, true),
+      star(px(u), py(v), 12, green), text(266, top + 27, title, 22, blue),
+      text(266, top + 72, formula, 19, orange), text(266, top + 112, result, 19, green));
+    if (i === 2) welfare.push(line(px(1), py(0), px(1), top, muted, true), line(43, py(6), px(16), py(6), muted, true), dot(px(1), py(6), 4, muted));
+  });
+  welfare.push(text(24, 846, "虚线为等值线，星号为最优接触点。", 20, muted));
+  return {
+    "continuous-negotiation-spaces.svg": svg("报价与效用的仿射映射", "单位正方形的四角依次映到 (0,16)、(12,9)、(16,0)、(4,7)。", 774, spaces),
+    "continuous-negotiation-frontier.svg": svg("目标效用与两段前沿", "目标 10 的最优报价为 (5/6,0)，前沿在 (12,9) 改变斜率。", 615, frontier),
+    "continuous-negotiation-welfare.svg": svg("三种福利等值线", "总和直线、最低效用 L 形与相对 (1,6) 的增益双曲线分别接触不同的有效点。", 877, welfare),
+  };
 }
 
 function negotiationPlot() {
@@ -805,7 +874,7 @@ export function additionalFigures(): Record<string, string> {
 }
 
 export function figures(): Record<string, string> {
-  return { ...priorityFigures(), ...additionalFigures() };
+  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures() };
 }
 
 if (import.meta.main) {

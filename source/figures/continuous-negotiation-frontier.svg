@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 615" role="img" aria-labelledby="title desc">
+<title id="title">目标效用与两段前沿</title>
+<desc id="desc">目标 10 的最优报价为 (5/6,0)，前沿在 (12,9) 改变斜率。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="615" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">目标效用与两段前沿</text>
+<text x="24" y="72" font-size="20" fill="#4c6074" text-anchor="start">B 的最高效用 f(t)</text>
+<line x1="56" y1="451" x2="448" y2="451" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="56" y1="451" x2="56" y2="86" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<polygon points="56.00,99.00 332.00,253.00 424.00,451.00 148.00,297.00" fill="#dceafa" stroke="#2461a5" stroke-width="2"/>
+<polyline points="56.00,99.00 332.00,253.00 424.00,451.00" fill="none" stroke="#29704e" stroke-width="4"/>
+<line x1="286" y1="451" x2="286" y2="227.33333333333334" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="56" y1="227.33333333333334" x2="286" y2="227.33333333333334" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="286" cy="227.33333333333334" r="6" fill="#9b5229" stroke="#9b5229" stroke-width="2"/>
+<circle cx="332" cy="253" r="5" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="36" y="99" font-size="18" fill="#4c6074" text-anchor="middle">16</text>
+<text x="26" y="227.33333333333334" font-size="17" fill="#9b5229" text-anchor="middle">61/6</text>
+<text x="155" y="112" font-size="19" fill="#2461a5" text-anchor="start">斜率 −7/12</text>
+<text x="306" y="177" font-size="18" fill="#9b5229" text-anchor="middle">(10, 61/6)</text>
+<line x1="179" y1="126" x2="171" y2="158.16666666666663" stroke="#2461a5" stroke-width="2"/>
+<line x1="306" y1="192" x2="286" y2="217.33333333333334" stroke="#9b5229" stroke-width="2"/>
+<text x="348" y="235" font-size="18" fill="#29704e" text-anchor="start">(12, 9)</text>
+<text x="371" y="290" font-size="18" fill="#2461a5" text-anchor="start">斜率 −9/4</text>
+<line x1="390" y1="305" x2="382" y2="352" stroke="#2461a5" stroke-width="2"/>
+<text x="56" y="474" font-size="18" fill="#4c6074" text-anchor="middle">0</text>
+<text x="286" y="474" font-size="18" fill="#9b5229" text-anchor="middle">10</text>
+<text x="332" y="474" font-size="18" fill="#4c6074" text-anchor="middle">12</text>
+<text x="424" y="474" font-size="18" fill="#4c6074" text-anchor="middle">16</text>
+<text x="446" y="474" font-size="19" fill="#172b40" text-anchor="start">t</text>
+<text x="24" y="514" font-size="20" fill="#29704e" text-anchor="start">0 ≤ t ≤ 12　　f(t) = 16 − 7t/12</text>
+<text x="24" y="549" font-size="20" fill="#29704e" text-anchor="start">12 &lt; t ≤ 16　 f(t) = 36 − 9t/4</text>
+<text x="24" y="586" font-size="19" fill="#4c6074" text-anchor="start">虚线读数：A 得到 10，B 最多得到 61/6。</text>
+</svg>
