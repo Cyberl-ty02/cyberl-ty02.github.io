@@ -57,7 +57,8 @@ date: 2026-12-06 11:20:00
 8. [Shapley 值与 Banzhaf 指数](/posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf/)：联盟价值、边际贡献与不同归一化口径。
 9. [联盟稳定性与投票权力](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/)：Core、阻挡联盟与按权重和人数计数。
 10. [谈判、公平与纳什议价](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/)：效率、福利、无羡慕和议价目标。
-11. [投票机制与社会选择](/posts/voting-social-choice-theory/voting-social-choice-theory/)：Condorcet、Copeland、Borda、单调性与不可能定理。
+11. [连续谈判与约束优化](/posts/continuous-negotiation-pareto-constrained-optimization/continuous-negotiation-pareto-constrained-optimization/)：效用空间、分段帕累托前沿、目标效用与连续福利最优解。
+12. [投票机制与社会选择](/posts/voting-social-choice-theory/voting-social-choice-theory/)：Condorcet、Copeland、Borda、单调性与不可能定理。
 
 ## 检索入口
 
