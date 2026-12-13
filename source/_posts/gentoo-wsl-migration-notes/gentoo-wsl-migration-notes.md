@@ -346,6 +346,8 @@ wsl -d Gentoo -u root
 
 ### 在 WSL 根中部署 Portage
 
+以下操作从已经导入并能启动的 WSL 根开始。`wsl repos` 只登记仓库，`wsl config` 部署 WSL 配置。两步都先预览，确认后加 `--apply`。导入发行版、创建账号和选择软件仍需单独完成。本文保留的是重建步骤，尚未在新的 WSL 实例上重新验收。
+
 这节使用配置仓库的 [deploy-portage.py](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/scripts/deploy-portage.py)。
 
 在刚打开的 WSL root shell 用 stage4 自带的下载器和 Portage。先准备主树和 Git：
@@ -385,6 +387,8 @@ cd /root/dotfiles &&
 ```
 
 随后用 `emerge --ask` 安装准备保留的包。WSL 使用 `x86-64` binhost、wget 引导，不部署实体机引导、完整桌面、显卡内核模块或 musl 补丁。CUDA 用户态按需求安装，GPU 由 Windows 驱动提供。若想设默认用户，先在 WSL 创建本地账户和密码，再按目标账号编辑 `/etc/wsl.conf` 的 `[user]` 段；用 PowerShell 的 `wsl --terminate Gentoo` 重启此发行版后核对。
+
+创建普通用户并装好 `app-admin/chezmoi` 后，在该用户自己的 dotfiles 仓库根目录运行 `sh gentoo_setting/scripts/bootstrap-user.sh` 预览，确认后再加 `--apply`。root 的仓库副本供系统部署使用。Doom 和编辑器插件另行初始化，密码、钱包与历史数据从自己的备份恢复。
 
 ### 镜像与历史故障
 

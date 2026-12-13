@@ -212,6 +212,8 @@ mountpoint -q /mnt/gentoo &&
 
 离线也可将 U 盘里的公开仓库用 `git archive HEAD` 导出到该目录。进入 chroot 后从 `/root/dotfiles` 读取公共模板。Portage 继续使用 glibc stage3 的独立配置。
 
+仓库的 `gentoo_setting/pc/` 以 musl／LLVM 为准，`deploy-portage.py` 提供 `musl` 和 `wsl` 两条路线。两者都不适用于这里的 glibc 实体机。主树、profile 和包级设置按本文建立，普通用户可在自己的仓库副本中复用 Shell 与编辑器模板。
+
 ### 用 genfstab 生成目标系统挂载表
 
 EndeavourOS 的 `arch-install-scripts` 提供 `genfstab` 和 `arch-chroot`。先确认命令存在：
@@ -1119,13 +1121,20 @@ test -d ~/.zim/modules/powerlevel10k
 
 原 glibc PC 选择 `app-editors/emacs`；WSL 当前未安装，这一选择只用于未来重建。Windows 已完成 Scoop Emacs 部署并复用同一组 Doom 私人配置，Neovim 过渡文件也已从 dotfiles 删除。Doom 的私人配置位于 dotfiles 的 [`dot_config/doom/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/dot_config/doom)，Gentoo 框架本体则由部署脚本检出到 `~/.config/emacs`。
 
-先在已经审核的 dotfiles checkout 中预览并应用普通用户配置：
+确认已装 Git、`app-admin/chezmoi` 和 Emacs。用普通用户自己的仓库副本预览配置，已有副本时跳过克隆：
 
 ```bash
-cd /path/to/dotfiles
-gentoo_setting/scripts/bootstrap-user.sh
-gentoo_setting/scripts/bootstrap-user.sh --apply
-gentoo_setting/scripts/deploy-doom.sh
+mkdir -p "$HOME/source/repos" &&
+  git clone --branch main https://github.com/Cyberl-ty02/dotfiles.git "$HOME/source/repos/dotfiles"
+cd "$HOME/source/repos/dotfiles" &&
+  sh gentoo_setting/scripts/bootstrap-user.sh
+```
+
+核对计划并备份已有的 Doom 配置。第二条命令会直接写入五个受管文件并同步插件：
+
+```bash
+sh gentoo_setting/scripts/bootstrap-user.sh --apply &&
+  sh gentoo_setting/scripts/deploy-doom.sh
 ```
 
 `bootstrap-user.sh --apply` 会交互式应用 chezmoi 配置；部署脚本复制已审核的 Doom 私人配置、在目标不存在时克隆框架，并执行 `doom sync --env`。脚本遇到已存在但不是 Git checkout 的 `~/.config/emacs` 会停止，避免覆盖未知目录。只有明确需要更新框架时才使用：

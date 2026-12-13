@@ -19,12 +19,27 @@ sticky: 1
 
 分区和格式化前，用 `lsblk -f` 与 `findmnt` 核对实际设备。双系统应保留 Windows 与其已有 ESP。命令中的设备、账户、UUID 和内核版本须按目标机器填写。
 
-| 环境 | 操作 |
-| --- | --- |
-| LiveCD | 联网、分区、挂载、验证并解压 stage3 |
-| 目标 chroot／root | Portage、内核与引导、账号和 OpenRC 服务 |
-| 首次启动后的管理员 | 核对挂载、签名、硬件及系统服务 |
-| 桌面普通用户 | 输入法、Shell、编辑器和应用配置 |
+### 从仓库部署到新机
+
+换电脑或在原机重装，先按本文准备分区并解压官方 stage3。LiveCD 只负责把 [dotfiles](https://github.com/Cyberl-ty02/dotfiles) 带到目标系统的 `/root/dotfiles`。进入 chroot 后用脚本分阶段部署，保留新系统自己的 `/etc`。密码、钱包、SSH 私钥、浏览器资料、对话记录和数据库另从个人备份恢复。
+
+下面的路径从仓库根算起。表中列的是入口，执行时按后文各节准备依赖、预览并检查结果。
+
+| 在哪里执行 | 使用哪个入口 | 执行后得到什么 |
+| --- | --- | --- |
+| LiveCD | 克隆仓库到 `/mnt/gentoo/root/dotfiles` | chroot 中可用的安装材料 |
+| chroot 中的 root | `gentoo_setting/scripts/deploy-portage.py musl repos` | 登记附加软件源，保留 stage3 主树设置 |
+| 同步软件源后 | `gentoo_setting/pc/scripts/restore-repository-patches.py` | 核对并恢复 ebuild 配方补丁 |
+| 链接工具齐备后 | `gentoo_setting/scripts/deploy-portage.py musl config` | 部署编译参数、包级设置和源码补丁 |
+| chroot 中的 root | `gentoo_setting/pc/world_packages.txt` | 供 Portage 预演和分批安装的原生软件清单 |
+| chroot 中的 root | `gentoo_setting/pc/scripts/install-flatpak-apps.sh --system` | 全机共用的 Flatpak 应用 |
+| 首次登录的普通用户 | `gentoo_setting/scripts/bootstrap-user.sh` | 当前用户的 Shell 和开发工具配置 |
+| 各自的登录账户 | `gentoo_setting/scripts/deploy-doom.sh` | 独立的 Doom 配置、框架和插件 |
+| 桌面普通用户 | `gentoo_setting/scripts/sync-vscodium.sh` | 公共和 Linux 插件清单中的扩展 |
+
+**先分清预览和写入。** 表中的 Python 部署脚本、`bootstrap-user.sh` 与 `sync-vscodium.sh` 默认预览，确认后加 `--apply`。Flatpak 脚本要加 `--dry-run` 才预览。Doom 脚本会直接写入配置并同步插件。`upgrade-sonicde.sh` 留到系统安装完成后做日常维护，`pc/scripts/` 中的旧迁移工具也不需要逐个执行。
+
+本文对应 AMD64 musl LLVM。账号、fstab、启动项、签名材料及硬件选择按目标机器准备。ARM 和 LoongArch 需要各自的 profile 和内核配置，尚未按本文完成真机验证。
 
 ## 准备安装环境
 
@@ -345,6 +360,8 @@ passwd
 
 以下各段都以目标 chroot 的 root 执行。前面应已运行 `emerge-webrsync`，并核对 `portageq envvar ELIBC CHOST` 返回 `musl` 和 `x86_64-pc-linux-musl`。
 
+部署器检查 `ROOT=/`、`PORTAGE_CONFIGROOT=/` 和空 `EPREFIX`。不要在 LiveCD 上仅设置 `ROOT=/mnt/gentoo` 代替进入目标系统。主树、profile 或 libc 不符时，先回到上一节核对 stage3。补丁冲突时查对应补丁组的适用条件，解决后再继续。
+
 #### 第一步：登记 overlay 并同步
 
 保留目标 stage3 的主树配置和下载器，先安装 Git，再登记 Gentoo-Zh、GURU、SonicDE、XLibre。每次 `--apply` 写入前都会打印一份 `/root/portage-before-…/portage` 备份的路径：
@@ -388,7 +405,9 @@ LLVMgold 应与实际使用的 LLVM 槽相符。Portage 若要顺带换整套 LL
 
 #### 第三步：应用构建配置和源码补丁
 
-先审阅 `/root/dotfiles/gentoo_setting/pc/portage/make.conf` 的 `COMMON_FLAGS`、`MAKEOPTS`、`VIDEO_CARDS`，并检查 `package.*` 的可选应用和硬件规则。签名路径可以预先填写，密钥在下章生成。系统从一台机器迁往另一台时，可先把 `COMMON_FLAGS` 改为 `-O2 -pipe`。
+先审阅 `/root/dotfiles/gentoo_setting/pc/portage/make.conf` 的 `COMMON_FLAGS`、`MAKEOPTS`、`VIDEO_CARDS`，并检查 `package.*` 的可选应用和硬件规则。签名路径可以预先填写，密钥在下章生成。若构建用的 CPU 与最终运行的 CPU 不同，可先把 `COMMON_FLAGS` 改为 `-O2 -pipe`。同时检查 `EMERGE_DEFAULT_OPTS` 的并发与负载上限、LLVM 槽位及 Python targets。仓库里的 `VIDEO_CARDS="intel modesetting"` 是本机选择，独显另有配方，换机器要重新核对。
+
+部署器只写入选定的 Portage 文件。账号、挂载表、签名和启动菜单仍按对应小节设置，软件包也需要另行安装。
 
 ```bash
 cd /root/dotfiles &&
@@ -418,6 +437,7 @@ cd /root/dotfiles &&
 完成前面的仓库同步、补丁预检和包级配置合并后，在目标 chroot 的 PC 配置目录执行：
 
 ```bash
+cd /root/dotfiles/gentoo_setting/pc
 python3 scripts/configure-portage-xmake.py
 # 审阅预览后，部署执行器、包级环境与本地 Portage bashrc：
 python3 scripts/configure-portage-xmake.py --apply
@@ -570,7 +590,7 @@ mokutil --list-new
 
 #### 安装 distribution kernel 与固件
 
-本机启动验收的是 `7.2.14-musl-x64v3`，使用 XanMod、CJKTTY 和 Clang／LLD ThinLTO。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
+2026-12-12 已在本机启动 `7.3.8-musl-x64v3`，确认 Secure Boot、模块强制验签及 NVIDIA、无线和蓝牙模块加载。蓝牙鼠标交互、音频和 GPU 应用仍要在桌面分别测试。构建采用 XanMod、CJKTTY 和 Clang／LLD ThinLTO。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
 
 ```bash
 findmnt --mountpoint /boot
@@ -596,19 +616,20 @@ ls -l /boot/vmlinuz-*
 
 ```bash
 read -r -p '目标内核 release：' release
-sudo /etc/kernel/secureboot/sign-installed-modules.sh "$release"
-sudo dracut --force --kver "$release"
+test -n "$release" && test -d "/lib/modules/$release" &&
+  bash /root/dotfiles/gentoo_setting/pc/kernel/secureboot/sign-installed-modules.sh "$release"
 find "/lib/modules/$release" -type f -name '*.ko' -print0 |
   while IFS= read -r -d '' module; do
     tail -c 64 "$module" | grep -a -q '~Module signature appended~' ||
       printf 'unsigned: %s\n' "$module"
   done
-lsinitrd "/boot/initramfs-$release.img" | grep '/video/nvidia'
 ```
 
-脚本只处理尚未带签名尾部的模块，并以 20 GiB 根分区余量、MOK 可读和 `sign-file` 存在为前置条件。当前实现见 [`kernel/secureboot`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel/secureboot)。签名完成仍不等于新内核已通过真实启动：必须在下一次计划内重启后检查模块是否加载、`dmesg` 是否拒绝签名以及 GPU／网络／存储是否正常。
+签名命令成功后再按下一节生成镜像。脚本只检查未压缩的 `.ko` 文件，跳过已有签名尾部的模块，并以 20 GiB 根分区余量、MOK 可读和 `sign-file` 存在为前置条件。当前实现见 [`kernel/secureboot`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel/secureboot)。签名完成仍不等于新内核已通过真实启动：必须在下一次计划内重启后检查模块是否加载、`dmesg` 是否拒绝签名以及 GPU／网络／存储是否正常。
 
 #### 重建 initramfs 并设置 rEFInd 入口
+
+系统根保留完整的 `linux-firmware`，早期镜像按启动需要收录模块和固件。`configure-dracut-hardware.py` 读取 `/sys` 中正在绑定的 PCI 驱动，在 chroot 里看到的是 LiveCD 的驱动。等目标系统成功启动，再按 [PC 配置说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc) 预览本机策略。该策略把 USB 蓝牙留到真实根加载，早期解锁应准备内置或有线键盘。
 
 先审阅 [dracut 配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/dracut.conf.d)。验收机用按设备缩减的镜像。首次在 LiveCD 的 chroot 里安装，可先生成不依赖宿主自动探测的通用镜像；需要早期加载 NVIDIA 等模块时，按实际设备显式配置驱动。填入安装到目标 `/lib/modules` 的 release，待所需模块和固件装齐后再生成：
 
@@ -687,13 +708,13 @@ bash scripts/install-flatpak-apps.sh --dry-run --system
 bash scripts/install-flatpak-apps.sh --system
 ```
 
-脚本不启动 GUI，默认国内缓存并保留签名验证。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium、LocalSend 和 Thunderbird ESR。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
+执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium、LocalSend 和 Thunderbird ESR。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
 
 原生 world 位于当前 PC 根，先逐项筛选、预演，再分批安装。CUDA、数据库及私有运行库并非每台机器都需要，不把历史 glibc manifests 当作 musl 的安装输入：
 
 ```bash
 cd /root/dotfiles
-xargs emerge --pretend --verbose --noreplace \
+xargs -r emerge --pretend --verbose --autounmask=n --noreplace \
   < gentoo_setting/pc/world_packages.txt
 ```
 
@@ -1097,6 +1118,31 @@ rc-update add zram-init default
 
 已有系统不能让 `zram-init` 与旧 `local.d` 脚本同时管理相同设备。本机历史方案使用 `zramctl`＋OpenRC local，本文没有安装或切换该服务，也不把新机推荐写成实机已验收。改管之前先确认旧服务、swap 用量与可用 RAM，按包说明停止原管理者，再交接；内存不足时不强制 swapoff。
 
+### 用普通用户部署 dotfiles
+
+先确认已安装 `dev-vcs/git` 和 `app-admin/chezmoi`。首次登录后，以普通用户在自己的 HOME 中取得仓库，供 Shell、Doom 和编辑器共用。已有副本时先检查本地改动，直接进入自己的仓库即可。无需开放 `/root` 的权限。
+
+```bash
+mkdir -p "$HOME/source/repos" &&
+  git clone --branch main https://github.com/Cyberl-ty02/dotfiles.git \
+    "$HOME/source/repos/dotfiles"
+```
+
+先预览哪些文件会写入当前账户，核对 `.zshrc`、`.zimrc`、开发工具镜像和已有的 Doom 配置。若自定义过同名文件，先备份并合并想保留的内容。
+
+```sh
+cd "$HOME/source/repos/dotfiles" &&
+  sh gentoo_setting/scripts/bootstrap-user.sh
+```
+
+预览符合预期后，在同一目录交互式应用：
+
+```sh
+sh gentoo_setting/scripts/bootstrap-user.sh --apply
+```
+
+脚本按调用者的 HOME 工作。用 root 执行会写入 root 的账户目录，无法代替普通用户部署。chezmoi 管理配置文件，桌面应用、编辑器框架和插件还要分别安装。
+
 ### 配置 Fcitx 5 与 Rime
 
 Fcitx 5、GTK/Qt bridge 和 Rime 软件包已经由 `world_packages.txt` 安装；这里处理的是普通用户会话配置，不需要回到 chroot：
@@ -1153,52 +1199,20 @@ ArchiceKylin 的 Rime 配置可以用于理解 schema、候选数量和重新部
 
 ### 配置 Zsh、zimfw 与 Powerlevel10k
 
-Zsh 和 Nerd Font 已经在 world 清单中。先更改普通用户 shell，不必更改 root：
+先确认已装 Zsh、Nerd Font 和 `curl` 或 `wget`。通过上一节部署的 [dot_zshrc](https://github.com/Cyberl-ty02/dotfiles/blob/main/dot_zshrc) 在首次交互启动时会下载缺少的 `zimfw.zsh`，按 [dot_zimrc](https://github.com/Cyberl-ty02/dotfiles/blob/main/dot_zimrc) 初始化模块，其中包含 `romkatv/powerlevel10k`。首次启动需要联网，无须再运行另一套 Zim 安装器覆盖配置。
+
+在普通用户终端先测试，能进入提示符后再选择默认 shell。`chsh` 的路径应当与 `/etc/shells` 中列出的 Zsh 路径一致。
 
 ```bash
+command -v zsh
+grep '/zsh$' /etc/shells
+zsh -i
+```
+
+以下命令在新开的 Zsh 内执行。若向导已经完成，可以跳过 `p10k configure`。
+
+```zsh
 chsh -s /bin/zsh
-```
-
-按 ArchiceKylin 的 zimfw/P10k 路线，先下载并检查安装脚本：
-
-```bash
-curl -fsSL -o /tmp/zim-install.zsh \
-  https://raw.githubusercontent.com/zimfw/install/master/install.zsh
-less /tmp/zim-install.zsh
-zsh /tmp/zim-install.zsh
-```
-
-当前公开 [`dot_zimrc`](https://github.com/Cyberl-ty02/dotfiles/blob/main/dot_zimrc) 启用了 environment、git、completion、syntax highlighting、history substring search、autosuggestions，并加入：
-
-```zsh
-zmodule romkatv/powerlevel10k
-```
-
-普通用户无法直接读取 `/root/dotfiles` 时，可从公开仓库下载该单一文件，或由 root 安装到用户家目录。以目标普通用户执行，账户、组和 HOME 从本机读取：
-
-```bash
-desktop_user=$(id -un)
-desktop_group=$(id -gn)
-desktop_home=$(getent passwd "$desktop_user" | cut -d: -f6)
-test "$(id -u)" -ne 0 && test -d "$desktop_home" || exit 1
-doas install -o "$desktop_user" -g "$desktop_group" -m 0644 \
-  /root/dotfiles/dot_zimrc "$desktop_home/.zimrc"
-zimfw install
-```
-
-zimfw 生成的完整 `.zshrc` 中，本机还使用：
-
-```zsh
-ZSH_AUTOSUGGEST_MANUAL_REBIND=1
-ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-```
-
-当前公开 [`dot_zshrc`](https://github.com/Cyberl-ty02/dotfiles/blob/main/dot_zshrc) 已包含 Powerlevel10k instant prompt、系统编辑器选择、Zim 初始化、补全与代理函数，不再只是代理片段。先比较自己已有的 `.zshrc`，保留其中需要的设置，再通过 chezmoi 或人工合并部署；不要把两套完整初始化重复追加。代理函数仅对调用 shell 生效，新机必须确认实际代理地址与监听端口。
-
-在 Konsole 中选择 Nerd Font 后运行：
-
-```bash
 p10k configure
 ```
 
@@ -1215,29 +1229,61 @@ test -d ~/.zim/modules/powerlevel10k
 
 #### 编辑器选择
 
-Neomacs 已原生安装，SQLite、GUI 与 Fcitx/Rime 中文输入通过，完整 Doom 的普通用户／root 独立配置也已验收。首次启动后，以管理员选择系统编辑器，再在当前普通用户 shell 刷新环境：
+本机已验证 Neomacs 和普通用户、root 各自的 Doom 环境。新机先装 Neomacs、Git 和所选模块需要的工具，检查 `eselect editor list` 中有对应项后，再选择编辑器：
 
 ```bash
 doas eselect editor set neomacs
 source /etc/profile
+neomacs --version
 ```
 
-共享 Bash／Zsh 配置尊重系统编辑器选择。目标普通用户在自己的 dotfiles checkout 根目录运行：
+`deploy-doom.sh` 会直接写入 `config.el`、`custom.el`、`init.el`、`packages.el` 和 `README.md`，没有 `--apply` 或预览阶段。已有个人修改时先备份并合并。以下命令使用默认 XDG 目录，首次部署后直接调用框架中的 CLI，重新打开 Shell 后再检查 `command -v doom`。
 
 ```sh
-sh gentoo_setting/scripts/deploy-doom.sh
-neomacs --version
-command -v doom
-doom doctor
+cd "$HOME/source/repos/dotfiles" &&
+  sh gentoo_setting/scripts/deploy-doom.sh &&
+  "$HOME/.config/emacs/bin/doom" doctor
 ```
 
 脚本先同步 Doom core 记录的模块子仓库，再同步插件，不只克隆 core，也不追踪子模块远端分支；不复制旧 `.eln`／字节码。root 采用自己所有的独立副本，不执行普通用户可写配置。Windows 共享配置已同步，当前完整模块及验收边界见[Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)。
+
+若也要给 root 配置 Doom，先确认 `/root/dotfiles` 由 root 管理且内容已审核。以下命令只在 root 自己的登录环境运行：
+
+```sh
+cd /root/dotfiles &&
+  sh gentoo_setting/scripts/deploy-doom.sh --root &&
+  /root/.config/emacs/bin/doom doctor
+```
+
+两个账户分别保留框架、缓存与历史。需要升级已安装的框架时才添加 `--upgrade`。
 
 ### VSCodium 的宿主入口与认证
 
 系统级 Flatpak 安装后，可以直接 `flatpak run com.vscodium.codium`。需要 shell 入口和 Chromium／Node 扩展代理时，先审阅 PC `scripts/launch-codium.py`：它按进程转发调用 shell 的代理，并为 Node 启用 `NODE_USE_ENV_PROXY`，不关闭 TLS 或把代理写成全局默认。完整安装和验证边界见迁移文章及跨平台 VSCodium 配置说明。
 
-`install-postboot-desktop.py` 仍带本次实验根身份限制，不能作为任意新机一键安装器；不要删除保护条件来照抄执行。新机应部署已审阅的独立启动器和字体文件，而不是复用私有实验状态。
+`install-postboot-desktop.py` 只接受旧实验根 `/@musl`。正式根 `@` 的新机可以直接安装独立启动器。已有可用的 `codium` 时跳过安装，避免覆盖自己维护的入口。该启动器会将当前用户的 `~/.codex` 共享给 VSCodium Flatpak，使用前先审阅 [VSCodium 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)。
+
+```sh
+cd "$HOME/source/repos/dotfiles" &&
+  install -d -m 0755 "$HOME/.local/bin" &&
+  install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
+```
+
+确认 `~/.local/bin` 在 `PATH` 中后，以普通用户预览插件变动：
+
+```sh
+cd "$HOME/source/repos/dotfiles" &&
+  command -v codium &&
+  sh gentoo_setting/scripts/sync-vscodium.sh
+```
+
+脚本按公共和 Linux 清单补装插件，也会移除排除清单和 Windows 清单指定的插件。检查两部分后再同步：
+
+```sh
+sh gentoo_setting/scripts/sync-vscodium.sh --apply
+```
+
+编辑器设置按仓库 `vscodium/README.md` 合并。插件同步不会恢复账号或钱包。
 
 VSCodium 的运行参数在 `~/.vscode-oss/argv.json`，账户加密使用 `"password-store": "gnome-libsecret"` 与已解锁的钱包。恢复旧会话、基础 GitHub 登录与扩展新增权限分开处理，不把令牌写进公开配置。编辑器已经运行时，新的代理环境不会可靠地影响旧进程，正常退出后再从正确 shell 重开。
 
@@ -1245,7 +1291,9 @@ VSCodium 的运行参数在 `~/.vscode-oss/argv.json`，账户加密使用 `"pas
 
 #### 统一 Dragonwell Standard 21
 
-截至 2026-12-02，Alibaba 已发布 Dragonwell **Standard 25 LTS**，但 `gentoo-zh` 当前仍只提供 Dragonwell **Standard 21 LTS** 配方，所以宿主继续使用仓库中的 21.0.13。Flatpak 内的 Java 工具使用同版本的私有 glibc 构建，不把 musl JVM 与 glibc JNI 混用，也不手动解包上游 JDK 或为此新增 overlay。待同源 Portage 配方提供 25 时，再一次性复核 JVM mask、Maven、Java IDE、Flatpak/JNI 边界并整体切换。
+本路线统一使用 **Dragonwell Standard 21**。宿主 musl 和私有 glibc 配方由 dotfiles 的补丁组部署到 `gentoo-zh`。单独同步上游后，这些本地配方可能消失，应先按前文恢复并复查，再预演安装。
+
+Flatpak 内的 Java 工具使用对应的私有 glibc 构建。不要混用 musl JVM 与 glibc JNI，也不要回退到扩展捆绑的 JDK 25。切换更高的 Standard LTS 前，需要一起检查配方、JVM mask、Maven、Java IDE 与 Flatpak 的兼容性。
 
 Oracle Java 扩展与 Standard 21 的补全、编译、断点调试及 Maven 模板／JUnit 已通过，日常 Java Hello World 与 Windows 配置同步也已人工确认。Gradle、Spring 和具体项目仍按用途验收，不把一个示例推广为全部项目兼容。脚本和验收资产维护在 dotfiles 的 `main` 分支；具体补丁顺序、SHA256 与边界集中于[Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)，不在主安装步骤重复维护一套配方。
 
@@ -1303,15 +1351,25 @@ sudo mkdir -p "$CONFIG_BACKUP_DIR"
 
 ## 维护系统
 
-以后更新系统前先同步并预览：
+日常桌面维护可按 [PC 维护说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc) 使用 `upgrade-sonicde.sh desktop`。先检查快照布局、空间和脚本排除项。该入口会执行维护操作，不能当作只读预演。
+
+手动维护时，在 root 管理的配置仓库中先保存现有软件源的本地改动。确认可恢复后同步，再检查配方补丁：
 
 ```bash
-emerge --sync
-emaint --check world
-emerge --pretend --verbose --update --deep --newuse @world
+cd /root/dotfiles &&
+  emerge --sync &&
+  python3 gentoo_setting/pc/scripts/restore-repository-patches.py
 ```
 
-musl 同步后还需先在 PC 配置目录执行仓库补丁恢复预检，确认兼容后显式 `--apply`，再重新预演；不能跳过补丁恢复就执行安装。确认依赖图后再执行更新。内核更新完成后核对版本化内核、initramfs、模块和签名；只有新内核实际启动成功，才使用 `eclean-kernel` 清理旧版本。
+预检通过后恢复，再看依赖图。下面的 `@world` 预演包含核心组件，范围比日常 `desktop` 模式大。
+
+```bash
+python3 gentoo_setting/pc/scripts/restore-repository-patches.py --apply &&
+  emaint --check world &&
+  emerge --pretend --verbose --update --deep --newuse --autounmask=n @world
+```
+
+核对新闻、依赖和回退条件再分批更新。内核更新后核对版本化内核、initramfs、模块和签名，待新内核实际启动成功后再清理旧版本。
 
 `revdep-rebuild -i -p` 在 musl 环境中可能继续报告 `whiptail` 缺少 `libnewt.so`。如果 `ldd /usr/bin/whiptail` 能解析该库、`whiptail --version` 返回 0，而 `readelf -d /lib/libnewt.so.0.52.25` 只有完整版本文件而没有 `SONAME`，这是扫描器与 musl 配方的兼容误报，不应循环重装同一包。记录例外并验证真实入口，比为了消除提示而改写系统库命名更安全。
 
