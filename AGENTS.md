@@ -194,9 +194,16 @@ Start with these files when investigating a change:
 Do not delete licenses, declared locales, the Hexo date compatibility entry, or
 required tracked runtime outputs. Do not casually alter the production comment
 system, clean ignored historical backups, or publish private paths and sensitive
-data. Generated search and sitemap files can contain known byte-level
-nondeterminism. The linked-worktree contract compares article paths, rendered
-dates, and runtime-resource hashes; it does not parse search-index JSON or
-Sitemap XML. Their parseability was checked in an independent production smoke
-test, not by the current permanent automation. Continue to investigate new or
-unexplained differences instead of weakening the existing contracts.
+data. The linked-worktree contract compares article paths, rendered dates and
+runtime-resource hashes. It checks the static guide redirect separately.
+
+Keep the Kratos search provider `local` so the theme generates the index.
+After upstream changes, verify that `plugins/search-index.ts` still sets
+`_pages/search.ejs` before generation, filters the native route after generation
+and loads only the blog client on direct visits and PJAX navigation.
+`bun run check:generated` runs `tools/search-contract.ts` to check the form,
+index schema, public URL coverage, privacy rules and redirect destination.
+It checks the guide URLs in the sitemap without parsing the full XML. Compare
+normalized index records across builds instead of relying on raw file hashes.
+Continue to investigate new or unexplained differences instead of weakening
+the existing contracts.

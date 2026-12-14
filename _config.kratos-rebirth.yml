@@ -30,6 +30,9 @@ nav:
     - label: 知识索引
       icon: graduation-cap
       url: /knowledge/
+    - label: 搜索
+      icon: search
+      url: /search/
     - label: 链接
       icon: link
       submenu:
@@ -174,6 +177,7 @@ visit_count:
 
 additional_injections:
   head: |
+    <style>.kr-search-input #search-input { min-width: 0; }</style>
     <link rel="stylesheet" href="/katex/katex.min.css?v=0.19.1" />
     <link rel="stylesheet" href="/katex/katex-overrides.css?v=20261027-1" />
     <link rel="stylesheet" href="/comments/comments.css?v=20261028-1" />

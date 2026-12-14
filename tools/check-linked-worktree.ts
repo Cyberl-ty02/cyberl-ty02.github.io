@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { inspectGitLayout } from "../plugins/date-from-git.ts";
 import { runtimeArtifacts } from "./runtime-artifacts.ts";
+import { redirect, verifyRedirect } from "./search-contract.ts";
 
 export interface ArticleSnapshot {
   path: string;
@@ -226,12 +227,14 @@ export function compareSnapshots(normal: BuildSnapshot, linked: BuildSnapshot): 
 }
 
 async function snapshotBuild(root: string): Promise<BuildSnapshot> {
+  await verifyRedirect(root);
   const articles: ArticleSnapshot[] = [];
   for await (const relativePath of new Bun.Glob("posts/**/index.html").scan({
     cwd: path.join(root, "public"),
     onlyFiles: true,
   })) {
     const normalizedPath = normalizePath(relativePath);
+    if (normalizedPath === redirect) continue;
     const html = await Bun.file(path.join(root, "public", relativePath)).text();
     const dates = [...html.matchAll(/<time[^>]+datetime="([^"]+)"/gu)].map(
       (match) => match[1]!,
