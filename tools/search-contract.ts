@@ -23,7 +23,15 @@ export async function checkSearchOutput() {
   const sitemap = await Bun.file("public/sitemap.xml").text();
   if (sitemap.includes(oldGuide) || !sitemap.includes(target)) throw new Error("Incorrect guide in sitemap");
   const page = await Bun.file("public/search/index.html").text();
-  if (!page.includes('id="search-input"')) throw new Error("Missing search page");
+  if (page.split('id="search-input"').length !== 2 || page.includes("kr-search.min.js") ||
+      page.includes("inpSearch(") || page.split('import("/search/search.js?').length !== 2 ||
+      !page.includes('href="/search/search.css?') || !page.includes('aria-live="polite"')) {
+    throw new Error("Expected one accessible search form and one local client");
+  }
+  const home = await Bun.file("public/index.html").text();
+  if (!home.includes('href="/search/"') || /\/search\/search\.(?:css|js)/u.test(home)) {
+    throw new Error("Search navigation or on-demand loading contract failed");
+  }
 
   // Derive coverage independently from the source, including custom permalinks.
   const expected = new Set(searchablePages);

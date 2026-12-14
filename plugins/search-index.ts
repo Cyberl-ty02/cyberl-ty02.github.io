@@ -8,7 +8,8 @@ interface Post {
 }
 
 interface HexoRuntime {
-  extend: { filter: { register(name: "after_generate", fn: () => Promise<void>): void } };
+  extend: { filter: { register(name: "before_generate" | "after_generate", fn: () => void | Promise<void>): void } };
+  theme: { setView(path: string, template: string): void };
   locals: { get(name: "posts"): { each(fn: (post: Post) => void): void } };
   route: {
     get(path: string): NodeJS.ReadableStream | undefined;
@@ -32,6 +33,29 @@ export function filterSearchIndex(data: unknown, expected: ReadonlySet<string>) 
 }
 
 function register(runtime: HexoRuntime) {
+  // Keep the native local generator and shell. PJAX replays classic scripts in
+  // #main, so use one dynamic import here rather than a site-wide module.
+  runtime.extend.filter.register("before_generate", () => {
+    runtime.theme.setView("_pages/search.ejs", `
+<link rel="stylesheet" href="/search/search.css?v=20261215-1">
+<section class="kratos-hentry kratos-page-inner kr-search-input">
+  <h1 class="kratos-page-title">站内搜索</h1>
+  <form role="search" action="/search/" method="get">
+    <input id="search-input" name="s" type="search" maxlength="80" aria-label="站内搜索关键词"
+      placeholder="输入标题、标签或正文关键词" aria-controls="kr-search-results">
+    <button type="submit">搜索</button>
+  </form>
+  <p id="kr-search-notice" role="status" aria-live="polite" aria-atomic="true">输入关键词后按回车搜索。</p>
+  <noscript>站内搜索需要 JavaScript。也可以浏览<a href="/knowledge/">知识索引</a>或<a href="/archives/">档案馆</a>。</noscript>
+</section>
+<section id="kr-search-results" aria-label="搜索结果"></section>
+<script>
+  import("/search/search.js?v=20261215-1").then(module => module.mountSearch()).catch(() => {
+    const status = document.getElementById("kr-search-notice");
+    if (status) status.textContent = "搜索组件加载失败，请刷新页面重试。";
+  });
+</script>`);
+  });
   // Transform the native route before Hexo writes files or serves a preview.
   runtime.extend.filter.register("after_generate", async () => {
     const path = "search-index.json";

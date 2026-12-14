@@ -85,6 +85,27 @@ function filterSearchIndex(data, expected) {
   return parseSearchIndex(records, expected).sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || (a.url < b.url ? -1 : 1));
 }
 function register(runtime) {
+  runtime.extend.filter.register("before_generate", () => {
+    runtime.theme.setView("_pages/search.ejs", `
+<link rel="stylesheet" href="/search/search.css?v=20261215-1">
+<section class="kratos-hentry kratos-page-inner kr-search-input">
+  <h1 class="kratos-page-title">站内搜索</h1>
+  <form role="search" action="/search/" method="get">
+    <input id="search-input" name="s" type="search" maxlength="80" aria-label="站内搜索关键词"
+      placeholder="输入标题、标签或正文关键词" aria-controls="kr-search-results">
+    <button type="submit">搜索</button>
+  </form>
+  <p id="kr-search-notice" role="status" aria-live="polite" aria-atomic="true">输入关键词后按回车搜索。</p>
+  <noscript>站内搜索需要 JavaScript。也可以浏览<a href="/knowledge/">知识索引</a>或<a href="/archives/">档案馆</a>。</noscript>
+</section>
+<section id="kr-search-results" aria-label="搜索结果"></section>
+<script>
+  import("/search/search.js?v=20261215-1").then(module => module.mountSearch()).catch(() => {
+    const status = document.getElementById("kr-search-notice");
+    if (status) status.textContent = "搜索组件加载失败，请刷新页面重试。";
+  });
+</script>`);
+  });
   runtime.extend.filter.register("after_generate", async () => {
     const path = "search-index.json";
     const stream = runtime.route.get(path);
