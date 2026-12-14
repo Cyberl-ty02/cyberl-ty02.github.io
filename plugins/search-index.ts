@@ -28,7 +28,12 @@ export function filterSearchIndex(data: unknown, expected: ReadonlySet<string>) 
     const url = row.url.replace(/\/index\.html$/u, "/");
     return expected.has(url) ? [{ ...row, url }] : [];
   });
-  return parseSearchIndex(records, expected).sort((a, b) =>
+  const entries = parseSearchIndex(records, expected);
+  // Hexo can enumerate tag relations in different orders after a clean build.
+  for (const entry of entries) {
+    if (entry.tags) entry.tags = entry.tags.toSorted(([, a], [, b]) => a < b ? -1 : a > b ? 1 : 0);
+  }
+  return entries.sort((a, b) =>
     Date.parse(b.date) - Date.parse(a.date) || (a.url < b.url ? -1 : 1));
 }
 

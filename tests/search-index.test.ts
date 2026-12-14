@@ -31,3 +31,12 @@ test("rejects malformed records, unexpected fields and unsafe or unapproved dest
   expect(() => parseSearchIndex([post], new Set())).toThrow("Unexpected");
   expect(() => parseSearchIndex({})).toThrow();
 });
+
+test("native tag order does not affect the serialized index or mutate the input", () => {
+  const tags = [["B", "/tags/B/"], ["A", "/tags/A/"]];
+  const urls = new Set([post.url]);
+  const first = filterSearchIndex([{ ...post, tags }], urls);
+  const second = filterSearchIndex([{ ...post, tags: tags.toReversed() }], urls);
+  expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+  expect(tags[0]?.[0]).toBe("B");
+});
