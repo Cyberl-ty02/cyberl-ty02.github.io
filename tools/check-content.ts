@@ -1,20 +1,9 @@
-import { parsePostMetadata } from "./content-contracts.ts";
+import { parsePostMetadata, privacyPatterns } from "./content-contracts.ts";
 import {
   allowedCategories,
   allowedTags,
   maximumTagsPerPost,
 } from "./taxonomy.ts";
-
-const privacyPatterns: ReadonlyArray<[RegExp, string]> = [
-  [/回国|回到国内|出国后|旅居|现居(?:住)?(?:于|在)/u, "可能泄露居住或行程信息的措辞"],
-  [/-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----/u, "私钥内容"],
-  [/(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/u, "GitHub 凭据"],
-  [/(?:sk-[A-Za-z0-9]{20,})/u, "疑似 API 密钥"],
-  [/(?:\/home\/lty\/|C:\\Users\\lty\\)/u, "本机用户目录"],
-  [/\bkl\b/u, "旧配置中的本机用户名"],
-  [/\blty[A-Za-z0-9_.-]*\b/iu, "本机账户前缀或个性化设备名称"],
-  [/(?:GeForce\s+RTX\s+\d{4}[^\n]*GPU)/iu, "过于具体的显卡型号"],
-];
 
 const problems: string[] = [];
 const postGlob = new Bun.Glob("source/_posts/**/*.md");

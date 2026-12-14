@@ -9,6 +9,7 @@ import {
   vendoredRuntimeArtifacts,
 } from "./runtime-artifacts.ts";
 import { categories, tags, taxonomySlug } from "./taxonomy.ts";
+import { checkSearchOutput, redirect } from "./search-contract.ts";
 
 const problems: string[] = [];
 const homePath = "public/index.html";
@@ -43,9 +44,11 @@ for (const tag of tags) {
   }
 }
 
+await checkSearchOutput();
 const articleGlob = new Bun.Glob("public/posts/**/*.html");
 let articleCount = 0;
 for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
+  if (path.replaceAll("\\", "/") === `public/${redirect}`) continue;
   articleCount += 1;
   const html = await Bun.file(path).text();
   if (!html.includes('/share/share.js') || !html.includes('/share/share.css')) {
@@ -253,10 +256,6 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
   [
     "public/posts/gentoo-glibc/gentoo-glibc/index.html",
     "x86_64-pc-linux-gnu",
-  ],
-  [
-    "public/posts/gentoo-endeavouros-btrfs-openrc-install/gentoo-endeavouros-btrfs-openrc-install/index.html",
-    "url=/posts/gentoo-musl/gentoo-musl/",
   ],
   [
     "public/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/index.html",

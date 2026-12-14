@@ -20,6 +20,12 @@ describe("runtime artifact manifest", () => {
       })),
     ).toEqual([
       {
+        source: "plugins/search-index.ts",
+        output: "scripts/search-index.js",
+        target: "node",
+        format: "cjs",
+      },
+      {
         source: "frontend/study-loader.ts",
         output: "source/study/study-loader.js",
         target: "browser",

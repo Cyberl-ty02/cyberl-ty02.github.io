@@ -37,6 +37,17 @@ export type RuntimeArtifact = BundledRuntimeArtifact | VendoredRuntimeArtifact;
 export const bundledRuntimeArtifacts = [
   {
     kind: "bundle",
+    source: "plugins/search-index.ts",
+    output: "scripts/search-index.js",
+    target: "node",
+    format: "cjs",
+    bunFormat: "cjs",
+    minify: false,
+    ownership: "first-party-generated",
+    licenseOutput: null,
+  },
+  {
+    kind: "bundle",
     source: "frontend/study-loader.ts",
     output: "source/study/study-loader.js",
     target: "browser",
