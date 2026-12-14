@@ -62,6 +62,16 @@ with the public article tables and enumerates deviations and two-round paths.
 IDS repetition counts, exact resource calculations and control behavior.
 These components use no external service or runtime framework.
 
+## Site search
+
+Kratos-Rebirth generates the local index and `/search/` route.
+`plugins/search-index.ts` replaces only the search view with `setView` and
+filters the generated index to published posts, the knowledge index and the
+friends page. `frontend/search-index.ts` validates the records.
+`frontend/search-model.ts` handles matching and excerpts, while
+`frontend/search.ts` and `frontend/search.css` provide the search page.
+Run `bun run build:runtime` to regenerate the plugin and browser assets.
+
 ## Maintenance
 
 This repository was created from
