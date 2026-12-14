@@ -21,6 +21,9 @@ const titles = (query: string) => search(corpus, query).results.map(result => re
 test("query links round-trip symbols, legacy C++ links and ordinary plus separators", () => {
   const base = "https://example.org/search/";
   expect(readSearchQuery(new URL(`${base}?s=C++`))).toBe("C++");
+  expect(readSearchQuery(new URL(`${base}?%73=RAG&s=C++`))).toBe("RAG");
+  expect(readSearchQuery(new URL(`${base}?ref=nav&s=c++`))).toBe("c++");
+  expect(readSearchQuery(new URL(`${base}?s=C++guide`))).toBe("C guide");
   expect(readSearchQuery(new URL(`${base}?s=Nash++Equilibrium`))).toBe("Nash Equilibrium");
   expect(searchUrl(base, "C++").search).toBe("?s=C%2B%2B");
   for (const value of ["C++", "C#", "A*", "α–β", "C++ & Nash", "<b>#/?", ""]) {
@@ -29,6 +32,20 @@ test("query links round-trip symbols, legacy C++ links and ordinary plus separat
     expect(url.searchParams.get("other")).toBe("1");
     expect(url.hash).toBe("");
   }
+});
+
+test("highlights whole source graphemes even when normalization changes cancel out", () => {
+  for (const [source, term, expected] of [
+    ["ﬁ😀𝐀", "😀", "😀"], ["ﬁ😀𝐀", "fi", "ﬁ"], ["ﾊﾟ😀Ｔ", "パ", "ﾊﾟ"],
+    ["👩‍💻 技术", "👩", "👩‍💻"], ["ﬃ", "f", "ﬃ"],
+  ] as const) {
+    const parts = highlightParts(source, [new RegExp(term, "u")]);
+    expect(parts.map(part => part.text).join("")).toBe(source);
+    expect(parts.filter(part => part.hit).map(part => part.text)).toEqual([expected]);
+  }
+  const content = "文".repeat(219) + "👩‍💻" + "后文";
+  const { results } = search(prepareSearch([entry("emoji", "技术", content)]), "技术");
+  expect(results[0]!.summary).toBe("文".repeat(219) + "…");
 });
 
 test("technical terms preserve punctuation, ignore case and respect acronym boundaries", () => {

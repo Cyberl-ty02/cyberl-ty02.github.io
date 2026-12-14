@@ -27,10 +27,10 @@ export function cleanQuery(text: string) {
 }
 
 export function readSearchQuery(url: URL) {
-  // The former client wrote a literal C++ into links. Limit the exception to
-  // this unambiguous standalone term so ordinary '+' separators keep working.
-  const raw = url.search.slice(1).split("&").find(pair => pair.startsWith("s="));
-  if (raw === "s=C++" || raw === "s=c++") return raw.slice(2);
+  // Honor the first decoded key, even if another parameter uses a literal "s".
+  // Only the former client's standalone C++ spelling overrides '+' as space.
+  const first = url.search.slice(1).split("&").find(pair => new URLSearchParams(pair).has("s"));
+  if (first === "s=C++" || first === "s=c++") return first.slice(2);
   return cleanQuery(url.searchParams.get("s") ?? "");
 }
 
@@ -66,36 +66,46 @@ function termsFor(text: string) {
   return { phrase: distinct.join(" "), terms };
 }
 
-// Match in folded text but return offsets in the original, including compatibility
-// expansions such as ligatures. Most text needs no offset conversion.
-function originalOffset(text: string, normalized: string, index: number) {
-  if (text.length === normalized.length) return index;
-  let offset = 0, length = 0;
-  for (const point of text) {
-    length += fold(point).length;
-    if (length > index) break;
-    offset += point.length;
-  }
-  return offset;
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+// Match offsets arrive in order. Walk the source once, rounding partial matches
+// outwards. Equal total lengths can hide an expansion followed by a contraction.
+function sourceOffsets(segments: Intl.Segments) {
+  const iterator = segments[Symbol.iterator]();
+  let start = 0, end = 0, foldedEnd = 0;
+  return (position: number, roundUp = false) => {
+    while (foldedEnd < position) {
+      const next = iterator.next();
+      if (next.done) return end;
+      start = next.value.index;
+      end = start + next.value.segment.length;
+      foldedEnd += fold(next.value.segment).length;
+    }
+    return position === foldedEnd || roundUp ? end : start;
+  };
 }
 
 function excerpt(text: string, normalized: string, index: number) {
-  const offset = originalOffset(text, normalized, Math.max(0, index));
+  const segments = graphemes.segment(text);
+  const offset = index <= 0 ? 0 : text.length === normalized.length && text.normalize("NFKC") === text
+    ? index : sourceOffsets(segments)(index);
   const before = Array.from(text.slice(Math.max(0, offset - 120), offset)).slice(-60).join("");
-  const start = offset - before.length;
-  const sample = Array.from(text.slice(start, start + 440)).slice(0, 220).join("");
-  return (start ? "…" : "") + sample + (start + sample.length < text.length ? "…" : "");
+  const start = segments.containing(offset - before.length)?.index ?? 0;
+  const limit = start + Array.from(text.slice(start, start + 440)).slice(0, 220).join("").length;
+  const end = segments.containing(limit)?.index ?? text.length;
+  return (start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
 }
 
 export function highlightParts(text: string, terms: RegExp[]) {
   if (!terms.length) return [{ text, hit: false }];
   const normalized = fold(text);
+  const original = sourceOffsets(graphemes.segment(text));
   const parts: Array<{ text: string; hit: boolean }> = [];
   let cursor = 0;
   const matches = new RegExp(terms.map(term => term.source).join("|"), "gu");
   for (const match of normalized.matchAll(matches)) {
-    const start = originalOffset(text, normalized, match.index);
-    const end = originalOffset(text, normalized, match.index + match[0].length);
+    const start = Math.max(cursor, original(match.index));
+    const end = original(match.index + match[0].length, true);
     if (start > cursor) parts.push({ text: text.slice(cursor, start), hit: false });
     if (end > start) parts.push({ text: text.slice(start, end), hit: true });
     cursor = end;
