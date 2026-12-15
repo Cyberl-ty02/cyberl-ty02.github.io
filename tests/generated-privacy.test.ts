@@ -44,11 +44,11 @@ describe("generated public text privacy", () => {
       "public/atom.xml",
       [
         "<feed><title>synthetic</title>",
-        "/home/lty/example",
-        "ghp_aaaaaaaaaaaaaaaaaaaaaaaa",
+        ["", "home", "lty", "example"].join("/"),
+        ["ghp", "a".repeat(24)].join("_"),
         syntheticApiKey,
         "mongodb://placeholder.invalid/example",
-        `<a href="https://cyblwalcom.zeabur.app/">legacy</a>`,
+        ["cyblwalcom", "zeabur", "app"].join("."),
         "</feed>",
       ].join("\n"),
     );
@@ -60,6 +60,8 @@ describe("generated public text privacy", () => {
     expect(problems).toContain(
       "public/atom.xml: 生成结果包含已退役的 Waline endpoint 或可加载资源引用",
     );
+    expect(scanGeneratedPublicText("public/index.html", '<script src="/comments/waline.js"></script>'))
+      .toContain("public/index.html: 生成结果包含已退役的 Waline endpoint 或可加载资源引用");
   });
 
   test("accepts clean generated feeds and pages", () => {

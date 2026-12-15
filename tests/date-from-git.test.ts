@@ -321,7 +321,8 @@ describe("date-from-git compatibility layer", () => {
       source: "_posts/date-metadata.md",
       raw: '---\ndate: "not-a-date"\nupdated: {year: 2020}\n---\ntext\n',
     };
-    await handler!(fallback);
+    if (!handler) throw new Error("Missing before_post_render handler");
+    await handler(fallback);
     expect(fallback.date.valueOf()).toBe(createdAt * 1000);
     expect(fallback.updated.valueOf()).toBe(updatedAt * 1000);
 
@@ -333,7 +334,7 @@ describe("date-from-git compatibility layer", () => {
       source: "_posts/date-metadata.md",
       raw: '---\ndate: "2020-01-02 03:04:05"\nupdated: "2021-02-03T04:05:06Z"\n---\ntext\n',
     };
-    await handler!(preserved);
+    await handler(preserved);
     expect(preserved.date).toBe(originalDate);
     expect(preserved.updated).toBe(originalUpdated);
   });
