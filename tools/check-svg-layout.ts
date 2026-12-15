@@ -259,8 +259,6 @@ const server = Bun.serve({
   },
 });
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
-
 function comparablePath(value: string): string {
   const resolved = path.resolve(value);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
@@ -303,8 +301,10 @@ async function removeTemporaryProfile(directory: string): Promise<void> {
 }
 
 let result: SvgLayoutAudit;
+let profile: string | undefined;
 let timeout: ReturnType<typeof setTimeout> | null = null;
 try {
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
   const child = Bun.spawn([
     browser,
     "--headless=new",
@@ -318,35 +318,36 @@ try {
     "--dump-dom",
     `http://127.0.0.1:${server.port}/__svg-audit`,
   ], {
-    stdout: "pipe",
-    stderr: "pipe",
+    stdout: "ignore",
+    stderr: "ignore",
   });
-  const processSettled = Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
+  const exitedEarly = child.exited.then(code => {
+    throw new Error(`Browser exited before reporting the SVG audit (exit ${code})`);
+  });
   const timedOut = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
       reject(new Error("Browser audit timed out after 15 seconds"));
     }, 15000);
   });
   try {
-    result = await Promise.race([auditResultPromise, timedOut]);
+    result = await Promise.race([auditResultPromise, exitedEarly, timedOut]);
   } finally {
     if (timeout !== null) clearTimeout(timeout);
     try {
-      child.kill();
+      if (child.exitCode === null) child.kill("SIGKILL");
     } catch (error) {
       if (!(error instanceof Error && /exited|not running|ESRCH/iu.test(error.message))) {
         throw error;
       }
     }
-    await processSettled;
+    await child.exited;
   }
 } finally {
-  await server.stop(true);
-  await removeTemporaryProfile(profile);
+  try {
+    await server.stop(true);
+  } finally {
+    if (profile !== undefined) await removeTemporaryProfile(profile);
+  }
 }
 
 const redacted = result.figures.filter(figure => figure.redactedSvg).map(figure => figure.name);
