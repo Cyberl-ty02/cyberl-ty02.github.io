@@ -260,7 +260,50 @@ const server = Bun.serve({
 });
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
+
+function comparablePath(value: string): string {
+  const resolved = path.resolve(value);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+function isStrictlyInside(parent: string, target: string): boolean {
+  const relative = path.relative(comparablePath(parent), comparablePath(target));
+  return Boolean(relative) &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative);
+}
+
+async function removeTemporaryProfile(directory: string): Promise<void> {
+  const resolved = path.resolve(directory);
+  const temporaryRoot = path.resolve(os.tmpdir());
+  if (!isStrictlyInside(temporaryRoot, resolved)) {
+    throw new Error(`Refusing to remove browser profile outside the temporary directory: ${resolved}`);
+  }
+  const stat = fs.lstatSync(resolved);
+  if (!stat.isDirectory() || stat.isSymbolicLink()) {
+    throw new Error(`Refusing to remove a non-directory browser profile: ${resolved}`);
+  }
+  if (!isStrictlyInside(fs.realpathSync(temporaryRoot), fs.realpathSync(resolved))) {
+    throw new Error(`Refusing to remove browser profile through a symlink: ${resolved}`);
+  }
+
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 2, retryDelay: 50 });
+      return;
+    } catch {
+      if (attempt === 19) {
+        console.warn(`Could not remove temporary browser profile: ${resolved}`);
+        return;
+      }
+      await Bun.sleep(100);
+    }
+  }
+}
+
 let result: SvgLayoutAudit;
+let timeout: ReturnType<typeof setTimeout> | null = null;
 try {
   const child = Bun.spawn([
     browser,
@@ -278,36 +321,32 @@ try {
     stdout: "pipe",
     stderr: "pipe",
   });
-  result = await Promise.race([
-    auditResultPromise,
-    Bun.sleep(15000).then(() => {
-      child.kill();
-      throw new Error("Browser audit timed out after 15 seconds");
-    }),
-  ]);
-  child.kill();
-  await Promise.all([
+  const processSettled = Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
     child.exited,
   ]);
-} finally {
-  server.stop(true);
-  const resolvedProfile = path.resolve(profile);
-  if (resolvedProfile.startsWith(path.resolve(os.tmpdir()) + path.sep)) {
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      try {
-        fs.rmSync(resolvedProfile, { recursive: true, force: true, maxRetries: 2, retryDelay: 50 });
-        break;
-      } catch (error) {
-        if (attempt === 19) {
-          console.warn(`Could not remove temporary browser profile: ${resolvedProfile}`);
-          break;
-        }
-        await Bun.sleep(100);
+  const timedOut = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => {
+      reject(new Error("Browser audit timed out after 15 seconds"));
+    }, 15000);
+  });
+  try {
+    result = await Promise.race([auditResultPromise, timedOut]);
+  } finally {
+    if (timeout !== null) clearTimeout(timeout);
+    try {
+      child.kill();
+    } catch (error) {
+      if (!(error instanceof Error && /exited|not running|ESRCH/iu.test(error.message))) {
+        throw error;
       }
     }
+    await processSettled;
   }
+} finally {
+  await server.stop(true);
+  await removeTemporaryProfile(profile);
 }
 
 const redacted = result.figures.filter(figure => figure.redactedSvg).map(figure => figure.name);
