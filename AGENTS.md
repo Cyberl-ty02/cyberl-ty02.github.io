@@ -102,6 +102,7 @@ bun run tools/check-linked-worktree.ts
   build.
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
+  Start from a normal checkout with a fresh build of the committed candidate.
 
 Do not encode current test counts, article counts, commit SHAs, or workflow run
 IDs as permanent requirements. The executable contracts are authoritative.
@@ -122,6 +123,16 @@ IDs as permanent requirements. The executable contracts are authoritative.
 Preserve the TypeScript source to browser ESM and Hexo CommonJS split. Do not move
 raw TypeScript into `scripts/` or rewrite stable upstream integration without an
 independent compatibility reason.
+
+## Markdown rendering
+
+`_config.yml` enables `sanitizeUrl` for lowercase `javascript:`, `vbscript:`
+and `data:` prefixes on Markdown links. DOMPurify filters the rendered fragment
+before Hexo restores Swig placeholders and renders tags. Review template and
+plugin output separately. `FORCE_BODY` and `#comment` retain leading excerpt
+and template markers. `semantics` and `annotation` preserve KaTeX metadata.
+Check both the visible formula and the presentation MathML when changing this
+policy. See `tests/markdown-sanitization.test.ts`.
 
 ## Mathematics
 
@@ -227,7 +238,7 @@ Start with these files when investigating a change:
   `tests/linked-worktree-contract.test.ts`
 - CI and release boundary: `.github/workflows/build.yml`
 - Upstream monitoring: `.github/workflows/check-quickstart-upstream.yml`
-- Engineering history: the two blog articles linked from `README.md` and the Git
+- Engineering history: the articles linked from `README.md` and the Git
   history for the affected paths
 
 Do not delete licenses, declared locales, the Hexo date compatibility entry, or
