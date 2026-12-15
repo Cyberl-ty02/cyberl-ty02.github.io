@@ -10,6 +10,7 @@ import {
 } from "./runtime-artifacts.ts";
 import { categories, tags, taxonomySlug } from "./taxonomy.ts";
 import { checkSearchOutput, redirect } from "./search-contract.ts";
+import { isOwnGeneratedPublicText, scanGeneratedPublicText } from "./generated-privacy.ts";
 
 const problems: string[] = [];
 const homePath = "public/index.html";
@@ -236,16 +237,11 @@ if (await commentsDisabledPost.exists()) {
   }
 }
 
-const generatedGlob = new Bun.Glob("public/**/*.{html,js,json}");
+const generatedGlob = new Bun.Glob("public/**/*");
 for await (const path of generatedGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
-  if (path.startsWith("public/comments/twikoo/")) continue;
+  if (!isOwnGeneratedPublicText(path)) continue;
   const contents = await Bun.file(path).text();
-  if (/mongodb(?:\+srv)?:\/\//iu.test(contents)) {
-    problems.push(`${path}: 生成结果包含 MongoDB 连接字符串`);
-  }
-  if (/cyblwalcom\.zeabur\.app|(?:src|href)=["'][^"']*\/comments\/waline(?:-overrides)?\.(?:css|js)/iu.test(contents)) {
-    problems.push(`${path}: 生成结果包含已退役的 Waline endpoint 或可加载资源引用`);
-  }
+  problems.push(...scanGeneratedPublicText(path, contents));
 }
 
 const expectedRenderedText: ReadonlyArray<[string, string]> = [
