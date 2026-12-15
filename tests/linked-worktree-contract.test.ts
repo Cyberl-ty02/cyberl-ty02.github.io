@@ -154,6 +154,65 @@ describe("linked-worktree build contract", () => {
     expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
   });
 
+  test("rejects the controlled root, its parent, and missing controlled directories", () => {
+    const fixture = createRepositoryFixture();
+    for (const target of [
+      fixture.controlledRoot,
+      path.dirname(fixture.controlledRoot),
+      path.join(fixture.controlledRoot, "..", "escape"),
+    ]) {
+      expect(() =>
+        cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, target)
+      ).toThrow("outside its controlled directory");
+    }
+
+    const missingRoot = path.join(fixture.root, "missing controlled root");
+    expect(() =>
+      cleanupManagedWorktree(
+        fixture.repository,
+        missingRoot,
+        path.join(missingRoot, "target"),
+      )
+    ).toThrow("does not exist");
+  });
+
+  test("rejects symbolic link targets and symlink traversal outside the controlled directory", () => {
+    const fixture = createRepositoryFixture();
+    const outside = path.join(fixture.root, "outside");
+    const outsideTarget = path.join(outside, "escape");
+    fs.mkdirSync(outsideTarget, { recursive: true });
+    const sentinelFile = path.join(outsideTarget, "keep.txt");
+    fs.writeFileSync(sentinelFile, "keep\n", "utf8");
+
+    const linkType = process.platform === "win32" ? "junction" : "dir";
+    const linkedDirectory = path.join(fixture.controlledRoot, "linked");
+    fs.symlinkSync(outside, linkedDirectory, linkType);
+    expect(() =>
+      cleanupManagedWorktree(
+        fixture.repository,
+        fixture.controlledRoot,
+        path.join(linkedDirectory, "escape"),
+      )
+    ).toThrow(/symbolic link|resolves outside/iu);
+    expect(() =>
+      addManagedWorktree(
+        fixture.repository,
+        fixture.controlledRoot,
+        path.join(linkedDirectory, "new"),
+        fixture.revision,
+      )
+    ).toThrow(/symbolic link|resolves outside/iu);
+    expect(fs.readFileSync(sentinelFile, "utf8")).toBe("keep\n");
+
+    const linkedTarget = path.join(fixture.controlledRoot, "target-link");
+    fs.symlinkSync(outside, linkedTarget, linkType);
+    expect(() =>
+      cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, linkedTarget)
+    ).toThrow("must not be a symbolic link");
+    expect(fs.readFileSync(sentinelFile, "utf8")).toBe("keep\n");
+    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
+  });
+
   test("cleans the managed worktree after a contract failure", async () => {
     const fixture = createRepositoryFixture();
     const target = path.join(fixture.controlledRoot, "failing contract");
