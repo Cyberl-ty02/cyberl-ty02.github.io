@@ -6,6 +6,8 @@ import frontMatter from "hexo-front-matter";
 import git, { Errors, type ReadCommitResult } from "isomorphic-git";
 import moment, { type Moment } from "moment";
 
+import { isValidDateMetadata } from "./date-metadata.ts";
+
 interface PostData {
   date: Moment;
   raw: string;
@@ -288,27 +290,24 @@ function originalDateMetadata(raw: string): [unknown, unknown] {
   return [parsed?.date, parsed?.updated];
 }
 
-function isMissingOrInvalid(value: unknown): boolean {
-  if (!value) return true;
-  return Number((value as { valueOf: () => unknown }).valueOf()) <= 1000;
-}
-
 export function registerDateFromGit(runtime: HexoRuntime): void {
   runtime.extend.filter.register("before_post_render", async (data) => {
     const filePath = path.resolve(runtime.config.source_dir, data.source);
     const [originalDate, originalUpdated] = originalDateMetadata(data.raw);
+    const dateValid = isValidDateMetadata(originalDate);
+    const updatedValid = isValidDateMetadata(originalUpdated);
 
-    if (isMissingOrInvalid(originalDate) || isMissingOrInvalid(originalUpdated)) {
+    if (!dateValid || !updatedValid) {
       const dates = await datesFromGit(runtime.base_dir, filePath);
 
-      if (isMissingOrInvalid(originalDate)) {
+      if (!dateValid) {
         data.date = dates.created;
         runtime.log.info(
           `Post ${filePath} set "date" to ${data.date.format("YYYY-MM-DD HH:mm:ss")}`,
         );
       }
 
-      if (isMissingOrInvalid(originalUpdated)) {
+      if (!updatedValid) {
         data.updated = dates.updated;
         runtime.log.info(
           `Post ${filePath} set "updated" to ${data.updated.format("YYYY-MM-DD HH:mm:ss")}`,

@@ -71,8 +71,8 @@ export const weakDeletionPayoffs = [
 export function pureNashEquilibria(matrix: ReadonlyArray<ReadonlyArray<readonly [number, number]>>) {
   const profiles: Array<readonly [number, number]> = [];
   matrix.forEach((row, i) => row.forEach((_, j) => {
-    const rowBest = matrix.every((other, k) => other[j]![0] <= matrix[i]![j]![0]);
-    const colBest = row.every((other, k) => other[1] <= row[j]![1]);
+    const rowBest = matrix.every(other => other[j]![0] <= matrix[i]![j]![0]);
+    const colBest = row.every(other => other[1] <= row[j]![1]);
     if (rowBest && colBest) profiles.push([i, j]);
   }));
   return profiles;
@@ -387,7 +387,7 @@ function continuousNegotiationFigures() {
     const unit = 224 / (utilities ? 16 : 1);
     const x = (n: number) => 122 + n * unit, y = (n: number) => top + 224 - n * unit;
     spaces.push(line(122, y(0), 377, y(0), muted, false, true), line(122, y(0), 122, top - 23, muted, false, true),
-      text(394, y(0), utilities ? "uA" : "x₁", 20), text(96, top + 32, utilities ? "uB" : "x₂", 20, muted, "end"),
+      text(394, y(0) - 8, utilities ? "uA" : "x₁", 20), text(96, top + 32, utilities ? "uB" : "x₂", 20, muted, "end"),
       polygon(coordinates(points, x, y)), trace(coordinates(points.slice(0, 3), x, y)));
     points.forEach(([a, b], i) => {
       const right = i === 1 || i === 2;
@@ -578,7 +578,7 @@ function threePlayerReductionFigure() {
   out.push(
     line(222, 202, 252, 202, muted, false, true),
     text(237, 188, "严格支配", 17, green, "middle"),
-    text(24, 322, "固定玩家 3 的唯一剩余策略 D，读取前两位收益：", 20),
+    text(24, 314, "固定玩家 3 的唯一剩余策略 D，读取前两位收益：", 20),
     text(58, 348, "U/L=(2,1)，U/R=(0,0)", 20, muted),
     text(58, 376, "D/L=(0,0)，D/R=(1,2)", 20, muted),
     box(24, 414, 432, ["纯策略 NE：(U,L,D) 与 (D,R,D)", "混合：P(U)=2/3，P(L)=1/3，P(D)=1"]),

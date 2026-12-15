@@ -11,18 +11,21 @@ const commentBuild = resolveCommentBuildSelection(process.argv.slice(2));
 
 for (const artifact of bundledRuntimeArtifacts) {
   const isCommentDispatcher = artifact.source === "frontend/comments.ts";
+  const external = "external" in artifact ? [...artifact.external] : null;
   const result = await Bun.build({
     entrypoints: [artifact.source],
     outdir: dirname(artifact.output),
     target: artifact.target,
     format: artifact.bunFormat,
     minify: artifact.minify,
-    external: "external" in artifact ? [...artifact.external] : undefined,
-    define: isCommentDispatcher ? commentBuild.define : undefined,
-    banner: isCommentDispatcher
-      ? `/* comments-provider:${commentBuild.effectiveProvider} */`
-      : undefined,
     naming: "[name].[ext]",
+    ...(external === null ? {} : { external }),
+    ...(isCommentDispatcher && commentBuild.define !== undefined
+      ? { define: commentBuild.define }
+      : {}),
+    ...(isCommentDispatcher
+      ? { banner: `/* comments-provider:${commentBuild.effectiveProvider} */` }
+      : {}),
   });
 
   if (!result.success) {

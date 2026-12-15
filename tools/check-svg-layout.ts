@@ -2,35 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-type Box = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-type TextEntry = Box & {
-  value: string;
-};
-
-type RectEntry = Box & {
-  key: string;
-};
-
-type FigureResult = {
-  name: string;
-  viewBox: Box;
-  texts: number;
-  rects: number;
-  redactedSvg: boolean;
-  problems: string[];
-};
-
-type LayoutAudit = {
-  checked: number;
-  problems: string[];
-  figures: FigureResult[];
-};
+import { parseSvgLayoutAudit, type SvgLayoutAudit } from "./svg-layout-audit.ts";
 
 const root = path.resolve(import.meta.dir, "..");
 const figuresDirectory = path.join(root, "source", "figures");
@@ -249,9 +221,9 @@ async function auditFigure(name) {
 </body>
 </html>`;
 
-let resolveAuditResult!: (result: LayoutAudit) => void;
+let resolveAuditResult!: (result: SvgLayoutAudit) => void;
 let rejectAuditResult!: (error: unknown) => void;
-const auditResultPromise = new Promise<LayoutAudit>((resolve, reject) => {
+const auditResultPromise = new Promise<SvgLayoutAudit>((resolve, reject) => {
   resolveAuditResult = resolve;
   rejectAuditResult = reject;
 });
@@ -271,7 +243,7 @@ const server = Bun.serve({
     }
     if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
       try {
-        resolveAuditResult(await request.json() as LayoutAudit);
+        resolveAuditResult(parseSvgLayoutAudit(await request.json(), figureNames));
         return new Response("ok");
       } catch (error) {
         rejectAuditResult(error);
@@ -287,9 +259,52 @@ const server = Bun.serve({
   },
 });
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
-let result: LayoutAudit;
+function comparablePath(value: string): string {
+  const resolved = path.resolve(value);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+function isStrictlyInside(parent: string, target: string): boolean {
+  const relative = path.relative(comparablePath(parent), comparablePath(target));
+  return Boolean(relative) &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative);
+}
+
+async function removeTemporaryProfile(directory: string): Promise<void> {
+  const resolved = path.resolve(directory);
+  const temporaryRoot = path.resolve(os.tmpdir());
+  if (!isStrictlyInside(temporaryRoot, resolved)) {
+    throw new Error(`Refusing to remove browser profile outside the temporary directory: ${resolved}`);
+  }
+  const stat = fs.lstatSync(resolved);
+  if (!stat.isDirectory() || stat.isSymbolicLink()) {
+    throw new Error(`Refusing to remove a non-directory browser profile: ${resolved}`);
+  }
+  if (!isStrictlyInside(fs.realpathSync(temporaryRoot), fs.realpathSync(resolved))) {
+    throw new Error(`Refusing to remove browser profile through a symlink: ${resolved}`);
+  }
+
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 2, retryDelay: 50 });
+      return;
+    } catch {
+      if (attempt === 19) {
+        console.warn(`Could not remove temporary browser profile: ${resolved}`);
+        return;
+      }
+      await Bun.sleep(100);
+    }
+  }
+}
+
+let result: SvgLayoutAudit;
+let profile: string | undefined;
+let timeout: ReturnType<typeof setTimeout> | null = null;
 try {
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
   const child = Bun.spawn([
     browser,
     "--headless=new",
@@ -303,49 +318,48 @@ try {
     "--dump-dom",
     `http://127.0.0.1:${server.port}/__svg-audit`,
   ], {
-    stdout: "pipe",
-    stderr: "pipe",
+    stdout: "ignore",
+    stderr: "ignore",
   });
-  result = await Promise.race([
-    auditResultPromise,
-    Bun.sleep(15000).then(() => {
-      child.kill();
-      throw new Error("Browser audit timed out after 15 seconds");
-    }),
-  ]);
-  child.kill();
-  await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-} finally {
-  server.stop(true);
-  const resolvedProfile = path.resolve(profile);
-  if (resolvedProfile.startsWith(path.resolve(os.tmpdir()) + path.sep)) {
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      try {
-        fs.rmSync(resolvedProfile, { recursive: true, force: true, maxRetries: 2, retryDelay: 50 });
-        break;
-      } catch (error) {
-        if (attempt === 19) {
-          console.warn(`Could not remove temporary browser profile: ${resolvedProfile}`);
-          break;
-        }
-        await Bun.sleep(100);
+  const exitedEarly = child.exited.then(code => {
+    throw new Error(`Browser exited before reporting the SVG audit (exit ${code})`);
+  });
+  const timedOut = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => {
+      reject(new Error("Browser audit timed out after 15 seconds"));
+    }, 15000);
+  });
+  try {
+    result = await Promise.race([auditResultPromise, exitedEarly, timedOut]);
+  } finally {
+    if (timeout !== null) clearTimeout(timeout);
+    try {
+      if (child.exitCode === null) child.kill("SIGKILL");
+    } catch (error) {
+      if (!(error instanceof Error && /exited|not running|ESRCH/iu.test(error.message))) {
+        throw error;
       }
     }
+    await child.exited;
+  }
+} finally {
+  try {
+    await server.stop(true);
+  } finally {
+    if (profile !== undefined) await removeTemporaryProfile(profile);
   }
 }
 
 const redacted = result.figures.filter(figure => figure.redactedSvg).map(figure => figure.name);
-if (redacted.length > 0) result.problems.push(`unsafe SVG content: ${redacted.join(", ")}`);
+const problems = redacted.length > 0
+  ? [...result.problems, `unsafe SVG content: ${redacted.join(", ")}`]
+  : result.problems;
 
 console.log(JSON.stringify({
   checked: result.checked,
   texts: result.figures.reduce((sum, figure) => sum + figure.texts, 0),
   containingBoxes: result.figures.reduce((sum, figure) => sum + figure.rects, 0),
-  problems: result.problems,
+  problems,
 }, null, 2));
 
-if (result.problems.length > 0) process.exit(1);
+if (problems.length > 0) process.exit(1);

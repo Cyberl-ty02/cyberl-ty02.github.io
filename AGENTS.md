@@ -5,12 +5,15 @@
 Cyberl Blog is a personal Hexo blog, not a large application platform. Keep its
 build and maintenance workflow small, reviewable, and reproducible.
 
-The engineering direction is:
+The CSTP 1.0 baseline for this repository is:
 
 - Bun-first
 - TypeScript-standard
 - Node-compatible
 - Upstream-friendly
+- Reproducible builds
+- Secure-by-default
+- Self-describing maintenance
 
 Prefer the published Hexo and Kratos-Rebirth interfaces. Do not replace a small
 compatibility layer with a private framework fork or unnecessary abstraction.
@@ -39,6 +42,40 @@ these files are required production interfaces. When generation logic changes,
 use the normal build path to refresh tracked outputs and verify them with the
 existing contracts.
 
+## TypeScript contracts
+
+- Keep TypeScript as the static-checking baseline for all blog-owned code and
+  preserve the strict compiler options in `tsconfig.json`. Do not trade away
+  generics, discriminated unions, or structural types for casts.
+- Treat external data from HTTP responses, front matter, files, or browser
+  messages as `unknown` until a runtime boundary validates it. Do not introduce
+  unjustified `any` or type escapes.
+- Use type assertions and non-null assertions only when an invariant is
+  documented or immediately proven by the surrounding code. There is no
+  repository-wide goal of eliminating every assertion.
+- Do not modify third-party, generated, or vendored files to silence
+  diagnostics. Fix owned source or contain the dependency at an adapter
+  boundary.
+
+## Web security and runtime lifecycle
+
+- Treat rendered content and URL values as untrusted. Prefer safe DOM APIs such
+  as `textContent`, `createElement`, and validated attribute setters; validate
+  URL protocols and numeric values against their business meaning before use.
+- Handle Promise rejections and asynchronous lifetimes explicitly. Abort or
+  supersede stale work on navigation, close, or disposal, and re-check the
+  current operation before updating the DOM.
+- Serialize non-cancellable third-party initialization. Use timeouts only when
+  the underlying operation can be cancelled or made idempotent; avoid races
+  that duplicate requests, double-count page views, or leave an initialization
+  queue blocked.
+- Build and maintenance tools must keep writes inside controlled directories,
+  reject symlink escapes, and release child processes, servers, and temporary
+  directories in `finally` paths.
+- Never commit secrets, credentials, local user paths, retired endpoints, or
+  private data. `bun run check:generated` scans first-party generated public
+  text and excludes vendored resources by manifest ownership.
+
 ## Validation
 
 Use the commands defined in `package.json`:
@@ -65,6 +102,7 @@ bun run tools/check-linked-worktree.ts
   build.
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
+  Start from a normal checkout with a fresh build of the committed candidate.
 
 Do not encode current test counts, article counts, commit SHAs, or workflow run
 IDs as permanent requirements. The executable contracts are authoritative.
@@ -85,6 +123,16 @@ IDs as permanent requirements. The executable contracts are authoritative.
 Preserve the TypeScript source to browser ESM and Hexo CommonJS split. Do not move
 raw TypeScript into `scripts/` or rewrite stable upstream integration without an
 independent compatibility reason.
+
+## Markdown rendering
+
+`_config.yml` enables `sanitizeUrl` for lowercase `javascript:`, `vbscript:`
+and `data:` prefixes on Markdown links. DOMPurify filters the rendered fragment
+before Hexo restores Swig placeholders and renders tags. Review template and
+plugin output separately. `FORCE_BODY` and `#comment` retain leading excerpt
+and template markers. `semantics` and `annotation` preserve KaTeX metadata.
+Check both the visible formula and the presentation MathML when changing this
+policy. See `tests/markdown-sanitization.test.ts`.
 
 ## Mathematics
 
@@ -180,15 +228,17 @@ Start with these files when investigating a change:
 
 - Commands and dependencies: `package.json`
 - Runtime build: `tools/build-runtime.ts` and `tools/runtime-artifacts.ts`
-- Content and output checks: `tools/check-content.ts` and
-  `tools/check-generated.ts`
+- Content and output checks: `tools/check-content.ts`,
+  `tools/check-generated.ts`, and `tools/generated-privacy.ts`
+- SVG layout audit: `tools/check-svg-layout.ts`, `tools/svg-layout-audit.ts`,
+  and `tests/svg-layout-audit.test.ts`
 - Git/date compatibility: `plugins/date-from-git.ts` and
   `tests/date-from-git.test.ts`
 - Worktree parity: `tools/check-linked-worktree.ts` and
   `tests/linked-worktree-contract.test.ts`
 - CI and release boundary: `.github/workflows/build.yml`
 - Upstream monitoring: `.github/workflows/check-quickstart-upstream.yml`
-- Engineering history: the two blog articles linked from `README.md` and the Git
+- Engineering history: the articles linked from `README.md` and the Git
   history for the affected paths
 
 Do not delete licenses, declared locales, the Hexo date compatibility entry, or

@@ -59,15 +59,100 @@ function normalizePath(value: string): string {
   return value.split(path.sep).join("/");
 }
 
-function normalizePathForComparison(value: string): string {
-  const normalized = normalizePath(path.resolve(value));
-  return process.platform === "win32" ? normalized.toLowerCase() : normalized;
+function errorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
+}
+
+function comparableResolvedPath(value: string): string {
+  const resolved = path.resolve(value);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+function isStrictlyInside(parent: string, target: string): boolean {
+  const relative = path.relative(
+    comparableResolvedPath(parent),
+    comparableResolvedPath(target),
+  );
+  return Boolean(relative) &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative);
+}
+
+function canonicalPathForComparison(value: string): string {
+  const resolved = path.resolve(value);
+  let current = resolved;
+  const missing: string[] = [];
+  for (;;) {
+    try {
+      const canonical = fs.realpathSync(current);
+      const combined = missing.length > 0
+        ? path.join(canonical, ...missing.toReversed())
+        : canonical;
+      return process.platform === "win32" ? combined.toLowerCase() : combined;
+    } catch (error) {
+      if (errorCode(error) !== "ENOENT") throw error;
+      const parent = path.dirname(current);
+      if (parent === current) {
+        return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+      }
+      missing.push(path.basename(current));
+      current = parent;
+    }
+  }
 }
 
 function assertControlledPath(controlledRoot: string, target: string): void {
-  const relative = path.relative(path.resolve(controlledRoot), path.resolve(target));
-  if (!relative || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+  const root = path.resolve(controlledRoot);
+  const resolvedTarget = path.resolve(target);
+  if (!isStrictlyInside(root, resolvedTarget)) {
     throw new Error("The temporary worktree path is outside its controlled directory");
+  }
+
+  let rootStat: fs.Stats;
+  try {
+    rootStat = fs.lstatSync(root);
+  } catch (error) {
+    if (errorCode(error) === "ENOENT") {
+      throw new Error("The controlled worktree directory does not exist");
+    }
+    throw error;
+  }
+  if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
+    throw new Error("The controlled worktree directory must be a real directory");
+  }
+  const realRoot = fs.realpathSync(root);
+
+  try {
+    const targetStat = fs.lstatSync(resolvedTarget);
+    if (targetStat.isSymbolicLink()) {
+      throw new Error("The temporary worktree target must not be a symbolic link");
+    }
+    if (!isStrictlyInside(realRoot, fs.realpathSync(resolvedTarget))) {
+      throw new Error("The temporary worktree path resolves outside its controlled directory");
+    }
+    return;
+  } catch (error) {
+    if (errorCode(error) !== "ENOENT") throw error;
+  }
+
+  let ancestor = path.dirname(resolvedTarget);
+  while (isStrictlyInside(root, ancestor)) {
+    try {
+      const stat = fs.lstatSync(ancestor);
+      if (stat.isSymbolicLink()) {
+        throw new Error("The temporary worktree path must not traverse a symbolic link");
+      }
+      if (!isStrictlyInside(realRoot, fs.realpathSync(ancestor))) {
+        throw new Error("The temporary worktree path resolves outside its controlled directory");
+      }
+      return;
+    } catch (error) {
+      if (errorCode(error) !== "ENOENT") throw error;
+    }
+    ancestor = path.dirname(ancestor);
   }
 }
 
@@ -86,9 +171,9 @@ function isWorktreeRegistered(
   target: string,
   runner: CommandRunner = runCommand,
 ): boolean {
-  const normalizedTarget = normalizePathForComparison(target);
+  const normalizedTarget = canonicalPathForComparison(target);
   return registeredWorktrees(repository, runner).some(
-    (worktree) => normalizePathForComparison(worktree) === normalizedTarget,
+    (worktree) => canonicalPathForComparison(worktree) === normalizedTarget,
   );
 }
 
@@ -268,17 +353,20 @@ function removeGeneratedDirectories(root: string): void {
 
 async function main(): Promise<void> {
   const repository = process.cwd();
-  const temporaryBase = process.env.RUNNER_TEMP ?? os.tmpdir();
-  const temporaryRoot = fs.mkdtempSync(
-    path.join(temporaryBase, "cyberl-linked-worktree-"),
-  );
-  const linkedWorktree = path.join(temporaryRoot, "detached checkout with spaces");
+  const temporaryBase = fs.realpathSync(process.env.RUNNER_TEMP ?? os.tmpdir());
+  let temporaryRoot: string | null = null;
+  let repositoryIsNormal = false;
 
   try {
+    temporaryRoot = fs.mkdtempSync(
+      path.join(temporaryBase, "cyberl-linked-worktree-"),
+    );
+    const worktreePath = path.join(temporaryRoot, "detached checkout with spaces");
     const normalLayout = inspectGitLayout(repository);
     if (normalLayout.kind !== "directory") {
       throw new Error("The contract must start from a normal Git checkout");
     }
+    repositoryIsNormal = true;
 
     const normalHead = captureGit(repository, ["rev-parse", "HEAD"]);
     const normalSnapshot = await snapshotBuild(repository);
@@ -286,10 +374,10 @@ async function main(): Promise<void> {
     await withManagedWorktree(
       repository,
       temporaryRoot,
-      linkedWorktree,
+      worktreePath,
       normalHead,
       async () => {
-        const linkedLayout = inspectGitLayout(linkedWorktree);
+        const linkedLayout = inspectGitLayout(worktreePath);
         if (linkedLayout.kind !== "git-file") {
           throw new Error("The temporary checkout is not a linked worktree");
         }
@@ -303,14 +391,14 @@ async function main(): Promise<void> {
           throw new Error("The linked worktree common object directory is unavailable");
         }
 
-        const linkedHead = captureGit(linkedWorktree, ["rev-parse", "HEAD"]);
+        const linkedHead = captureGit(worktreePath, ["rev-parse", "HEAD"]);
         if (linkedHead !== normalHead) {
           throw new Error("The linked worktree is not testing the current commit");
         }
         const symbolicRef = runCommand(
           "git",
           ["symbolic-ref", "-q", "HEAD"],
-          linkedWorktree,
+          worktreePath,
           { allowFailure: true, quiet: true },
         );
         if (symbolicRef.exitCode === 0) {
@@ -320,21 +408,21 @@ async function main(): Promise<void> {
         runCommand(
           process.execPath,
           ["install", "--frozen-lockfile", "--backend=copyfile"],
-          linkedWorktree,
+          worktreePath,
         );
-        runCommand(process.execPath, ["run", "build"], linkedWorktree);
+        runCommand(process.execPath, ["run", "build"], worktreePath);
 
-        const linkedSnapshot = await snapshotBuild(linkedWorktree);
+        const linkedSnapshot = await snapshotBuild(worktreePath);
         compareSnapshots(normalSnapshot, linkedSnapshot);
 
-        const linkedStatus = captureGit(linkedWorktree, ["status", "--porcelain"]);
+        const linkedStatus = captureGit(worktreePath, ["status", "--porcelain"]);
         if (linkedStatus) {
           throw new Error(
             "The linked worktree build changed tracked or untracked project files",
           );
         }
 
-        removeGeneratedDirectories(linkedWorktree);
+        removeGeneratedDirectories(worktreePath);
       },
     );
 
@@ -343,17 +431,27 @@ async function main(): Promise<void> {
         `${normalSnapshot.artifacts.length} runtime artifacts are identical.`,
     );
   } finally {
-    if (isWorktreeRegistered(repository, linkedWorktree)) {
-      throw new Error(
-        "Refusing to remove the controlled directory while its worktree is registered",
-      );
+    if (temporaryRoot !== null) {
+      const worktreePath = path.join(temporaryRoot, "detached checkout with spaces");
+      if (repositoryIsNormal && isWorktreeRegistered(repository, worktreePath)) {
+        throw new Error(
+          "Refusing to remove the controlled directory while its worktree is registered",
+        );
+      }
+      if (!isStrictlyInside(temporaryBase, temporaryRoot)) {
+        throw new Error("Refusing to remove a directory outside the temporary base");
+      }
+      const stat = fs.lstatSync(temporaryRoot);
+      if (!stat.isDirectory() || stat.isSymbolicLink()) {
+        throw new Error("Refusing to remove a non-directory temporary root");
+      }
+      fs.rmSync(temporaryRoot, {
+        force: true,
+        maxRetries: 3,
+        recursive: true,
+        retryDelay: 100,
+      });
     }
-    fs.rmSync(temporaryRoot, {
-      force: true,
-      maxRetries: 3,
-      recursive: true,
-      retryDelay: 100,
-    });
   }
 }
 

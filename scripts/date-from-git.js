@@ -75,7 +75,17 @@ var import_node_path = __toESM(require("node:path"));
 var import_node_child_process = require("node:child_process");
 var import_hexo_front_matter = __toESM(require("hexo-front-matter"));
 var import_isomorphic_git = __toESM(require("isomorphic-git"));
+var import_moment2 = __toESM(require("moment"));
+
+// plugins/date-metadata.ts
 var import_moment = __toESM(require("moment"));
+var minimumDateTimestamp = 1000;
+function isValidDateMetadata(value) {
+  const timestamp = value instanceof Date ? value.getTime() : typeof value === "string" ? import_moment.default(value, import_moment.default.ISO_8601, true).valueOf() : Number.NaN;
+  return Number.isFinite(timestamp) && timestamp > minimumDateTimestamp;
+}
+
+// plugins/date-from-git.ts
 function inspectGitLayout(repoDir) {
   const dotGit = import_node_path.default.join(repoDir, ".git");
   const stat = import_node_fs.default.statSync(dotGit);
@@ -138,10 +148,10 @@ async function datesFromIsomorphicGit(repoDir, filePath, executable) {
     }
     commitOid = parentOid;
   }
-  const now = import_moment.default();
+  const now = import_moment2.default();
   return {
-    created: commits.length > 0 ? import_moment.default(commits.at(-1).commit.author.timestamp * 1000) : now.clone(),
-    updated: commits.length > 0 ? import_moment.default(commits[0].commit.author.timestamp * 1000) : now.clone()
+    created: commits.length > 0 ? import_moment2.default(commits.at(-1).commit.author.timestamp * 1000) : now.clone(),
+    updated: commits.length > 0 ? import_moment2.default(commits[0].commit.author.timestamp * 1000) : now.clone()
   };
 }
 async function datesFromGitCli(repoDir, filePath, executable, history = "linked worktree") {
@@ -177,10 +187,10 @@ async function datesFromGitCli(repoDir, filePath, executable, history = "linked 
       timestamps.push(timestamp);
     }
   }
-  const now = import_moment.default();
+  const now = import_moment2.default();
   return {
-    created: timestamps.length > 0 ? import_moment.default(timestamps.at(-1) * 1000) : now.clone(),
-    updated: timestamps.length > 0 ? import_moment.default(timestamps[0] * 1000) : now.clone()
+    created: timestamps.length > 0 ? import_moment2.default(timestamps.at(-1) * 1000) : now.clone(),
+    updated: timestamps.length > 0 ? import_moment2.default(timestamps[0] * 1000) : now.clone()
   };
 }
 function execFileUtf8(executable, args) {
@@ -232,22 +242,19 @@ function originalDateMetadata(raw) {
   const parsed = import_hexo_front_matter.default.parse(raw);
   return [parsed?.date, parsed?.updated];
 }
-function isMissingOrInvalid(value) {
-  if (!value)
-    return true;
-  return Number(value.valueOf()) <= 1000;
-}
 function registerDateFromGit(runtime) {
   runtime.extend.filter.register("before_post_render", async (data) => {
     const filePath = import_node_path.default.resolve(runtime.config.source_dir, data.source);
     const [originalDate, originalUpdated] = originalDateMetadata(data.raw);
-    if (isMissingOrInvalid(originalDate) || isMissingOrInvalid(originalUpdated)) {
+    const dateValid = isValidDateMetadata(originalDate);
+    const updatedValid = isValidDateMetadata(originalUpdated);
+    if (!dateValid || !updatedValid) {
       const dates = await datesFromGit(runtime.base_dir, filePath);
-      if (isMissingOrInvalid(originalDate)) {
+      if (!dateValid) {
         data.date = dates.created;
         runtime.log.info(`Post ${filePath} set "date" to ${data.date.format("YYYY-MM-DD HH:mm:ss")}`);
       }
-      if (isMissingOrInvalid(originalUpdated)) {
+      if (!updatedValid) {
         data.updated = dates.updated;
         runtime.log.info(`Post ${filePath} set "updated" to ${data.updated.format("YYYY-MM-DD HH:mm:ss")}`);
       }

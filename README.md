@@ -14,6 +14,23 @@ The site uses [Hexo](https://hexo.io/) with
 [Kratos-Rebirth](https://github.com/Candinya/Kratos-Rebirth), Bun, TypeScript,
 Twikoo, and GitHub Pages.
 
+The CSTP 1.0 maintenance baseline is Bun-first, TypeScript-standard,
+Node-compatible, upstream-friendly, reproducible, secure-by-default, and
+self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
+
+## Architecture
+
+- `frontend/` contains first-party browser runtime and styles, built as ESM into
+  tracked `source/` outputs.
+- `plugins/` contains TypeScript Hexo plugins, including the generated
+  CommonJS `scripts/date-from-git.js` compatibility entry.
+- `tools/` contains runtime builds, content and generated-output checks, and
+  maintenance audits.
+- `tests/` contains executable contracts for the build, content, comments,
+  search, figures, and interactive models.
+- `source/` contains articles, figures, and tracked runtime assets; `public/` is
+  ignored Hexo output.
+
 ## Local development
 
 [Bun](https://bun.sh/) is required. Install the locked dependencies and build the
@@ -24,15 +41,21 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-Start the local Hexo server with:
+Preview locally with comments disabled to avoid contacting production:
 
 ```bash
-bun run server
+bun run server:disabled
 ```
 
+`bun run server` and `bun run server:twikoo` use production comments. Run
+`bun run build` after previewing to restore the tracked default assets.
+
 The standard TypeScript, test, and content checks can be run separately with
-`bun run check`. Additional maintenance contracts are documented in
-[`AGENTS.md`](AGENTS.md).
+`bun run check`. For type-system or toolchain changes, also run
+`bun run check:types:fast` and `bun run test:typecheck-parity`. The normal and
+detached linked-worktree build parity check runs with
+`bun run tools/check-linked-worktree.ts`. Additional maintenance contracts are
+documented in [`AGENTS.md`](AGENTS.md).
 
 Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
 generated game-theory figures with `bun run tools/generate-academic-figures.ts`,
@@ -82,10 +105,29 @@ Bun and TypeScript workflow without forking Hexo or the theme.
 See [`AGENTS.md`](AGENTS.md) for source-of-truth boundaries, complete validation
 entry points, generated-resource ownership, and release safety rules.
 
+Keep weekly security reviews read-only. Group low-risk fixes monthly or as
+needed, address high-risk issues promptly, and check documentation against the
+implementation quarterly. Skip empty PRs. Use **Why / Changes / Verification /
+Limitations / Documentation / Rollback** for maintenance PRs.
+
+Twikoo hard timeouts remain deferred (C-05). The current client exposes no
+public cancellation or teardown for `init`. A caller timeout leaves the
+operation running. `initQueue` prevents overlapping mounts and retrying
+`getVisitorsCount` could count a visit twice. Abort signals and view IDs
+discard stale results, but a pending initialization can still block later
+mounts. Revisit when the client supports cancellation or safe retries.
+
 ## Related articles
 
 - [Hexo 博客迁移 Waline 与 Bun 的踩坑记录](https://kagaranakaki.top/posts/hexo-waline-bun-notes/hexo-waline-bun-notes/)
 - [从 Gitalk、Waline 到 Twikoo：Hexo 博客评论迁移与数据修复实践](https://kagaranakaki.top/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)
+- [Bun and TypeScript architecture](source/_posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization.md)
+- [KaTeX, page views and friends](source/_posts/hexo-katex-pageviews-friends-maintenance/hexo-katex-pageviews-friends-maintenance.md)
+- [Dependency review and controlled releases](source/_posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release.md)
+- [Local search and PJAX](source/_posts/hexo-typescript-local-search/hexo-typescript-local-search.md)
+
+Some historical commit links predate the current Git baseline. Use
+`git log -- <path>` to trace the implementation in this checkout.
 
 The site's two reader paths are indexed at
 [`https://kagaranakaki.top/knowledge/`](https://kagaranakaki.top/knowledge/):
@@ -142,3 +184,10 @@ publishing run separately if it must stop.
 To resume, delete the variable or set it to `false`. The next push to `main`
 publishes after validation. To publish the current tip without another push,
 run **Build** manually on `main` with **deploy** selected.
+
+For rollback, pause publication and identify the last known good Pages deployment
+and its commit. Revert the faulty change in a reviewed PR, including affected
+lockfile and tracked runtime outputs. Run a clean build, the linked-worktree
+check and affected browser checks. Obtain explicit authorization before merging
+and republishing, then verify the affected live pages. Comment backend recovery
+requires separate authorization.

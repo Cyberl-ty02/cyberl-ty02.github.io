@@ -77,25 +77,36 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
   const existing = installed.get(doc);
   if (existing) return existing;
   let returnFocus: HTMLElement | null = null;
+  let operationId = 0;
   const modal = () => doc.getElementById("kr-share-modal");
   const payload = () => readSharePayload(doc, win.location.href);
+  const invalidate = () => {
+    operationId += 1;
+  };
+  const isOperationCurrent = (operation: number) =>
+    operation === operationId && Boolean(modal()?.classList.contains("active"));
   const status = (message: string) => {
     const element = doc.getElementById("blog-share-status");
     if (element) element.textContent = message;
   };
   const reset = () => {
+    invalidate();
     modal()?.classList.remove("share-show-qr");
     for (const panel of doc.querySelectorAll<HTMLElement>("[data-share-panel]")) panel.hidden = true;
     status("");
   };
   const open = (url: string) => win.open(url, "_blank", "noopener,noreferrer");
   const copy = async (text: string, field: HTMLTextAreaElement) => {
+    invalidate();
+    const operation = operationId;
     field.value = text;
     try {
       if (!win.navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await win.navigator.clipboard.writeText(text);
+      if (!isOperationCurrent(operation)) return;
       status("已复制，请到目标平台粘贴；发布前可自行修改。");
     } catch {
+      if (!isOperationCurrent(operation)) return;
       field.focus(); field.select();
       status("请复制已选中的内容（Ctrl/Cmd+C 或长按复制）。");
     }
@@ -159,6 +170,7 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
   const onClick = (event: Event) => {
     const target = event.target as Element | null;
     if (!target?.closest) return;
+    if (target.closest(".kr-modal-close, .kr-modal-bg")) invalidate();
     if (target.closest(".post-actions .share")) {
       returnFocus = target.closest<HTMLElement>(".share"); reset();
       win.setTimeout(() => modal()?.querySelector<HTMLElement>(".kr-modal-close")?.focus(), 0);
@@ -195,7 +207,9 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
         if (route === "#share-bilibili") {
           status("复制文案后打开B站动态，粘贴并自行发布。"); field.focus();
         } else if (route === "#share-native" && win.navigator.share) {
+          const operation = operationId;
           void win.navigator.share({ title: data.title, url: data.url }).catch((error: unknown) => {
+            if (!isOperationCurrent(operation)) return;
             if (!(error instanceof Error && error.name === "AbortError")) status("系统分享暂不可用，请复制内容。");
           });
         } else void copy(field.value, field);
@@ -206,6 +220,7 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
     const root = modal();
     if (!root?.classList.contains("active")) return;
     if (event.key === "Escape") {
+      invalidate();
       win.krCloseShareModal?.(); returnFocus?.focus();
     } else if (event.key === "Tab") {
       const visible = Array.from(root.querySelectorAll<HTMLElement>("button,input,textarea,a[href]"))
@@ -216,12 +231,23 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
     }
   };
   enhance();
+  const onPjaxBefore = () => {
+    invalidate();
+  };
+  const onPjaxComplete = () => {
+    invalidate();
+    enhance();
+  };
   doc.addEventListener("click", onClick);
   doc.addEventListener("keydown", onKey);
-  win.addEventListener("pjax:complete", enhance);
+  win.addEventListener("pjax:before", onPjaxBefore);
+  win.addEventListener("pjax:complete", onPjaxComplete);
   const cleanup = () => {
+    invalidate();
     doc.removeEventListener("click", onClick); doc.removeEventListener("keydown", onKey);
-    win.removeEventListener("pjax:complete", enhance); installed.delete(doc);
+    win.removeEventListener("pjax:before", onPjaxBefore);
+    win.removeEventListener("pjax:complete", onPjaxComplete);
+    installed.delete(doc);
   };
   installed.set(doc, cleanup);
   return cleanup;

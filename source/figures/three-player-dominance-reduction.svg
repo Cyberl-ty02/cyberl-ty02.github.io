@@ -29,7 +29,7 @@
 <text x="372" y="238" font-size="22" fill="#29704e" text-anchor="middle">5</text>
 <line x1="222" y1="202" x2="252" y2="202" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="237" y="188" font-size="17" fill="#29704e" text-anchor="middle">严格支配</text>
-<text x="24" y="322" font-size="20" fill="#172b40" text-anchor="start">固定玩家 3 的唯一剩余策略 D，读取前两位收益：</text>
+<text x="24" y="314" font-size="20" fill="#172b40" text-anchor="start">固定玩家 3 的唯一剩余策略 D，读取前两位收益：</text>
 <text x="58" y="348" font-size="20" fill="#4c6074" text-anchor="start">U/L=(2,1)，U/R=(0,0)</text>
 <text x="58" y="376" font-size="20" fill="#4c6074" text-anchor="start">D/L=(0,0)，D/R=(1,2)</text>
 <rect x="24" y="414" width="432" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="440" font-size="22" fill="#2461a5" text-anchor="middle">纯策略 NE：(U,L,D) 与 (D,R,D)</text>
