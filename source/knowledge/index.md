@@ -71,4 +71,6 @@ date: 2026-12-06 11:20:00
 
 ## 阅读与维护说明
 
+想知道一条议价公式怎样从 Markdown 变成网页，以及怎样检查读者看不见的数学结构，可以读[受 ArkTS 启发的严格 TypeScript：从类型约束到 Web 安全纵深防御](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)。
+
 这里的顺序是知识依赖建议，不代表任何学校、课程或考试范围的官方顺序。文章会继续根据新的理解补充例题、修复措辞和更新引用；新增内容遵循[博客维护规则](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/AGENTS.md)中的教学、数学验证和隐私边界。

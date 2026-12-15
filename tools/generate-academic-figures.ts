@@ -929,8 +929,47 @@ function localSearchFigures() {
   };
 }
 
+function cstpFigures() {
+  return {
+    "cstp-comment-count.svg": svg("零条评论，还是没查到？", "同一批请求查询甲、乙两页。甲返回零、乙缺行时两页都显示零。如果乙返回负数，整批无效，两页都显示横线。换页后旧结果不写回。", 492, [
+      box(24, 68, 432, ["请求甲、乙两页的评论数"]),
+      line(240, 118, 240, 148, muted, false, true),
+      text(258, 133, "响应类型为 unknown", 16, muted),
+      box(24, 154, 432, ["检查整批记录", "路径有效且不重复，计数合法"]),
+      line(240, 234, 240, 256), line(126, 256, 354, 256),
+      ...[126, 354].map(center => line(center, 256, center, 279, muted, false, true)),
+      box(24, 285, 204, ["甲为 0，乙缺行", "整批有效", "甲 0　乙 0"], green),
+      box(252, 285, 204, ["甲为 0，乙为 −1", "整批无效", "甲 —　乙 —"], orange),
+      ...[126, 354].map(center => line(center, 395, center, 426, muted, false, true)),
+      box(24, 432, 432, ["只在当前视图仍有效时写入页面"]),
+    ]),
+    "cstp-mathml.svg": svg("同一条公式，两份阅读结果", "KaTeX 同时输出供视觉排版的 HTML 和包含表示树与原始 TeX 的 MathML。两种写法的可见公式都在，旧写法净化后丢失约束子树，新写法保留。", 516, [
+      box(24, 64, 432, ["KaTeX 渲染议价目标"]),
+      line(240, 114, 240, 138), line(126, 138, 354, 138),
+      ...[126, 354].map(center => line(center, 138, center, 161, muted, false, true)),
+      box(24, 167, 204, ["HTML", "可见排版"]),
+      box(252, 167, 204, ["MathML", "表示树与原文"]),
+      ...[126, 354].map(center => line(center, 247, center, 272, muted, false, true)),
+      rect(24, 278, 432, 46, "#e5edf6", blue),
+      text(240, 301, "同一套 DOMPurify 配置", 21, blue, "middle"),
+      text(24, 359, "净化后", 19, muted),
+      text(184, 359, "可见公式", 19, muted, "middle"),
+      text(360, 359, "约束子树", 19, muted, "middle"),
+      ...["旧写法", "新写法"].flatMap((label, index) => {
+        const top = 378 + index * 62;
+        return [
+          rect(20, top, 440, 52),
+          text(33, top + 26, label, 20),
+          text(184, top + 26, "保留", 21, green, "middle"),
+          text(360, top + 26, index === 0 ? "丢失" : "保留", 21, index === 0 ? orange : green, "middle"),
+        ];
+      }),
+    ]),
+  };
+}
+
 export function figures(): Record<string, string> {
-  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures(), ...localSearchFigures() };
+  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures(), ...localSearchFigures(), ...cstpFigures() };
 }
 
 if (import.meta.main) {

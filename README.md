@@ -125,6 +125,7 @@ mounts. Revisit when the client supports cancellation or safe retries.
 - [KaTeX, page views and friends](source/_posts/hexo-katex-pageviews-friends-maintenance/hexo-katex-pageviews-friends-maintenance.md)
 - [Dependency review and controlled releases](source/_posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release.md)
 - [Local search and PJAX](source/_posts/hexo-typescript-local-search/hexo-typescript-local-search.md)
+- [CSTP 1.0 retrospective on strict TypeScript and web security](source/_posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening.md)
 
 Some historical commit links predate the current Git baseline. Use
 `git log -- <path>` to trace the implementation in this checkout.

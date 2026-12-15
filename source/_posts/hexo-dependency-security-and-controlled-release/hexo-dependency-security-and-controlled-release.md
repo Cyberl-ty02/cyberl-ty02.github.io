@@ -166,6 +166,8 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 
 这套方法没有把个人博客扩成平台。它只是把现有小系统的依赖入口、生成边界、评论兼容性和发布顺序说明白，使下一次维护可以从可复核的证据开始，而不是从“应该没问题”开始。
 
+依赖版本锁定以后，自有代码如何判断一批评论计数能否使用、渲染后的公式是否还保留约束？这两个例子见后续的 [CSTP 1.0 工程复盘](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)。
+
 ## 公开参考
 
 - [博客依赖与运行资源清单](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json)

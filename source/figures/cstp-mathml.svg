@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 516" role="img" aria-labelledby="title desc">
+<title id="title">同一条公式，两份阅读结果</title>
+<desc id="desc">KaTeX 同时输出供视觉排版的 HTML 和包含表示树与原始 TeX 的 MathML。两种写法的可见公式都在，旧写法净化后丢失约束子树，新写法保留。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="516" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">同一条公式，两份阅读结果</text>
+<rect x="24" y="64" width="432" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="90" font-size="22" fill="#2461a5" text-anchor="middle">KaTeX 渲染议价目标</text>
+<line x1="240" y1="114" x2="240" y2="138" stroke="#4c6074" stroke-width="2"/>
+<line x1="126" y1="138" x2="354" y2="138" stroke="#4c6074" stroke-width="2"/>
+<line x1="126" y1="138" x2="126" y2="161" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="354" y1="138" x2="354" y2="161" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="167" width="204" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="126" y="193" font-size="22" fill="#2461a5" text-anchor="middle">HTML</text>
+<text x="126" y="223" font-size="22" fill="#2461a5" text-anchor="middle">可见排版</text>
+<rect x="252" y="167" width="204" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="354" y="193" font-size="22" fill="#2461a5" text-anchor="middle">MathML</text>
+<text x="354" y="223" font-size="22" fill="#2461a5" text-anchor="middle">表示树与原文</text>
+<line x1="126" y1="247" x2="126" y2="272" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="354" y1="247" x2="354" y2="272" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="278" width="432" height="46" rx="8" fill="#e5edf6" stroke="#2461a5"/>
+<text x="240" y="301" font-size="21" fill="#2461a5" text-anchor="middle">同一套 DOMPurify 配置</text>
+<text x="24" y="359" font-size="19" fill="#4c6074" text-anchor="start">净化后</text>
+<text x="184" y="359" font-size="19" fill="#4c6074" text-anchor="middle">可见公式</text>
+<text x="360" y="359" font-size="19" fill="#4c6074" text-anchor="middle">约束子树</text>
+<rect x="20" y="378" width="440" height="52" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="33" y="404" font-size="20" fill="#172b40" text-anchor="start">旧写法</text>
+<text x="184" y="404" font-size="21" fill="#29704e" text-anchor="middle">保留</text>
+<text x="360" y="404" font-size="21" fill="#9b5229" text-anchor="middle">丢失</text>
+<rect x="20" y="440" width="440" height="52" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="33" y="466" font-size="20" fill="#172b40" text-anchor="start">新写法</text>
+<text x="184" y="466" font-size="21" fill="#29704e" text-anchor="middle">保留</text>
+<text x="360" y="466" font-size="21" fill="#29704e" text-anchor="middle">保留</text>
+</svg>

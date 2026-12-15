@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 492" role="img" aria-labelledby="title desc">
+<title id="title">零条评论，还是没查到？</title>
+<desc id="desc">同一批请求查询甲、乙两页。甲返回零、乙缺行时两页都显示零。如果乙返回负数，整批无效，两页都显示横线。换页后旧结果不写回。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="492" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">零条评论，还是没查到？</text>
+<rect x="24" y="68" width="432" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="94" font-size="22" fill="#2461a5" text-anchor="middle">请求甲、乙两页的评论数</text>
+<line x1="240" y1="118" x2="240" y2="148" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="258" y="133" font-size="16" fill="#4c6074" text-anchor="start">响应类型为 unknown</text>
+<rect x="24" y="154" width="432" height="80" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="180" font-size="22" fill="#2461a5" text-anchor="middle">检查整批记录</text>
+<text x="240" y="210" font-size="22" fill="#2461a5" text-anchor="middle">路径有效且不重复，计数合法</text>
+<line x1="240" y1="234" x2="240" y2="256" stroke="#4c6074" stroke-width="2"/>
+<line x1="126" y1="256" x2="354" y2="256" stroke="#4c6074" stroke-width="2"/>
+<line x1="126" y1="256" x2="126" y2="279" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="354" y1="256" x2="354" y2="279" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="285" width="204" height="110" rx="8" fill="#fff" stroke="#29704e"/><text x="126" y="311" font-size="22" fill="#29704e" text-anchor="middle">甲为 0，乙缺行</text>
+<text x="126" y="341" font-size="22" fill="#29704e" text-anchor="middle">整批有效</text>
+<text x="126" y="371" font-size="22" fill="#29704e" text-anchor="middle">甲 0　乙 0</text>
+<rect x="252" y="285" width="204" height="110" rx="8" fill="#fff" stroke="#9b5229"/><text x="354" y="311" font-size="22" fill="#9b5229" text-anchor="middle">甲为 0，乙为 −1</text>
+<text x="354" y="341" font-size="22" fill="#9b5229" text-anchor="middle">整批无效</text>
+<text x="354" y="371" font-size="22" fill="#9b5229" text-anchor="middle">甲 —　乙 —</text>
+<line x1="126" y1="395" x2="126" y2="426" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="354" y1="395" x2="354" y2="426" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="432" width="432" height="50" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="458" font-size="22" fill="#2461a5" text-anchor="middle">只在当前视图仍有效时写入页面</text>
+</svg>
