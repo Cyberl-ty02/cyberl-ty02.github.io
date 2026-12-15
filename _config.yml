@@ -48,6 +48,13 @@ post_asset_folder: true
 marked:
   prependRoot: true
   postAsset: true
+  sanitizeUrl: true
+  dompurify:
+    # Keep the excerpt separator and KaTeX MathML wrappers.
+    ADD_TAGS:
+      - "#comment"
+      - semantics
+      - annotation
 relative_link: false
 future: true
 syntax_highlighter: highlight.js
