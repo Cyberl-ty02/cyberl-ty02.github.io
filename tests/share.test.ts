@@ -48,7 +48,9 @@ function deferred<T>() {
 }
 
 function dispatchWindowEvent(window: Window, type: string): void {
-  window.dispatchEvent(new (window as unknown as { Event: typeof Event }).Event(type));
+  const event = window.document.createEvent("Event");
+  event.initEvent(type, false, false);
+  window.dispatchEvent(event);
 }
 
 async function settleShare(): Promise<void> {
@@ -153,8 +155,23 @@ describe("theme share adapter", () => {
     s.click("复制链接"); await Promise.resolve();
     expect(copied).toBe(data.url); expect(s.doc.getElementById("blog-share-status")?.textContent).toContain("已复制"); s.stop();
   });
-  test("ignores delayed clipboard outcomes after switching panels, closing the modal, or PJAX", async () => {
-    for (const transition of ["switch", "close", "pjax"] as const) {
+  test("only the most recent copy in the same panel can set its status", async () => {
+    const session = setup();
+    const first = deferred<void>();
+    let attempts = 0;
+    Object.defineProperty(session.window.navigator, "clipboard", {
+      value: { writeText: () => ++attempts === 1 ? first.promise : Promise.resolve() },
+    });
+    session.click("复制链接");
+    session.doc.querySelector<HTMLButtonElement>('[data-share-panel="copy"] button')?.click();
+    await settleShare();
+    first.reject(new Error("late failure"));
+    await settleShare();
+    expect(session.doc.getElementById("blog-share-status")?.textContent).toContain("已复制");
+    session.stop();
+  });
+  test("ignores delayed clipboard outcomes after a panel change, close, cleanup or PJAX", async () => {
+    for (const transition of ["switch", "close", "cleanup", "pjax"] as const) {
       const s = setup();
       const pending = deferred<void>();
       Object.defineProperty(s.window.navigator, "clipboard", {
@@ -163,6 +180,7 @@ describe("theme share adapter", () => {
       });
       s.click("复制链接");
       if (transition === "switch") s.click("Misskey / 分支");
+      else if (transition === "cleanup") s.stop();
       else if (transition === "close") {
         Object.assign(s.window, {
           krCloseShareModal: () => {

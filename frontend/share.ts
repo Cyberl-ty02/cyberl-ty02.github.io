@@ -97,6 +97,7 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
   };
   const open = (url: string) => win.open(url, "_blank", "noopener,noreferrer");
   const copy = async (text: string, field: HTMLTextAreaElement) => {
+    invalidate();
     const operation = operationId;
     field.value = text;
     try {
@@ -242,6 +243,7 @@ export function installShareRuntime(win: ShareWindow, doc: Document = win.docume
   win.addEventListener("pjax:before", onPjaxBefore);
   win.addEventListener("pjax:complete", onPjaxComplete);
   const cleanup = () => {
+    invalidate();
     doc.removeEventListener("click", onClick); doc.removeEventListener("keydown", onKey);
     win.removeEventListener("pjax:before", onPjaxBefore);
     win.removeEventListener("pjax:complete", onPjaxComplete);
