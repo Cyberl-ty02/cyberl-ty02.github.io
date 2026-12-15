@@ -175,6 +175,33 @@ describe("production Markdown sanitization policy", () => {
       .toContain("<!--swig\uFFFC0-->");
   });
 
+  test("clears dangerous Markdown links and retains local footnote targets", () => {
+    const html = renderWithSiteConfig(`
+[one](javascript:alert) [two](vbscript:alert) [three](data:text/html,unsafe)
+
+<sup id="fnref-1"><a href="#fn-1">1</a></sup>
+<ol><li id="fn-1">Note <a href="#fnref-1">↩</a></li></ol>
+`);
+    expect(html.match(/href=""/gu)).toHaveLength(3);
+    expect(html).toContain('id="fnref-1"><a href="#fn-1"');
+    expect(html).toContain('id="fn-1">Note <a href="#fnref-1"');
+  });
+
+  test("preserves the bargaining objective and its constraints in accessible MathML", async () => {
+    const post = await Bun.file(
+      "source/_posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining.md",
+    ).text();
+    const formula = post.split("$$").find(part => part.includes("arg\\,max"));
+    if (!formula) throw new Error("Missing bargaining objective");
+    const html = renderWithSiteConfig(`$$${formula}$$`);
+    const presentation = html.split("<annotation")[0] ?? "";
+    expect(presentation).toContain("<munder>");
+    expect(presentation).toContain("arg max");
+    expect(presentation.match(/<mo>≥<\/mo>/gu)).toHaveLength(2);
+    expect(presentation).toContain("<mo>∈</mo>");
+    expect(html).toContain('<annotation encoding="application/x-tex">');
+  });
+
   test("preserves summaries, study markup, code, KaTeX MathML and more marker", () => {
     const html = renderWithSiteConfig(`
 Intro paragraph.
