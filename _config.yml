@@ -50,11 +50,12 @@ marked:
   postAsset: true
   sanitizeUrl: true
   dompurify:
-    # Keep the excerpt separator and KaTeX MathML wrappers.
+    # Keep leading excerpt/Swig placeholders and KaTeX MathML wrappers.
     ADD_TAGS:
       - "#comment"
       - semantics
       - annotation
+    FORCE_BODY: true
 relative_link: false
 future: true
 syntax_highlighter: highlight.js

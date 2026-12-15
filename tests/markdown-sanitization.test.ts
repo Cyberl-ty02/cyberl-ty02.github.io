@@ -140,6 +140,7 @@ describe("production Markdown sanitization policy", () => {
     expect(siteMarkedConfig.sanitizeUrl).toBe(true);
     expect(siteMarkedConfig.dompurify).toEqual({
       ADD_TAGS: ["#comment", "semantics", "annotation"],
+      FORCE_BODY: true,
     });
   });
 
@@ -166,6 +167,12 @@ describe("production Markdown sanitization policy", () => {
     expect(html).not.toContain("javascript:");
     expect(html).not.toContain("<iframe");
     expect(html).not.toContain("annotation-xml");
+  });
+
+  test("preserves leading excerpt markers and Hexo Swig placeholders", () => {
+    expect(renderWithSiteConfig("<!-- more -->")).toContain("<!-- more -->");
+    expect(renderWithSiteConfig("<!--swig\uFFFC0-->"))
+      .toContain("<!--swig\uFFFC0-->");
   });
 
   test("preserves summaries, study markup, code, KaTeX MathML and more marker", () => {
