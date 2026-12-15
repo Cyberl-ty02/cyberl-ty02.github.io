@@ -14,6 +14,23 @@ The site uses [Hexo](https://hexo.io/) with
 [Kratos-Rebirth](https://github.com/Candinya/Kratos-Rebirth), Bun, TypeScript,
 Twikoo, and GitHub Pages.
 
+The CSTP 1.0 maintenance baseline is Bun-first, TypeScript-standard,
+Node-compatible, upstream-friendly, reproducible, secure-by-default, and
+self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
+
+## Architecture
+
+- `frontend/` contains first-party browser runtime and styles, built as ESM into
+  tracked `source/` outputs.
+- `plugins/` contains TypeScript Hexo plugins, including the generated
+  CommonJS `scripts/date-from-git.js` compatibility entry.
+- `tools/` contains runtime builds, content and generated-output checks, and
+  maintenance audits.
+- `tests/` contains executable contracts for the build, content, comments,
+  search, figures, and interactive models.
+- `source/` contains articles, figures, and tracked runtime assets; `public/` is
+  ignored Hexo output.
+
 ## Local development
 
 [Bun](https://bun.sh/) is required. Install the locked dependencies and build the
@@ -31,8 +48,11 @@ bun run server
 ```
 
 The standard TypeScript, test, and content checks can be run separately with
-`bun run check`. Additional maintenance contracts are documented in
-[`AGENTS.md`](AGENTS.md).
+`bun run check`. For type-system or toolchain changes, also run
+`bun run check:types:fast` and `bun run test:typecheck-parity`. The normal and
+detached linked-worktree build parity check runs with
+`bun run tools/check-linked-worktree.ts`. Additional maintenance contracts are
+documented in [`AGENTS.md`](AGENTS.md).
 
 Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
 generated game-theory figures with `bun run tools/generate-academic-figures.ts`,

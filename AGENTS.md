@@ -5,12 +5,15 @@
 Cyberl Blog is a personal Hexo blog, not a large application platform. Keep its
 build and maintenance workflow small, reviewable, and reproducible.
 
-The engineering direction is:
+The CSTP 1.0 baseline for this repository is:
 
 - Bun-first
 - TypeScript-standard
 - Node-compatible
 - Upstream-friendly
+- Reproducible builds
+- Secure-by-default
+- Self-describing maintenance
 
 Prefer the published Hexo and Kratos-Rebirth interfaces. Do not replace a small
 compatibility layer with a private framework fork or unnecessary abstraction.
@@ -38,6 +41,40 @@ do not delete a tracked generated file merely because it is generated: some of
 these files are required production interfaces. When generation logic changes,
 use the normal build path to refresh tracked outputs and verify them with the
 existing contracts.
+
+## TypeScript contracts
+
+- Keep TypeScript as the static-checking baseline for all blog-owned code and
+  preserve the strict compiler options in `tsconfig.json`. Do not trade away
+  generics, discriminated unions, or structural types for casts.
+- Treat external data from HTTP responses, front matter, files, or browser
+  messages as `unknown` until a runtime boundary validates it. Do not introduce
+  unjustified `any` or type escapes.
+- Use type assertions and non-null assertions only when an invariant is
+  documented or immediately proven by the surrounding code. There is no
+  repository-wide goal of eliminating every assertion.
+- Do not modify third-party, generated, or vendored files to silence
+  diagnostics. Fix owned source or contain the dependency at an adapter
+  boundary.
+
+## Web security and runtime lifecycle
+
+- Treat rendered content and URL values as untrusted. Prefer safe DOM APIs such
+  as `textContent`, `createElement`, and validated attribute setters; validate
+  URL protocols and numeric values against their business meaning before use.
+- Handle Promise rejections and asynchronous lifetimes explicitly. Abort or
+  supersede stale work on navigation, close, or disposal, and re-check the
+  current operation before updating the DOM.
+- Serialize non-cancellable third-party initialization. Use timeouts only when
+  the underlying operation can be cancelled or made idempotent; avoid races
+  that duplicate requests, double-count page views, or leave an initialization
+  queue blocked.
+- Build and maintenance tools must keep writes inside controlled directories,
+  reject symlink escapes, and release child processes, servers, and temporary
+  directories in `finally` paths.
+- Never commit secrets, credentials, local user paths, retired endpoints, or
+  private data. `bun run check:generated` scans first-party generated public
+  text and excludes vendored resources by manifest ownership.
 
 ## Validation
 
@@ -180,8 +217,10 @@ Start with these files when investigating a change:
 
 - Commands and dependencies: `package.json`
 - Runtime build: `tools/build-runtime.ts` and `tools/runtime-artifacts.ts`
-- Content and output checks: `tools/check-content.ts` and
-  `tools/check-generated.ts`
+- Content and output checks: `tools/check-content.ts`,
+  `tools/check-generated.ts`, and `tools/generated-privacy.ts`
+- SVG layout audit: `tools/check-svg-layout.ts`, `tools/svg-layout-audit.ts`,
+  and `tests/svg-layout-audit.test.ts`
 - Git/date compatibility: `plugins/date-from-git.ts` and
   `tests/date-from-git.test.ts`
 - Worktree parity: `tools/check-linked-worktree.ts` and
