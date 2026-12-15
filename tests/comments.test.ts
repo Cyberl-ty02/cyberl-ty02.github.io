@@ -396,6 +396,53 @@ describe("Twikoo comment counts", () => {
       throw new Error("offline");
     });
     expect(result.status).toBe("error");
+    if (result.status === "error") expect(result.failure).toBe("request");
+  });
+
+  test("accepts valid zero counts while rejecting invalid records as response errors", async () => {
+    const zero = await resolveTwikooCommentCounts(["/zero/", "/missing/"], async () => [
+      { url: "/zero/", count: 0 },
+    ]);
+    expect(zero.get("/zero/")).toBe(0);
+    expect(zero.get("/missing/")).toBe(0);
+
+    for (const response of [
+      null,
+      {},
+      "not-an-array",
+      [null],
+      [{ url: "/a/" }],
+      [{ url: "", count: 1 }],
+      [{ url: "/a/", count: -1 }],
+      [{ url: "/a/", count: 1.5 }],
+      [{ url: "/a/", count: Number.NaN }],
+      [{ url: "/a/", count: Number.POSITIVE_INFINITY }],
+      [{ url: "/a/", count: "3" }],
+      [{ url: "/a/", count: true }],
+    ]) {
+      await expect(
+        resolveTwikooCommentCounts(["/a/"], async () => response),
+      ).rejects.toThrow("Twikoo");
+      const result = await fetchTwikooCommentCounts(["/a/"], async () => response);
+      expect(result.status).toBe("error");
+      if (result.status === "error") expect(result.failure).toBe("invalid-response");
+    }
+  });
+
+  test("rejects duplicate normalized paths and ignores well-formed out-of-scope rows", async () => {
+    await expect(
+      resolveTwikooCommentCounts(["/a/"], async () => [
+        { url: "/a/", count: 1 },
+        { url: "/a", count: 2 },
+      ]),
+    ).rejects.toThrow("重复路径");
+
+    const counts = await resolveTwikooCommentCounts(["/a/"], async () => [
+      { url: "/a/", count: 2 },
+      { url: "/other/", count: 99 },
+    ]);
+    expect(counts.get("/a/")).toBe(2);
+    expect(counts.has("/other/")).toBeFalse();
   });
 
   test("updates comment counts without changing pageview visibility", async () => {

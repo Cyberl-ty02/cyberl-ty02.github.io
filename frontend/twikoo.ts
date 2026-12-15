@@ -12,17 +12,12 @@ import type {
   PageViewTracker,
 } from "./comments/types.ts";
 
-interface TwikooCount {
-  count: number;
-  url: string;
-}
-
 interface TwikooClient {
   getCommentsCount(options: {
     envId: string;
     includeReply: boolean;
     urls: string[];
-  }): Promise<TwikooCount[]>;
+  }): Promise<unknown>;
   getVisitorsCount(options: {
     envId: string;
     path: string;
@@ -183,32 +178,62 @@ function loadTwikooClient(document: Document): Promise<TwikooClient> {
 
 export async function resolveTwikooCommentCounts(
   paths: readonly string[],
-  fetchCounts: (paths: string[]) => Promise<TwikooCount[]>,
+  fetchCounts: (paths: string[]) => Promise<unknown>,
 ): Promise<Map<string, number>> {
   const uniquePaths = [...new Set(paths)];
   if (uniquePaths.length === 0) return new Map();
 
   const response = await fetchCounts(uniquePaths);
+  if (!Array.isArray(response)) {
+    throw new TwikooCountResponseError("Twikoo 评论计数响应必须是数组");
+  }
+
   const counts = new Map(uniquePaths.map((path) => [path, 0]));
+  const seenPaths = new Set<string>();
   for (const item of response) {
-    const path = normalizeCommentPath(item.url, item.url);
-    if (counts.has(path)) counts.set(path, Number.isFinite(item.count) ? item.count : 0);
+    if (!isRecord(item)) {
+      throw new TwikooCountResponseError("Twikoo 评论计数记录必须是对象");
+    }
+    const { url, count } = item;
+    if (typeof url !== "string" || !url.trim()) {
+      throw new TwikooCountResponseError("Twikoo 评论计数记录缺少有效的 url");
+    }
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0) {
+      throw new TwikooCountResponseError(`Twikoo 评论计数必须是合法的非负整数：${url}`);
+    }
+
+    const path = normalizeCommentPath(url, url);
+    if (seenPaths.has(path)) {
+      throw new TwikooCountResponseError(`Twikoo 评论计数响应包含重复路径：${path}`);
+    }
+    seenPaths.add(path);
+    if (counts.has(path)) counts.set(path, count);
   }
   return counts;
 }
 
 export type TwikooCountResult =
   | { status: "ready"; counts: Map<string, number> }
-  | { status: "error"; error: unknown };
+  | { status: "error"; failure: "request"; error: unknown }
+  | { status: "error"; failure: "invalid-response"; error: unknown };
+
+class TwikooCountResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TwikooCountResponseError";
+  }
+}
 
 export async function fetchTwikooCommentCounts(
   paths: readonly string[],
-  fetchCounts: (paths: string[]) => Promise<TwikooCount[]>,
+  fetchCounts: (paths: string[]) => Promise<unknown>,
 ): Promise<TwikooCountResult> {
   try {
     return { status: "ready", counts: await resolveTwikooCommentCounts(paths, fetchCounts) };
   } catch (error) {
-    return { status: "error", error };
+    return error instanceof TwikooCountResponseError
+      ? { status: "error", failure: "invalid-response", error }
+      : { status: "error", failure: "request", error };
   }
 }
 
@@ -243,7 +268,12 @@ async function updateCommentCounts(
       element.dataset.countState = "ready";
     }
   } else {
-    console.error("Twikoo 评论计数加载失败", result.error);
+    console.error(
+      result.failure === "invalid-response"
+        ? "Twikoo 评论计数响应无效"
+        : "Twikoo 评论计数加载失败",
+      result.error,
+    );
     for (const { element } of counters) {
       element.textContent = "—";
       element.dataset.countState = "error";
