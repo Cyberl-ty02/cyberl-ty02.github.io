@@ -2,27 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-type Box = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-type FigureResult = {
-  name: string;
-  viewBox: Box;
-  texts: number;
-  rects: number;
-  redactedSvg: boolean;
-  problems: string[];
-};
-
-type LayoutAudit = {
-  checked: number;
-  problems: string[];
-  figures: FigureResult[];
-};
+import { parseSvgLayoutAudit, type SvgLayoutAudit } from "./svg-layout-audit.ts";
 
 const root = path.resolve(import.meta.dir, "..");
 const figuresDirectory = path.join(root, "source", "figures");
@@ -241,9 +221,9 @@ async function auditFigure(name) {
 </body>
 </html>`;
 
-let resolveAuditResult!: (result: LayoutAudit) => void;
+let resolveAuditResult!: (result: SvgLayoutAudit) => void;
 let rejectAuditResult!: (error: unknown) => void;
-const auditResultPromise = new Promise<LayoutAudit>((resolve, reject) => {
+const auditResultPromise = new Promise<SvgLayoutAudit>((resolve, reject) => {
   resolveAuditResult = resolve;
   rejectAuditResult = reject;
 });
@@ -263,7 +243,7 @@ const server = Bun.serve({
     }
     if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
       try {
-        resolveAuditResult(await request.json() as LayoutAudit);
+        resolveAuditResult(parseSvgLayoutAudit(await request.json(), figureNames));
         return new Response("ok");
       } catch (error) {
         rejectAuditResult(error);
@@ -280,7 +260,7 @@ const server = Bun.serve({
 });
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
-let result: LayoutAudit;
+let result: SvgLayoutAudit;
 try {
   const child = Bun.spawn([
     browser,
@@ -331,13 +311,15 @@ try {
 }
 
 const redacted = result.figures.filter(figure => figure.redactedSvg).map(figure => figure.name);
-if (redacted.length > 0) result.problems.push(`unsafe SVG content: ${redacted.join(", ")}`);
+const problems = redacted.length > 0
+  ? [...result.problems, `unsafe SVG content: ${redacted.join(", ")}`]
+  : result.problems;
 
 console.log(JSON.stringify({
   checked: result.checked,
   texts: result.figures.reduce((sum, figure) => sum + figure.texts, 0),
   containingBoxes: result.figures.reduce((sum, figure) => sum + figure.rects, 0),
-  problems: result.problems,
+  problems,
 }, null, 2));
 
-if (result.problems.length > 0) process.exit(1);
+if (problems.length > 0) process.exit(1);
