@@ -62,6 +62,8 @@ date: 2026-12-06 11:20:00
 
 ## 检索入口
 
+只记得一个术语时，可以用[站内搜索](/search/)查找 `NE`、`BFS` 或 `α–β`。想了解这些写法如何匹配文章，参见[用 TypeScript 改进 Hexo 站内搜索](/posts/hexo-typescript-local-search/hexo-typescript-local-search/)。
+
 - [人工智能与数学分类](/categories/人工智能与数学/)
 - [博弈论标签](/tags/博弈论/)
 - [机器学习标签](/tags/机器学习/)

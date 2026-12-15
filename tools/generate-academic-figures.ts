@@ -873,8 +873,64 @@ export function additionalFigures(): Record<string, string> {
   };
 }
 
+function localSearchFigures() {
+  // The counts describe the release snapshot, not a constraint on future builds.
+  const axis = (y: number, widths: number[], labels: string[]) => {
+    const colors = [blue, green, orange];
+    const x = (unit: number) => 40 + unit * 80;
+    return [
+      ...widths.map((n, i) => {
+        const left = x(widths.slice(0, i).reduce((a, b) => a + b, 0));
+        return rect(left + 2, y, 80 * n - 4, 60, "#fff", colors[i])
+          + text(left + 40 * n, y + 30, labels[i]!, 22, colors[i], "middle");
+      }),
+      ...Array.from({ length: 6 }, (_, i) => text(x(i), y + 80, i, 18, muted, "middle")),
+    ];
+  };
+  return {
+    "local-search-index.svg": svg("哪些页面进入搜索结果？", "发布时原生索引共 71 条。按公开路由筛选后保留 50 篇文章和 2 个页面，去掉 13 个脚本、5 个样式和 1 个旧跳转。浏览器仅在非空查询时请求索引。", 528, [
+      text(24, 79, "构建时  ·  Hexo + Kratos-Rebirth", 20, muted),
+      box(24, 106, 432, ["local 生成原生索引，共 71 条"]),
+      line(240, 156, 240, 180), line(128, 180, 352, 180),
+      ...[128, 352].map(x => line(x, 180, x, 202, muted, false, true)),
+      box(24, 210, 208, ["保留 52 条", "50 篇文章", "知识索引、伙伴页"], green),
+      box(248, 210, 208, ["排除 19 条", "13 个 JS、5 个 CSS", "1 个旧跳转"], orange),
+      line(128, 320, 128, 351, green, false, true),
+      text(146, 342, "校验字段、唯一性与覆盖范围", 18, muted),
+      box(24, 360, 432, ["search-index.json"], green),
+      line(128, 410, 128, 462, muted, true, true), text(149, 436, "浏览器首次提交非空查询", 19, muted),
+      box(24, 468, 432, ["本地匹配 → 排序 → 摘要与高亮"]),
+    ]),
+    "local-search-offsets.svg": svg("同为 5 个码元，位置却变了", "每格宽度表示一个 UTF-16 码元。连字从一格展开到两格，末尾数学粗体 A 从两格缩至一格，笑脸的区间从 [1,3) 移到 [2,4)。", 450, [
+      text(24, 79, "原文  ·  横轴为 UTF-16 偏移", 20, muted),
+      ...axis(102, [1, 2, 2], ["ﬁ", "😀", "𝐀"]),
+      line(120, 199, 200, 253, green, true, true), line(280, 199, 360, 253, green, true, true),
+      text(24, 228, "NFKC", 20, blue),
+      ...axis(263, [2, 2, 1], ["fi", "😀", "A"]),
+      text(24, 386, "命中 [2, 4)  →  回到原文 [1, 3)", 22, green),
+      text(24, 421, "从左数，连字多占一格，末尾再少一格。", 19, muted),
+    ]),
+    "local-search-generation.svg": svg("两个查询只下载一次索引", "同一表单先搜 BFS 再搜 RAG。两次查询共用一个尚未完成的请求。索引就绪时，只有第二次查询的代次仍匹配，且输出节点必须仍连接到文档。", 505, [
+      text(24, 78, "时间向下  ·  初始缓存为空", 20, muted),
+      ...["BFS", "共享请求", "RAG"].flatMap((label, i) => {
+        const x = 84 + i * 156;
+        return [text(x, 123, label, 22, blue, "middle"), line(x, 148, x, 365, muted, true)];
+      }),
+      dot(84, 177), line(90, 177, 234, 177, blue, false, true), text(161, 158, "发起", 18, blue, "middle"),
+      text(84, 204, "代次 1", 20, blue, "middle"),
+      dot(396, 236), line(390, 236, 246, 236, blue, false, true), text(317, 217, "复用", 18, blue, "middle"),
+      text(396, 263, "代次 2", 20, blue, "middle"),
+      box(173, 272, 134, ["索引就绪"]),
+      line(240, 322, 84, 365, muted, false, true), line(240, 322, 396, 365, muted, false, true),
+      box(24, 374, 190, ["1 ≠ 2", "丢弃旧结果"], orange),
+      box(266, 374, 190, ["2 = 2", "节点在时显示"], green),
+      text(24, 482, "若已离页，两次查询都不能写入旧节点。", 19, muted),
+    ]),
+  };
+}
+
 export function figures(): Record<string, string> {
-  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures() };
+  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures(), ...localSearchFigures() };
 }
 
 if (import.meta.main) {
