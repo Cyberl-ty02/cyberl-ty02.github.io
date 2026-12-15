@@ -145,6 +145,8 @@ manifest 中运行资源的 SHA-256
 
 这次维护没有执行“只读取仓库与公开历史、完全没有此前对话”的独立恢复测试，因此本文原先留下的 clean-context recovery 项目仍未完成。更完整的供应链判断、混合版本评论测试和证据边界，见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
 
+后来在 [CSTP 1.0 的工程复盘](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)里，我补上了这次独立接管检查，也记录了新维护者从仓库里还找不到哪些答案。
+
 ## 参考实现与记录
 
 - [项目维护入口 AGENTS.md](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/AGENTS.md)
