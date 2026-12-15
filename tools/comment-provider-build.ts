@@ -98,6 +98,6 @@ export function resolveCommentBuildSelection(
     endpointOverride,
     effectiveProvider: override ?? DEFAULT_COMMENT_PROVIDER,
     // 普通构建不定义预览宏，由 config.ts 自己采用 DEFAULT_COMMENT_PROVIDER。
-    define,
+    ...(define === undefined ? {} : { define }),
   };
 }

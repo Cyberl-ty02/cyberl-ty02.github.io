@@ -34,9 +34,9 @@ async function buildAndReadProvider(
     target: "browser",
     format: "esm",
     minify: true,
-    define: selection.define,
     banner: `/* comments-provider:${selection.effectiveProvider} */`,
     naming: "[name].[ext]",
+    ...(selection.define === undefined ? {} : { define: selection.define }),
   });
   expect(result.success).toBeTrue();
 
@@ -60,6 +60,7 @@ describe("generated comment provider", () => {
     const selection = resolveCommentBuildSelection([]);
     expect(selection.override).toBeNull();
     expect(selection.define).toBeUndefined();
+    expect(Object.hasOwn(selection, "define")).toBeFalse();
     expect(selection.effectiveProvider).toBe(DEFAULT_COMMENT_PROVIDER);
 
     const generated = await buildAndReadProvider();
@@ -69,6 +70,9 @@ describe("generated comment provider", () => {
 
   for (const provider of ["twikoo", "disabled"] as const) {
     test(`explicit ${provider} build exports the selected provider`, async () => {
+      const selection = resolveCommentBuildSelection([`--comments=${provider}`]);
+      expect(Object.hasOwn(selection, "define")).toBeTrue();
+
       const generated = await buildAndReadProvider(provider);
       expect(generated.provider).toBe(provider);
       expect(generated.source).toContain(`comments-provider:${provider}`);

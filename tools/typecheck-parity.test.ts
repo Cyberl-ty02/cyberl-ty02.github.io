@@ -33,13 +33,19 @@ const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-typecheck-pa
 const baseConfig = {
   compilerOptions: {
     allowImportingTsExtensions: true,
+    allowUnreachableCode: false,
+    allowUnusedLabels: false,
+    exactOptionalPropertyTypes: true,
     lib: ["ESNext"],
     module: "Preserve",
     moduleDetection: "force",
     moduleResolution: "bundler",
     noEmit: true,
     noImplicitOverride: true,
+    noImplicitReturns: true,
     noUncheckedIndexedAccess: true,
+    noUnusedLocals: true,
+    noUnusedParameters: true,
     skipLibCheck: true,
     strict: true,
     target: "ESNext",
@@ -53,12 +59,22 @@ const scenarios: Scenario[] = [
   {
     name: "type-mismatch",
     expectedCodes: ["TS2322"],
-    files: [{ path: "index.ts", source: 'const count: number = "not-a-number";\n' }],
+    files: [
+      {
+        path: "index.ts",
+        source: 'const count: number = "not-a-number";\nvoid count;\n',
+      },
+    ],
   },
   {
     name: "implicit-any",
     expectedCodes: ["TS7006"],
-    files: [{ path: "index.ts", source: "function identity(value) { return value; }\n" }],
+    files: [
+      {
+        path: "index.ts",
+        source: "function identity(value) { return value; }\nvoid identity;\n",
+      },
+    ],
   },
   {
     name: "unknown-name",
@@ -110,6 +126,74 @@ const scenarios: Scenario[] = [
           'const settings: Settings = { name: "ok" };',
           "void exact;",
           "void settings;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "exact-optional-property",
+    expectedCodes: ["TS2375"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "interface Options { label?: string; }",
+          "const options: Options = { label: undefined };",
+          "void options;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "unused-declarations",
+    expectedCodes: ["TS6133"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "const unusedLocal = 1;",
+          "function identity(value: number, unusedParameter: number) {",
+          "  return value;",
+          "}",
+          "void identity;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "implicit-return",
+    expectedCodes: ["TS2366"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "function maybe(value: boolean): number {",
+          "  if (value) return 1;",
+          "}",
+          "void maybe;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "unreachable-code",
+    expectedCodes: ["TS7027"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "function stop(): never {",
+          "  throw new Error(\"stop\");",
+          "}",
+          "function run() {",
+          "  stop();",
+          "  return 1;",
+          "}",
+          "void run;",
           "",
         ].join("\n"),
       },

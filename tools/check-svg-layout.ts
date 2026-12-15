@@ -9,14 +9,6 @@ type Box = {
   height: number;
 };
 
-type TextEntry = Box & {
-  value: string;
-};
-
-type RectEntry = Box & {
-  key: string;
-};
-
 type FigureResult = {
   name: string;
   viewBox: Box;

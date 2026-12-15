@@ -71,8 +71,8 @@ export const weakDeletionPayoffs = [
 export function pureNashEquilibria(matrix: ReadonlyArray<ReadonlyArray<readonly [number, number]>>) {
   const profiles: Array<readonly [number, number]> = [];
   matrix.forEach((row, i) => row.forEach((_, j) => {
-    const rowBest = matrix.every((other, k) => other[j]![0] <= matrix[i]![j]![0]);
-    const colBest = row.every((other, k) => other[1] <= row[j]![1]);
+    const rowBest = matrix.every(other => other[j]![0] <= matrix[i]![j]![0]);
+    const colBest = row.every(other => other[1] <= row[j]![1]);
     if (rowBest && colBest) profiles.push([i, j]);
   }));
   return profiles;
