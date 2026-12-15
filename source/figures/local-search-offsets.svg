@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 450" role="img" aria-labelledby="title desc">
+<title id="title">同为 5 个码元，位置却变了</title>
+<desc id="desc">每格宽度表示一个 UTF-16 码元。连字从一格展开到两格，末尾数学粗体 A 从两格缩至一格，笑脸的区间从 [1,3) 移到 [2,4)。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="450" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">同为 5 个码元，位置却变了</text>
+<text x="24" y="79" font-size="20" fill="#4c6074" text-anchor="start">原文  ·  横轴为 UTF-16 偏移</text>
+<rect x="42" y="102" width="76" height="60" rx="8" fill="#fff" stroke="#2461a5"/><text x="80" y="132" font-size="22" fill="#2461a5" text-anchor="middle">ﬁ</text>
+<rect x="122" y="102" width="156" height="60" rx="8" fill="#fff" stroke="#29704e"/><text x="200" y="132" font-size="22" fill="#29704e" text-anchor="middle">😀</text>
+<rect x="282" y="102" width="156" height="60" rx="8" fill="#fff" stroke="#9b5229"/><text x="360" y="132" font-size="22" fill="#9b5229" text-anchor="middle">𝐀</text>
+<text x="40" y="182" font-size="18" fill="#4c6074" text-anchor="middle">0</text>
+<text x="120" y="182" font-size="18" fill="#4c6074" text-anchor="middle">1</text>
+<text x="200" y="182" font-size="18" fill="#4c6074" text-anchor="middle">2</text>
+<text x="280" y="182" font-size="18" fill="#4c6074" text-anchor="middle">3</text>
+<text x="360" y="182" font-size="18" fill="#4c6074" text-anchor="middle">4</text>
+<text x="440" y="182" font-size="18" fill="#4c6074" text-anchor="middle">5</text>
+<line x1="120" y1="199" x2="200" y2="253" stroke="#29704e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<line x1="280" y1="199" x2="360" y2="253" stroke="#29704e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="24" y="228" font-size="20" fill="#2461a5" text-anchor="start">NFKC</text>
+<rect x="42" y="263" width="156" height="60" rx="8" fill="#fff" stroke="#2461a5"/><text x="120" y="293" font-size="22" fill="#2461a5" text-anchor="middle">fi</text>
+<rect x="202" y="263" width="156" height="60" rx="8" fill="#fff" stroke="#29704e"/><text x="280" y="293" font-size="22" fill="#29704e" text-anchor="middle">😀</text>
+<rect x="362" y="263" width="76" height="60" rx="8" fill="#fff" stroke="#9b5229"/><text x="400" y="293" font-size="22" fill="#9b5229" text-anchor="middle">A</text>
+<text x="40" y="343" font-size="18" fill="#4c6074" text-anchor="middle">0</text>
+<text x="120" y="343" font-size="18" fill="#4c6074" text-anchor="middle">1</text>
+<text x="200" y="343" font-size="18" fill="#4c6074" text-anchor="middle">2</text>
+<text x="280" y="343" font-size="18" fill="#4c6074" text-anchor="middle">3</text>
+<text x="360" y="343" font-size="18" fill="#4c6074" text-anchor="middle">4</text>
+<text x="440" y="343" font-size="18" fill="#4c6074" text-anchor="middle">5</text>
+<text x="24" y="386" font-size="22" fill="#29704e" text-anchor="start">命中 [2, 4)  →  回到原文 [1, 3)</text>
+<text x="24" y="421" font-size="19" fill="#4c6074" text-anchor="start">从左数，连字多占一格，末尾再少一格。</text>
+</svg>
