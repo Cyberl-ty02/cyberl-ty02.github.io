@@ -24,7 +24,11 @@ for await (const path of postGlob.scan({ cwd: process.cwd(), onlyFiles: true }))
   }
 
   if (!metadata.title) problems.push(`${path}: 缺少 title`);
-  if (!metadata.hasDate) problems.push(`${path}: 缺少 date`);
+  if (!metadata.date.present) problems.push(`${path}: 缺少 date`);
+  else if (!metadata.date.valid) problems.push(`${path}: date 必须是有效日期`);
+  if (metadata.updated.present && !metadata.updated.valid) {
+    problems.push(`${path}: updated 必须是有效日期`);
+  }
   if (metadata.donate !== false) {
     problems.push(`${path}: donate 必须显式设为 false`);
   }

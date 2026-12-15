@@ -283,6 +283,60 @@ describe("date-from-git compatibility layer", () => {
     expect(data.date).toBe(originalDate);
     expect(data.updated).toBe(originalUpdated);
   });
+
+  test("falls back to Git for invalid dates while preserving supported date strings", async () => {
+    const repoDir = temporaryDirectory("blog-date-metadata-");
+    const filepath = "source/_posts/date-metadata.md";
+    await git.init({ fs, dir: repoDir, defaultBranch: "main" });
+    await createCommit(repoDir, filepath, "first\n", "create post", createdAt);
+    await createCommit(repoDir, filepath, "second\n", "update post", updatedAt);
+
+    let handler:
+      | ((data: {
+          date: moment.Moment;
+          raw: string;
+          source: string;
+          updated: moment.Moment;
+        }) => unknown)
+      | undefined;
+    registerDateFromGit({
+      base_dir: repoDir,
+      config: { source_dir: path.join(repoDir, "source") },
+      extend: {
+        filter: {
+          register: (
+            _name: "before_post_render",
+            callback: NonNullable<typeof handler>,
+          ) => {
+            handler = callback;
+          },
+        },
+      },
+      log: { info: () => undefined },
+    });
+
+    const fallback = {
+      date: moment("2000-01-01T00:00:00Z"),
+      updated: moment("2000-01-02T00:00:00Z"),
+      source: "_posts/date-metadata.md",
+      raw: '---\ndate: "not-a-date"\nupdated: {year: 2020}\n---\ntext\n',
+    };
+    await handler!(fallback);
+    expect(fallback.date.valueOf()).toBe(createdAt * 1000);
+    expect(fallback.updated.valueOf()).toBe(updatedAt * 1000);
+
+    const originalDate = moment("2020-01-02T03:04:05Z");
+    const originalUpdated = moment("2021-02-03T04:05:06Z");
+    const preserved = {
+      date: originalDate,
+      updated: originalUpdated,
+      source: "_posts/date-metadata.md",
+      raw: '---\ndate: "2020-01-02 03:04:05"\nupdated: "2021-02-03T04:05:06Z"\n---\ntext\n',
+    };
+    await handler!(preserved);
+    expect(preserved.date).toBe(originalDate);
+    expect(preserved.updated).toBe(originalUpdated);
+  });
 });
 
 afterAll(() => {

@@ -1,11 +1,14 @@
 import frontMatter from "hexo-front-matter";
 
+import { inspectDateField, type DateFieldMetadata } from "../plugins/date-metadata.ts";
+
 export interface PostMetadata {
   readonly category: string | undefined;
+  readonly date: DateFieldMetadata;
   readonly donate: unknown;
-  readonly hasDate: boolean;
   readonly tags: readonly string[] | undefined;
   readonly title: string | undefined;
+  readonly updated: DateFieldMetadata;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -44,10 +47,11 @@ export function parsePostMetadata(source: string): PostMetadata {
 
   return {
     category: nonEmptyString(parsed.categories),
+    date: inspectDateField(parsed, "date"),
     donate: parsed.donate,
-    hasDate: Object.hasOwn(parsed, "date") && parsed.date !== null && parsed.date !== undefined,
     tags: stringList(parsed.tags),
     title: nonEmptyString(parsed.title),
+    updated: inspectDateField(parsed, "updated"),
   };
 }
 
