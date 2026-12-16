@@ -39,13 +39,13 @@ date: 2026-12-06 11:20:00
 ### 静态博弈
 
 1. [从效用到纳什均衡](/posts/game-theory-utility-nash-equilibrium/game-theory-utility-nash-equilibrium/)：偏好、收益矩阵、最佳回应和单边偏离。
-2. [策略式博弈、支配与 NE](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/)：严格与弱消除、纯策略和混合策略。
-3. [最佳回应对应关系与均衡区间](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/)：集合值对应、连续边界均衡、多玩家降维与候选验证。
+2. [策略式博弈、支配与 NE](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/)：严格与弱支配速查、并列最佳回应、逐行逐列验算、纯策略和混合策略。
+3. [最佳回应对应关系与均衡区间](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/)：集合值对应、参数化协调博弈、连续边界均衡、多玩家降维与候选验证。
 
 ### 随机化与机制
 
 4. [混合策略与拍卖基础](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/)：support、无差异条件和两类拍卖支付规则。
-5. [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/)：一价与二价期望效用、离散分布和两轮延续价值。
+5. [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/)：期望支付与效用分解、一价与二价最优报价、NE 分类和两轮延续价值。
 
 ### 动态博弈
 
@@ -58,7 +58,7 @@ date: 2026-12-06 11:20:00
 9. [联盟稳定性与投票权力](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/)：Core、阻挡联盟与按权重和人数计数。
 10. [谈判、公平与纳什议价](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/)：效率、福利、无羡慕和议价目标。
 11. [连续谈判与约束优化](/posts/continuous-negotiation-pareto-constrained-optimization/continuous-negotiation-pareto-constrained-optimization/)：效用空间、分段帕累托前沿、目标效用与连续福利最优解。
-12. [投票机制与社会选择](/posts/voting-social-choice-theory/voting-social-choice-theory/)：Condorcet、Copeland、Borda、单调性与不可能定理。
+12. [投票机制与社会选择](/posts/voting-social-choice-theory/voting-social-choice-theory/)：Plurality、Copeland、Borda 速算、策略操纵、弱帕累托、IIA 与不可能定理。
 
 ## 检索入口
 

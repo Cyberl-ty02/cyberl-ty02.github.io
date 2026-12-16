@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 752" role="img" aria-labelledby="title desc">
+<title id="title">弱帕累托与 IIA 是两项不同的偏好聚合条件</title>
+<desc id="desc">上半图说明若所有投票者都把 x 排在 y 之前，SCF 不能选择 y，SWF 必须把 x 排在 y 前；允许弱偏好时还需至少一人严格偏好。下半图给出两个四选民剖面：每位投票者对 A、B 的相对顺序完全相同，但 Borda 群体排序从 B&gt;A 翻成 A&gt;B，因此 Borda SWF 违反 IIA。删除 C 会改变候选集和计分，属于另一项检验。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="752" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">弱帕累托与 IIA 是两项不同的偏好聚合条件</text>
+<rect x="24" y="52" width="432" height="242" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="40" y="76" font-size="19" fill="#2461a5" text-anchor="start">① 弱帕累托：一致偏好不能被反向忽略</text>
+<rect x="40" y="94" width="400" height="44" rx="8" fill="#edf4fb" stroke="#2461a5"/>
+<text x="240" y="116" font-size="20" fill="#2461a5" text-anchor="middle">所有投票者 i：x ≻ y</text>
+<line x1="132" y1="138" x2="112" y2="162" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="348" y1="138" x2="368" y2="162" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="168" width="196" height="62" rx="8" fill="#fff" stroke="#29704e"/>
+<text x="138" y="188" font-size="18" fill="#29704e" text-anchor="middle">SCF：不能选 y</text>
+<text x="138" y="212" font-size="16" fill="#29704e" text-anchor="middle">SWF：群体排序 x 在 y 前</text>
+<rect x="244" y="168" width="196" height="62" rx="8" fill="#fff" stroke="#9b5229"/>
+<text x="342" y="188" font-size="18" fill="#9b5229" text-anchor="middle">弱偏好域扩展</text>
+<text x="342" y="211" font-size="15" fill="#9b5229" text-anchor="middle">所有人 x≽y 且至少一人 x≻y</text>
+<text x="40" y="252" font-size="16" fill="#4c6074" text-anchor="start">适用条件：先固定偏好域和输出类型；本文使用严格选票。</text>
+<text x="40" y="276" font-size="16" fill="#4c6074" text-anchor="start">它约束偏好聚合，不把不同人的效用直接相加。</text>
+<rect x="24" y="310" width="432" height="420" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<text x="40" y="334" font-size="19" fill="#2461a5" text-anchor="start">② 无关选项独立性（IIA）：固定候选集</text>
+<text x="40" y="358" font-size="17" fill="#4c6074" text-anchor="start">比较两个剖面中每个人对 A、B 的相对顺序。</text>
+<rect x="40" y="378" width="400" height="78" rx="8" fill="#edf4fb" stroke="#2461a5"/>
+<text x="54" y="400" font-size="17" fill="#172b40" text-anchor="start">P₁：2×A&gt;B&gt;C，2×B&gt;C&gt;A</text>
+<text x="54" y="431" font-size="17" fill="#2461a5" text-anchor="start">Borda：A=8，B=10，C=6 → 群体 B&gt;A&gt;C</text>
+<rect x="40" y="468" width="400" height="78" rx="8" fill="#fff2e8" stroke="#9b5229"/>
+<text x="54" y="490" font-size="17" fill="#172b40" text-anchor="start">P₂：2×A&gt;C&gt;B，2×B&gt;A&gt;C</text>
+<text x="54" y="521" font-size="17" fill="#9b5229" text-anchor="start">Borda：A=10，B=8，C=6 → 群体 A&gt;B&gt;C</text>
+<rect x="40" y="558" width="400" height="64" rx="8" fill="#e4f4eb" stroke="#29704e"/>
+<text x="54" y="580" font-size="16" fill="#29704e" text-anchor="start">每位投票者对 A、B 的相对顺序在两剖面完全相同。</text>
+<text x="54" y="604" font-size="15" fill="#29704e" text-anchor="start">群体排序却从 B&gt;A 翻成 A&gt;B，违反 Borda SWF 的 IIA。</text>
+<text x="40" y="646" font-size="16" fill="#4c6074" text-anchor="start">删除 C 会把候选集变成 {A,B}，属于另一项收缩检验。</text>
+<text x="40" y="672" font-size="16" fill="#4c6074" text-anchor="start">删去 C 后两剖面都成为 2×A&gt;B、2×B&gt;A。</text>
+<text x="40" y="698" font-size="16" fill="#4c6074" text-anchor="start">IIA 本身保持候选集固定，只比较 x、y 的个体顺序。</text>
+</svg>

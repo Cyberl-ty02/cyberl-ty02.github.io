@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { negotiationUtilities, offerVertices, targetNegotiation, type Offer } from "../frontend/negotiation-study-models.ts";
-import { auctionBids, auctionMatrix, auctionUtilities, condorcetProfile, cycleProfile, votingScores } from "../frontend/ia-study-models.ts";
+import { auctionBids, auctionMatrix, auctionUtilities, condorcetProfile, cycleProfile, votingScores, type VotingProfile } from "../frontend/ia-study-models.ts";
 export { auctionMass, auctionUtilities, bids, condorcetProfile, cycleProfile, firstRoundMass, votingScores } from "../frontend/ia-study-models.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,6 +114,30 @@ export const twoPureAndMixedPayoffs = [
   [[4, 3], [0, 0]],
   [[0, 0], [3, 4]],
 ] as const;
+
+export function coordinationPayoffs(t: number): TwoByTwoPayoffs {
+  return [
+    [[t, 2], [0, 0]],
+    [[0, 0], [4, t]],
+  ];
+}
+
+export function coordinationThresholds(t: number) {
+  return {
+    rowIndifferenceQ: t === -4 ? null : 4 / (t + 4),
+    columnIndifferenceP: t === -2 ? null : t / (t + 2),
+  };
+}
+
+export function coordinationInteriorEquilibrium(t: number) {
+  if (!(t > 0)) return null;
+  return { p: t / (t + 2), q: 4 / (t + 4) };
+}
+
+export const bordaIiaProfiles: Readonly<{ first: VotingProfile; second: VotingProfile }> = {
+  first: [[2, ["A", "B", "C"]], [2, ["B", "C", "A"]]],
+  second: [[2, ["A", "C", "B"]], [2, ["B", "A", "C"]]],
+};
 
 export const threePlayerDominancePayoffs = {
   C: [
@@ -482,6 +506,46 @@ function votingComparison() {
   return svg("同一组选票，三种规则如何选择", "13 人剖面中，Plurality 分数 7,6,0，Copeland 为 2,0,-2，两者选 A；Borda 为 29,32,17，选 B。A 是 Condorcet 赢家。不同计分尺度不相互比较。", 765, out);
 }
 
+function socialChoiceAxiomsFigure() {
+  const score = (profile: VotingProfile, candidate: string) =>
+    votingScores(profile).scores.find(row => row.name === candidate)!.borda;
+  const firstScores = ["A", "B", "C"].map(name => `${name}=${score(bordaIiaProfiles.first, name)}`).join("，");
+  const secondScores = ["A", "B", "C"].map(name => `${name}=${score(bordaIiaProfiles.second, name)}`).join("，");
+  const out = [
+    rect(24, 52, 432, 242),
+    text(40, 76, "① 弱帕累托：一致偏好不能被反向忽略", 19, blue),
+    rect(40, 94, 400, 44, "#edf4fb", blue),
+    text(240, 116, "所有投票者 i：x ≻ y", 20, blue, "middle"),
+    line(132, 138, 112, 162, muted, false, true),
+    line(348, 138, 368, 162, muted, false, true),
+    rect(40, 168, 196, 62, "#fff", green),
+    text(138, 188, "SCF：不能选 y", 18, green, "middle"),
+    text(138, 212, "SWF：群体排序 x 在 y 前", 16, green, "middle"),
+    rect(244, 168, 196, 62, "#fff", orange),
+    text(342, 188, "弱偏好域扩展", 18, orange, "middle"),
+    text(342, 211, "所有人 x≽y 且至少一人 x≻y", 15, orange, "middle"),
+    text(40, 252, "适用条件：先固定偏好域和输出类型；本文使用严格选票。", 16, muted),
+    text(40, 276, "它约束偏好聚合，不把不同人的效用直接相加。", 16, muted),
+
+    rect(24, 310, 432, 420),
+    text(40, 334, "② 无关选项独立性（IIA）：固定候选集", 19, blue),
+    text(40, 358, "比较两个剖面中每个人对 A、B 的相对顺序。", 17, muted),
+    rect(40, 378, 400, 78, "#edf4fb", blue),
+    text(54, 400, "P₁：2×A>B>C，2×B>C>A", 17),
+    text(54, 431, `Borda：${firstScores} → 群体 B>A>C`, 17, blue),
+    rect(40, 468, 400, 78, "#fff2e8", orange),
+    text(54, 490, "P₂：2×A>C>B，2×B>A>C", 17),
+    text(54, 521, `Borda：${secondScores} → 群体 A>B>C`, 17, orange),
+    rect(40, 558, 400, 64, "#e4f4eb", green),
+    text(54, 580, "每位投票者对 A、B 的相对顺序在两剖面完全相同。", 16, green),
+    text(54, 604, "群体排序却从 B>A 翻成 A>B，违反 Borda SWF 的 IIA。", 15, green),
+    text(40, 646, "删除 C 会把候选集变成 {A,B}，属于另一项收缩检验。", 16, muted),
+    text(40, 672, "删去 C 后两剖面都成为 2×A>B、2×B>A。", 16, muted),
+    text(40, 698, "IIA 本身保持候选集固定，只比较 x、y 的个体顺序。", 16, muted),
+  ];
+  return svg("弱帕累托与 IIA 是两项不同的偏好聚合条件", "上半图说明若所有投票者都把 x 排在 y 之前，SCF 不能选择 y，SWF 必须把 x 排在 y 前；允许弱偏好时还需至少一人严格偏好。下半图给出两个四选民剖面：每位投票者对 A、B 的相对顺序完全相同，但 Borda 群体排序从 B>A 翻成 A>B，因此 Borda SWF 违反 IIA。删除 C 会改变候选集和计分，属于另一项检验。", 752, out);
+}
+
 function bestResponseCorrespondenceFigure() {
   const panels = [
     {
@@ -560,6 +624,86 @@ function bestResponseCorrespondenceFigure() {
     text(24, 906, "端点与并列最佳回应都保留，不擅自破平。", 19, muted),
   );
   return svg("三类最佳回应对应关系", "三个坐标图以 p 为行玩家选 U 的概率、q 为列玩家选 L 的概率。A 只有内部完全混合交点，B 在 p=1 的边界上形成连续闭区间，C 有两个纯均衡和一个内部混合均衡。蓝橙虚线与实线分别表示两方最佳回应对应关系，绿点或线段是交集。", 930, out);
+}
+
+function parameterizedCoordinationFigure() {
+  const t = 2;
+  const left = 50;
+  const right = 214;
+  const top = 132;
+  const bottom = 264;
+  const xValue = (value: number) => left + value * (right - left);
+  const yPayoff = (value: number) => bottom - value / 4.5 * (bottom - top);
+  const polyline = (points: readonly (readonly [number, number])[], color: string) =>
+    `<polyline points="${points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>`;
+  const curve = (fn: (value: number) => number, color: string) =>
+    polyline(Array.from({ length: 41 }, (_, i) => {
+      const value = i / 40;
+      return [xValue(value), yPayoff(fn(value))] as const;
+    }), color);
+  const parameterX = (value: number) => 72 + value / 6 * 364;
+  const parameterY = (value: number) => 588 - value * 162;
+  const parameterCurve = (fn: (value: number) => number, color: string) =>
+    polyline(Array.from({ length: 121 }, (_, i) => {
+      const parameter = 0.04 + i / 120 * 5.96;
+      return [parameterX(parameter), parameterY(fn(parameter))] as const;
+    }), color);
+
+  const out: string[] = [
+    text(24, 62, "p=P(U)，q=P(L)；每个面板固定同一个参数 t=2。", 17, muted),
+
+    rect(24, 82, 210, 238),
+    text(38, 104, "行玩家：固定 q", 19, blue),
+    line(left, bottom, right, bottom),
+    line(left, bottom, left, top),
+    curve(q => 2 * q, blue),
+    curve(q => 4 * (1 - q), orange),
+    line(xValue(2 / 3), top, xValue(2 / 3), bottom, green, true),
+    dot(xValue(2 / 3), yPayoff(4 / 3), 5, green),
+    text(124, 280, "U=2q，D=4(1−q)", 15, muted, "middle"),
+    text(124, 304, "q=2/3，交点收益 4/3", 15, green, "middle"),
+
+    rect(246, 82, 210, 238),
+    text(260, 104, "列玩家：固定 p", 19, orange),
+    line(272, bottom, 434, bottom),
+    line(272, bottom, 272, top),
+    polyline([[272, bottom], [434, bottom - 2 / 4.5 * (bottom - top)]], blue),
+    polyline([[272, bottom - 2 / 4.5 * (bottom - top)], [434, bottom]], orange),
+    line(272 + 0.5 * (434 - 272), top, 272 + 0.5 * (434 - 272), bottom, green, true),
+    dot(272 + 0.5 * (434 - 272), bottom - 1 / 4.5 * (bottom - top), 5, green),
+    text(346, 280, "L=2p，R=2(1−p)", 15, muted, "middle"),
+    text(346, 304, "p=1/2，交点收益 1", 15, green, "middle"),
+
+    text(24, 342, "t>0：q<q* 选 D，q>q* 选 U；p<p* 选 R，p>p* 选 L。", 15, muted),
+    text(24, 364, "阈值 q*=4/(t+4)，p*=t/(t+2)；等号处可取任意混合。", 15, muted),
+
+    rect(24, 378, 432, 272),
+    text(40, 402, "t>0 时的内部混合均衡概率", 19, blue),
+    line(72, 588, 436, 588),
+    line(72, 588, 72, 426),
+    text(64, 588, "0", 14, muted, "end"),
+    text(64, 507, "1/2", 14, muted, "end"),
+    text(64, 426, "1", 14, muted, "end"),
+    text(72, 608, "0", 14, muted, "middle"),
+    text(193, 608, "2", 14, muted, "middle"),
+    text(315, 608, "4", 14, muted, "middle"),
+    text(436, 608, "6", 14, muted, "middle"),
+    text(442, 434, "概率", 15, muted, "end"),
+    text(434, 576, "t", 16, muted, "end"),
+    parameterCurve(value => value / (value + 2), blue),
+    parameterCurve(value => 4 / (value + 4), orange),
+    dot(parameterX(t), parameterY(t / (t + 2)), 5, blue),
+    dot(parameterX(t), parameterY(4 / (t + 4)), 5, orange),
+    text(207, 494, "p(2)=1/2", 15, blue),
+    text(207, 452, "q(2)=2/3", 15, orange),
+    text(40, 638, "蓝：p(t)；橙：q(t)。t→0⁺ 时趋近 (0,1)。", 15, muted),
+
+    text(24, 678, "t>0：纯 NE (U,L)、(D,R)，另有唯一内部混合 NE。", 17, green),
+    text(24, 706, "t=0：全部 NE 是 {(p,1)} ∪ {(0,q)}，0≤p,q≤1。", 17, muted),
+    text(24, 734, "t<0：D 严格支配 U，L 严格支配 R，唯一 NE 为 (D,L)。", 17, muted),
+    text(24, 762, "t=−4 或 −2 使一条无差异式退化为常数，结论不变。", 16, muted),
+  ];
+  return svg("参数化协调博弈：分段最佳回应与均衡分布", "收益矩阵为 U/L=(t,2)、U/R=(0,0)、D/L=(0,0)、D/R=(4,t)。固定 t=2 时，行玩家选 U 与 D 的期望效用交于 q=2/3，列玩家选 L 与 R 的期望效用交于 p=1/2。t>0 时存在两个纯 NE 和唯一内部混合均衡 p=t/(t+2)、q=4/(t+4)。t=0 时均衡退化为两条边界线；t<0 时 D 严格支配 U、L 严格支配 R，唯一 NE 为 (D,L)。", 792, out);
 }
 
 function threePlayerReductionFigure() {
@@ -810,6 +954,7 @@ export function additionalFigures(): Record<string, string> {
   const cycle = votingScores(cycleProfile);
   return {
     "best-response-correspondence-intervals.svg": bestResponseCorrespondenceFigure(),
+    "parameterized-coordination-equilibria.svg": parameterizedCoordinationFigure(),
     "three-player-dominance-reduction.svg": threePlayerReductionFigure(),
     "complete-strategies-and-outcomes.svg": completeStrategyFigure(),
     "credible-actions-and-multistage-recursion.svg": credibleAndMultistageFigure(),
@@ -845,6 +990,7 @@ export function additionalFigures(): Record<string, string> {
       text(24, 535, "每位候选都输一场，没有 Condorcet 赢家。", 20, muted),
     ]),
     "voting-rule-comparison.svg": votingComparison(),
+    "social-choice-weak-pareto-iia.svg": socialChoiceAxiomsFigure(),
     "coalitional-core-feasible-region.svg": coalitionalCoreRegion(),
     "shapley-permutation-marginal-contribution.svg": svg("Shapley 值平均的是加入顺序", "六个排列，各列始终按 A,B,C 对齐。边际贡献合计 49,34,25，除以 6 得 Shapley 值，总和 18。", 660, shapleyBody),
     "banzhaf-coalition-critical-player.svg": svg("Banzhaf：先说明平均与归一化", "上半图是 TU 博弈的等权前驱子集边际贡献，下半图是独立加权投票案例。原始 swing 次数 5,3,1,1，概率型分母 8、归一化分母 10，区别于排列模型的 pivotal 计数。", 929, [
