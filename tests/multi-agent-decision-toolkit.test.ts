@@ -76,6 +76,56 @@ function groupBallots(ballots: readonly Ballot[]): VotingProfile {
     .map(ballot => [counts.get(ballot)!, [...ballot]] as const);
 }
 
+const MANIPULATION_CASES: readonly {
+  rule: VotingRule;
+  base: readonly Ballot[];
+  manipulator: number;
+  trueBallot: Ballot;
+  report: Ballot;
+  articleHeading: string;
+  before: Candidate;
+  after: Candidate;
+  beforeScores: Record<Candidate, number>;
+  afterScores: Record<Candidate, number>;
+}[] = [
+  {
+    rule: "plurality",
+    base: ["ACB", "BCA", "BCA", "CAB"],
+    manipulator: 3,
+    trueBallot: "CAB",
+    report: "ABC",
+    articleHeading: "**案例 1：Plurality，4 人。**",
+    before: "B",
+    after: "A",
+    beforeScores: { A: 1, B: 2, C: 1 },
+    afterScores: { A: 2, B: 2, C: 0 },
+  },
+  {
+    rule: "borda",
+    base: ["CBA", "CBA", "BCA"],
+    manipulator: 2,
+    trueBallot: "BCA",
+    report: "BAC",
+    articleHeading: "**案例 2：Borda，3 人。**",
+    before: "C",
+    after: "B",
+    beforeScores: { A: 3, B: 7, C: 8 },
+    afterScores: { A: 4, B: 7, C: 7 },
+  },
+  {
+    rule: "copeland",
+    base: ["ACB", "BCA", "CAB"],
+    manipulator: 0,
+    trueBallot: "ACB",
+    report: "ABC",
+    articleHeading: "**案例 3：Copeland，3 人。**",
+    before: "C",
+    after: "A",
+    beforeScores: { A: 0, B: -2, C: 2 },
+    afterScores: { A: 0, B: 0, C: 0 },
+  },
+];
+
 describe("auction expected-payment and sequential-decision toolkit", () => {
   test("cross-checks every expected payment, utility, and EP+EU identity by integer weights", () => {
     expect(bids).toEqual([...AUCTION_BIDS]);
@@ -184,52 +234,20 @@ describe("voting calculation, manipulation, and axiom regressions", () => {
   });
 
   test("enumerates every single-voter deviation for the three published manipulation cases", () => {
-    const cases: readonly {
-      rule: VotingRule;
-      base: readonly Ballot[];
-      manipulator: number;
-      trueBallot: Ballot;
-      report: Ballot;
-      before: Candidate;
-      after: Candidate;
-    }[] = [
-      {
-        rule: "plurality",
-        base: ["ACB", "BCA", "BCA", "CAB"],
-        manipulator: 3,
-        trueBallot: "CAB",
-        report: "ABC",
-        before: "B",
-        after: "A",
-      },
-      {
-        rule: "borda",
-        base: ["CBA", "CBA", "BCA"],
-        manipulator: 2,
-        trueBallot: "BCA",
-        report: "BAC",
-        before: "C",
-        after: "B",
-      },
-      {
-        rule: "copeland",
-        base: ["ACB", "BCA", "CAB"],
-        manipulator: 0,
-        trueBallot: "ACB",
-        report: "ABC",
-        before: "C",
-        after: "A",
-      },
-    ];
-
-    for (const item of cases) {
+    for (const item of MANIPULATION_CASES) {
       expect(item.base[item.manipulator]).toBe(item.trueBallot);
+      expect(tally(item.base, item.rule)).toEqual(item.beforeScores);
       expect(winner(item.base, item.rule)).toBe(item.before);
 
       const changed = [...item.base];
       changed[item.manipulator] = item.report;
+      expect(tally(changed, item.rule)).toEqual(item.afterScores);
       expect(winner(changed, item.rule)).toBe(item.after);
       expect(votingOutcome(groupBallots(changed), item.rule).winner).toBe(item.after);
+      if (item.rule === "copeland") {
+        expect(Object.values(item.beforeScores).reduce((sum, score) => sum + score, 0)).toBe(0);
+        expect(Object.values(item.afterScores).reduce((sum, score) => sum + score, 0)).toBe(0);
+      }
 
       const trueOrder = [...item.trueBallot];
       expect(trueOrder.indexOf(item.after)).toBeLessThan(trueOrder.indexOf(item.before));
@@ -242,6 +260,49 @@ describe("voting calculation, manipulation, and axiom regressions", () => {
       });
       expect(beneficialReports).toContain(item.report);
     }
+  });
+
+  test("keeps the published manipulation vectors and table wrappers aligned", async () => {
+    const article = await Bun.file(
+      "source/_posts/voting-social-choice-theory/voting-social-choice-theory.md",
+    ).text();
+    const scoreValues = (scores: Record<Candidate, number>) =>
+      CANDIDATES.map(candidate => scores[candidate]).join(",");
+
+    for (const item of MANIPULATION_CASES) {
+      const caseStart = article.indexOf(item.articleHeading);
+      expect(caseStart).toBeGreaterThan(-1);
+      const caseEnd = article.indexOf("\n\n", caseStart);
+      const caseText = article.slice(caseStart, caseEnd === -1 ? undefined : caseEnd);
+      for (const scores of [item.beforeScores, item.afterScores]) {
+        const values = scoreValues(scores);
+        const candidates = `$(A,B,C)=(${values})$`;
+        const compact = `$(${values})$`;
+        expect(caseText.includes(candidates) || caseText.includes(compact)).toBe(true);
+      }
+    }
+    expect(article).toContain("| Copeland | $(0,0,0)$ | $0+0+0=0$ |");
+    expect(article).not.toContain("$(A,B,C)=(0,0,2)$");
+
+    let insideScroll = false;
+    let openings = 0;
+    let closings = 0;
+    for (const line of article.split(/\r?\n/u)) {
+      if (line.startsWith('<div class="study-table-scroll"')) {
+        expect(insideScroll).toBe(false);
+        insideScroll = true;
+        openings += 1;
+      } else if (line.trim() === "</div>") {
+        expect(insideScroll).toBe(true);
+        insideScroll = false;
+        closings += 1;
+      } else if (/^#{1,6} /u.test(line)) {
+        expect(insideScroll).toBe(false);
+      }
+    }
+    expect(insideScroll).toBe(false);
+    expect(openings).toBeGreaterThan(0);
+    expect(closings).toBe(openings);
   });
 
   test("exhaustively verifies weak Pareto, anonymity, and Copeland's Condorcet property for three voters", () => {

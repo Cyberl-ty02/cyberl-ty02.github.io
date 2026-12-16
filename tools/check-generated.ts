@@ -12,6 +12,88 @@ import { categories, tags, taxonomySlug } from "./taxonomy.ts";
 import { checkSearchOutput, redirect } from "./search-contract.ts";
 import { isOwnGeneratedPublicText, scanGeneratedPublicText } from "./generated-privacy.ts";
 
+function findHtmlTagEnd(html: string, start: number): number {
+  let quote: string | null = null;
+  for (let index = start + 1; index < html.length; index += 1) {
+    const character = html[index];
+    if (quote !== null) {
+      if (character === quote) quote = null;
+      continue;
+    }
+    if (character === '"' || character === "'") {
+      quote = character;
+      continue;
+    }
+    if (character === ">") return index + 1;
+  }
+  return -1;
+}
+
+function findMatchingDivEnd(
+  html: string,
+  openingStart: number,
+): { start: number; end: number } | null {
+  let depth = 0;
+  let cursor = openingStart;
+  while (cursor < html.length) {
+    const tagStart = html.indexOf("<", cursor);
+    if (tagStart === -1) return null;
+    if (html.startsWith("<!--", tagStart)) {
+      const commentEnd = html.indexOf("-->", tagStart + 4);
+      if (commentEnd === -1) return null;
+      cursor = commentEnd + 3;
+      continue;
+    }
+    const tagEnd = findHtmlTagEnd(html, tagStart);
+    if (tagEnd === -1) return null;
+    const tag = html.slice(tagStart, tagEnd);
+    if (/^<div(?:\s|>)/iu.test(tag)) depth += 1;
+    else if (/^<\/div\s*>$/iu.test(tag)) {
+      depth -= 1;
+      if (depth === 0) return { start: tagStart, end: tagEnd };
+    }
+    if (/^<(?:script|style)(?:\s|>)/iu.test(tag)) {
+      const closingTag = new RegExp(
+        `</${/^<script/iu.test(tag) ? "script" : "style"}\\s*>`,
+        "giu",
+      );
+      closingTag.lastIndex = tagEnd;
+      const closingMatch = closingTag.exec(html);
+      if (!closingMatch) return null;
+      cursor = closingMatch.index + closingMatch[0].length;
+      continue;
+    }
+    cursor = tagEnd;
+  }
+  return null;
+}
+
+function studyTableScrollProblems(html: string): string[] {
+  const problems: string[] = [];
+  const openingPattern =
+    /<div\b[^>]*\bclass=(["'])[^"']*\bstudy-table-scroll\b[^"']*\1[^>]*>/giu;
+  for (const opening of html.matchAll(openingPattern)) {
+    const openingStart = opening.index;
+    const openingEnd = openingStart + opening[0].length;
+    const closing = findMatchingDivEnd(html, openingStart);
+    if (closing === null) {
+      problems.push("study-table-scroll 容器缺少闭合标签");
+      continue;
+    }
+    const inner = html.slice(openingEnd, closing.start);
+    if (!/<table\b/iu.test(inner)) {
+      problems.push("study-table-scroll 容器未包含表格");
+    }
+    if (/<(?:h[1-6]|p|section|article|main|details)\b/iu.test(inner)) {
+      problems.push("study-table-scroll 容器错误包裹了后续正文或章节标题");
+    }
+    if (/<div\b[^>]*\bclass=(["'])[^"']*\bstudy-table-scroll\b[^"']*\1/iu.test(inner)) {
+      problems.push("study-table-scroll 容器出现嵌套");
+    }
+  }
+  return problems;
+}
+
 const problems: string[] = [];
 const homePath = "public/index.html";
 const home = Bun.file(homePath);
@@ -54,6 +136,9 @@ for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true 
   const html = await Bun.file(path).text();
   if (!html.includes('/share/share.js') || !html.includes('/share/share.css')) {
     problems.push(`${path}: 缺少本地分享运行时或样式`);
+  }
+  for (const problem of studyTableScrollProblems(html)) {
+    problems.push(`${path}: ${problem}`);
   }
   if (html.includes('id="kr-donate-modal"') || html.includes("krOpenDonateModal()")) {
     problems.push(`${path}: 生成页面仍包含捐赠入口或弹窗`);
