@@ -92,12 +92,27 @@ describe("academic teaching figures", () => {
     expect(scores.filter(row => row.condorcet).map(row => row.name)).toEqual(["A"]);
   });
 
-  test("distinguishes TU subset averages, raw swings and permutation pivots", () => {
+  test("distinguishes TU subset averages, raw swings and permutation pivots", async () => {
     const rows = marginalRows();
     expect(rows.map(row => row.contributions)).toEqual([[3, 7, 8], [3, 10, 5], [9, 1, 8], [13, 1, 4], [8, 10, 0], [13, 5, 0]]);
-    expect([0, 1, 2].map(player => rows.reduce((sum, row) => sum + row.contributions[player]!, 0))).toEqual([49, 34, 25]);
-    const subsetSums = [0, 1, 2].map(player => coalitionValues.reduce((sum: number, value, mask) => sum + ((mask & (1 << player)) ? 0 : coalitionValues[mask | (1 << player)]! - value), 0));
+    for (const row of rows) expect(row.contributions.reduce((sum, value) => sum + value, 0)).toBe(18);
+    const permutationSums = [0, 1, 2].map(player => rows.reduce((sum, row) => sum + row.contributions[player]!, 0));
+    expect(permutationSums).toEqual([49, 34, 25]);
+    const contributions = [0, 1, 2].map(player => coalitionValues.flatMap((value, mask) =>
+      mask & (1 << player) ? [] : [coalitionValues[mask | (1 << player)]! - value]));
+    expect(contributions).toEqual([[3, 9, 8, 13], [1, 7, 5, 10], [0, 5, 4, 8]]);
+    const subsetSums = contributions.map(row => row.reduce((sum, value) => sum + value, 0));
+    const shapleySums = contributions.map(([empty, left, right, both]) => 2 * empty! + left! + right! + 2 * both!);
     expect(subsetSums).toEqual([33, 23, 17]);
+    expect(shapleySums).toEqual(permutationSums);
+    expect(shapleySums.reduce((sum, value) => sum + value, 0)).toBe(18 * 6);
+    expect(subsetSums.reduce((sum, value) => sum + value, 0)).toBe(73);
+    const article = await Bun.file("source/_posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf.md").text();
+    for (const [player, row] of contributions.entries()) {
+      expect(article).toContain(`${row.map(value => `$${value}$`).join("、")} | ${shapleySums[player]} | ${subsetSums[player]} |`);
+    }
+    expect(article).toContain("$(2,1,1,2)/6$");
+    expect(article).toContain("$(1,1,1,1)/4$");
     const weights = [5, 3, 2, 1];
     const weight = (mask: number) => weights.reduce((sum, value, i) => sum + ((mask & (1 << i)) ? value : 0), 0);
     const swings = weights.map((_, player) => Array.from({ length: 16 }, (_, mask) => mask).filter(mask => !(mask & (1 << player)) && weight(mask) < 8 && weight(mask | (1 << player)) >= 8).length);
@@ -154,9 +169,31 @@ describe("academic teaching figures", () => {
     expect([0, 1, 2].map(i => pairs.filter(mask => mask & (1 << i)).length)).toEqual([2, 2, 2]);
     expect(pairs.reduce((sum, mask) => sum + majority[mask]!, 0)).toBeGreaterThan(2 * majority[7]!);
     expect(blocking([1, 1, 1], 3, majority)).toEqual(pairs);
+
+    const unanimity = Array.from({ length: 8 }, (_, mask) => Number((mask & 3) === 3));
+    const inCore = (numerators: number[], denominator: number) =>
+      coalitionPayoff(numerators, 7) === denominator && blocking(numerators, denominator, unanimity).length === 0;
+    expect(inCore([1, 1, 0], 2)).toBe(true);
+    expect(inCore([1, 0, 0], 1)).toBe(true);
+    expect(inCore([0, 1, 0], 1)).toBe(true);
+    expect(inCore([1, 1, 0], 1)).toBe(false);
+    expect(inCore([0, 0, 0], 1)).toBe(false);
+    expect(inCore([-1, 3, 0], 2)).toBe(false);
+    expect(inCore([1, 0, 1], 2)).toBe(false);
+    for (let a = -1; a <= 5; a++) {
+      for (let b = -1; b <= 5; b++) {
+        const c = 4 - a - b;
+        expect(inCore([a, b, c], 4)).toBe(a >= 0 && b >= 0 && c === 0);
+      }
+    }
+    const feasiblePartition = (allocation: number[]) =>
+      [3, 4].every(mask => coalitionPayoff(allocation, mask) === coalitionValues[mask]);
+    expect(feasiblePartition([6, 4, 0])).toBe(true);
+    expect(feasiblePartition([6, 3, 1])).toBe(false);
+    expect(coalitionPayoff([6, 3, 1], 7)).toBe(coalitionPayoff([6, 4, 0], 7));
   });
 
-  test("matches size-weighted swing counts against direct pivotal permutations", () => {
+  test("matches the recurrence and four-player shortcuts against direct subsets and pivotal permutations", async () => {
     const weights = [5, 3, 2, 1];
     const factorial = [1, 1, 2, 6];
     for (const quota of [1, 8, 11]) {
@@ -185,8 +222,34 @@ describe("academic teaching figures", () => {
       }
       expect(counts.map(row => row.reduce((sum, count, size) =>
         sum + count * factorial[size]! * factorial[3 - size]!, 0))).toEqual(pivots);
+      const dynamicCounts = weights.map((ownWeight, player) => {
+        const others = weights.filter((_, index) => index !== player);
+        let table = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+        table[0]![0] = 1;
+        for (const weight of others) {
+          table = table.map((row, sum) => row.map((count, size) =>
+            count + (size > 0 && sum >= weight ? table[sum - weight]![size - 1]! : 0)));
+        }
+        return [0, 1, 2, 3].map(size => table.reduce((total, row, sum) =>
+          total + (quota - ownWeight <= sum && sum < quota ? row[size]! : 0), 0));
+      });
+      expect(dynamicCounts).toEqual(counts);
       expect(pivots.reduce((sum, count) => sum + count, 0)).toBe(24);
-      if (quota === 8) expect(counts).toEqual([[0, 1, 3, 1], [0, 1, 2, 0], [0, 0, 1, 0], [0, 0, 1, 0]]);
+      if (quota === 8) {
+        expect(counts).toEqual([[0, 1, 3, 1], [0, 1, 2, 0], [0, 0, 1, 0], [0, 0, 1, 0]]);
+        const swings = counts.map(row => row.reduce((sum, value) => sum + value, 0));
+        const ssNumerators = counts.map(([c0, c1, c2, c3]) => 3 * c0! + c1! + c2! + 3 * c3!);
+        expect(swings).toEqual([5, 3, 1, 1]);
+        expect(ssNumerators).toEqual([7, 3, 1, 1]);
+        expect(ssNumerators.map(value => value * 2)).toEqual(pivots);
+        expect(swings.reduce((sum, value) => sum + value, 0)).toBe(10);
+        const article = await Bun.file("source/_posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power.md").text();
+        const normalized = ["1/2", "3/10", "1/10", "1/10"];
+        const ss = ["7/12", "1/4", "1/12", "1/12"];
+        for (const [index, name] of ["A", "B", "C", "D"].entries()) {
+          expect(article).toContain(`| $${name}$ | $(${counts[index]!.join(",")})$ | ${swings[index]} | $${swings[index]}/8$ | $${normalized[index]}$ | ${pivots[index]} | $${ss[index]}$ |`);
+        }
+      }
       if (quota === 11) expect(counts).toEqual(weights.map(() => [0, 0, 0, 1]));
     }
   });
