@@ -42,8 +42,8 @@
   },
   "devDependencies": {
     "@types/bun": "1.4.5",
-    "twikoo": "2.0.19",
-    "typescript": "7.0.2"
+    "twikoo": "2.0.20",
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "hexo": "^8.1.2",
@@ -60,7 +60,7 @@
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
     "hexo-theme-kratos-rebirth": "3.0.1",
-    "isomorphic-git": "1.45.3",
+    "isomorphic-git": "1.45.14",
     "katex": "0.19.1",
     "moment": "2.31.0"
   }

@@ -247,7 +247,7 @@ describe("Twikoo PJAX initialization", () => {
       await Bun.file(new URL("../package.json", import.meta.url)).text(),
     ) as { devDependencies: { twikoo: string } };
 
-    expect(packageJson.devDependencies.twikoo).toBe("2.0.19");
+    expect(packageJson.devDependencies.twikoo).toBe("2.0.20");
     expect(TWIKOO_CLIENT_URL).toBe(
       `/comments/twikoo/twikoo.min.js?v=${packageJson.devDependencies.twikoo}`,
     );

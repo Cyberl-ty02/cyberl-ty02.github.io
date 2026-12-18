@@ -265,7 +265,8 @@ describe("Bun and TypeScript diagnostic parity", () => {
       );
 
       expect(bun.exitCode).toBe(1);
-      expect(typescript.exitCode).toBe(1);
+      // TypeScript 7.1's native CLI uses exit status 2 for compilation errors.
+      expect(typescript.exitCode).toBeGreaterThan(0);
       expect([...new Set(bun.diagnostics.map(({ code }) => code))].sort()).toEqual(
         scenario.expectedCodes,
       );
