@@ -90,13 +90,17 @@ if (/legacy-waline|cyblwalcom\.zeabur\.app/iu.test(commentConfig)) {
 }
 
 const packageJson = await Bun.file("package.json").json() as {
+  packageManager?: string;
   scripts?: Record<string, string>;
   devDependencies?: Record<string, string>;
 };
-if (packageJson.scripts?.["server:twikoo"] !== "bun run build:runtime --comments=twikoo && bunx hexo server") {
+if (!/^bun@\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u.test(packageJson.packageManager ?? "")) {
+  problems.push("package.json: packageManager 必须固定到 Bun 版本");
+}
+if (packageJson.scripts?.["server:twikoo"] !== "bun run build:runtime --comments=twikoo && bun x hexo server") {
   problems.push("package.json: 缺少受控的本地 Twikoo 预览命令");
 }
-if (packageJson.scripts?.["server:disabled"] !== "bun run build:runtime --comments=disabled && bunx hexo server") {
+if (packageJson.scripts?.["server:disabled"] !== "bun run build:runtime --comments=disabled && bun x hexo server") {
   problems.push("package.json: 缺少仅限本地的评论紧急关闭预览命令");
 }
 if (packageJson.devDependencies?.["@waline/client"]) {
@@ -127,7 +131,20 @@ for await (const path of sensitiveGlob.scan({ cwd: process.cwd(), onlyFiles: tru
   }
 }
 
-for (const staleLock of ["package-lock.json", "pnpm-lock.yaml", "yarn.lock"]) {
+const bunLock = "bun.lock";
+if (!(await Bun.file(bunLock).exists())) {
+  problems.push(`${bunLock}: 缺少 Bun 文本锁文件`);
+} else {
+  const bunLockContents = await Bun.file(bunLock).text();
+  if (!bunLockContents.trimStart().startsWith("{") || !/"lockfileVersion"\s*:\s*\d+/u.test(bunLockContents)) {
+    problems.push(`${bunLock}: 必须保持 Bun 文本锁文件格式`);
+  }
+}
+if (!(await Bun.file("bunfig.toml").exists())) {
+  problems.push("bunfig.toml: 缺少 Bun 仓库配置");
+}
+
+for (const staleLock of ["bun.lockb", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"]) {
   if (await Bun.file(staleLock).exists()) problems.push(`${staleLock}: 不应与 bun.lock 并存`);
 }
 

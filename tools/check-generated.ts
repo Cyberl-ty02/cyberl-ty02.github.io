@@ -240,8 +240,8 @@ if (await home.exists()) {
   for (const asset of [
     "/katex/katex.min.css?v=0.19.1",
     "/katex/katex-overrides.css?v=20261027-1",
-    "/comments/comments.js?v=20261028-1",
-    "/comments/comments.css?v=20261028-1",
+    "/comments/comments.js?v=20261218-1",
+    "/comments/comments.css?v=20261218-1",
   ]) {
     if (!html.includes(asset)) problems.push(`${homePath}: 未引用本地资源 ${asset}`);
   }
@@ -267,7 +267,7 @@ if (await Bun.file(dispatcherPath).exists()) {
   if (/legacy-waline|waline\.js|cyblwalcom\.zeabur\.app/iu.test(generatedDispatcher)) {
     problems.push(`${dispatcherPath}: 不应包含已退役的 Waline 运行链`);
   }
-  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20261028-1")) {
+  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20261218-1")) {
     problems.push(`${dispatcherPath}: 缺少与页面缓存版本一致的 Twikoo 动态入口`);
   }
 

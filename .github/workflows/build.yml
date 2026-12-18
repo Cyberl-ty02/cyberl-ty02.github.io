@@ -44,7 +44,7 @@ jobs:
         run: |
           bun --version
           bun -p process.versions.typescript
-          bunx tsc --version
+          bun x tsc --version
 
       - name: Check TypeScript and blog content
         run: bun run check

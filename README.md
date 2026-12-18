@@ -41,6 +41,12 @@ bun install --frozen-lockfile
 bun run build
 ```
 
+`package.json` remains the shared manifest for Bun, Hexo, and upstream packages,
+and `tsconfig.json` remains the TypeScript configuration. Bun-specific settings
+live in `bunfig.toml`, while `bun.lock` is the text lockfile. Bun runs the
+project tools, tests, and builds, and `bun x` launches published CLIs such as
+Hexo and TypeScript.
+
 Preview locally with comments disabled to avoid contacting production:
 
 ```bash

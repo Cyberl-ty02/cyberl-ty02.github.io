@@ -163,7 +163,7 @@ describe("comment provider configuration", () => {
     expect(fakeWindow.listeners.get("pjax:complete")?.size).toBe(1);
     await Promise.resolve();
     await Promise.resolve();
-    expect(imports).toEqual(["/comments/twikoo.js?v=20261028-1"]);
+    expect(imports).toEqual(["/comments/twikoo.js?v=20261218-1"]);
     expect(loads).toBe(1);
 
     fakeWindow.dispatch("pjax:complete");
@@ -247,7 +247,7 @@ describe("Twikoo PJAX initialization", () => {
       await Bun.file(new URL("../package.json", import.meta.url)).text(),
     ) as { devDependencies: { twikoo: string } };
 
-    expect(packageJson.devDependencies.twikoo).toBe("2.0.19");
+    expect(packageJson.devDependencies.twikoo).toBe("2.0.20");
     expect(TWIKOO_CLIENT_URL).toBe(
       `/comments/twikoo/twikoo.min.js?v=${packageJson.devDependencies.twikoo}`,
     );
@@ -875,6 +875,6 @@ describe("rendered comment contract", () => {
     const visitSection = themeConfig.split("visit_count:")[1]?.split("additional_injections:")[0];
     expect(visitSection).toContain("- post");
     expect(visitSection).not.toContain("- index");
-    expect(themeConfig).toContain("/comments/comments.js?v=20261028-1");
+    expect(themeConfig).toContain("/comments/comments.js?v=20261218-1");
   });
 });
