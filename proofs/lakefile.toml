@@ -1,0 +1,11 @@
+name = "CyberlBlogProofs"
+version = "0.1.0"
+defaultTargets = ["CyberlProofs", "proofsReference"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false"]
+
+[[lean_lib]]
+name = "CyberlProofs"
+
+[[lean_exe]]
+name = "proofsReference"
+root = "ProofsReference"

@@ -20,3 +20,6 @@ backup-*.zip
 *.bson
 *.bson.gz
 mongodump/
+
+# Lean proof build artifacts
+proofs/.lake/

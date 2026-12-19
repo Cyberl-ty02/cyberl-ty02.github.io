@@ -89,6 +89,10 @@ bun run build
 bun run tools/check-linked-worktree.ts
 ```
 
+Formal proof verification is independent and requires official Lean 4.37.1:
+`bun run check:proofs`. It is intentionally not part of `bun run check` or
+`bun run build`.
+
 - `bun run check` runs the TypeScript CLI check, the main tests, and content
   validation.
 - `bun run check:types:fast` is the independent Bun-native fast type check.
@@ -144,6 +148,41 @@ code retain normal Markdown semantics. The blog also accepts `\(...\)` and
 cross-editor form. KaTeX is not a complete LaTeX engine; check its supported
 functions when using uncommon commands. Source remains plain UTF-8 and readable
 offline, while accurate visual output requires a Markdown/KaTeX renderer.
+
+## Formal proofs (Lean)
+
+`proofs/` is an optional offline mathematical assurance layer. Lean 4 proves
+general mathematical statements and emits exact reference data; TypeScript and
+Bun remain the source of truth for the website runtime, teaching models, Hexo
+plugins, tools, and builds. LFVP 1.0 does not add mathlib, Rust, Wasm, Node-API,
+FFI, a browser Lean runtime, or a remote proof service.
+
+- `proofs/lean-toolchain` pins Lean 4.37.1. `bun run check:proofs` requires the
+  official `lean` and `lake` executables on `PATH` and fails explicitly when
+  they are missing; never skip it silently. Scoop `lean-cli` is LeanCloud's
+  deployment CLI and is unrelated to Lean 4.
+- Normal `bun run check`, `bun run build`, Hexo generation, and deployment must
+  not depend on Lean. Keep `proofs/`, `.lake/`, compiled artifacts, and proof
+  executables outside `source/` and the published `public/` tree.
+- Formal sources use Lean Core/Std and no external Lake packages. The standard
+  kernel axioms `propext`, `Classical.choice`, and `Quot.sound` are allowed
+  after review. Do not use `sorry`, `admit`, `native_decide`, `unsafe`,
+  `implemented_by`, `extern`, custom `axiom` declarations, or kernel-skipping
+  options.
+- Keep three claims separate: general theorems proved in Lean, finite reference
+  calculations, and TypeScript-versus-Lean model comparisons. Matching finite
+  output does not prove the TypeScript implementation equivalent for all inputs.
+- When an article uses formal verification, name the exact proposition or finite
+  check, link to its Lean source under `proofs/`, and leave unrelated claims
+  unmarked. Do not add a site-wide verification badge or runtime proof viewer.
+- Intentional reference changes are regenerated with
+  `bun run tools/check-proofs.ts --refresh-reference`, followed by review of
+  `proofs/reference.json` and a passing `bun run check:proofs`.
+- Advanced game-theory or graph-search proofs may remain deferred. Do not
+  weaken a definition merely to finish a proof.
+- Rollback removes `proofs/`, `tools/check-proofs.ts`, the independent proof
+  workflow, and the two article verification paragraphs; it does not require a
+  runtime or deployment change.
 
 ## Comments and runtime resources
 

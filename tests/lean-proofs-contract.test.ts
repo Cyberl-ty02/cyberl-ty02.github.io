@@ -1,0 +1,157 @@
+import { describe, expect, test } from "bun:test";
+import path from "node:path";
+
+import {
+  compareReferenceToTypeScript,
+  extractAuditedTheorems,
+  findForbiddenLeanConstructs,
+  parseAxiomReport,
+  parseReferenceJson,
+  validateAxiomReport,
+  validateReferencePayload,
+} from "../tools/check-proofs.ts";
+
+const repositoryRoot = path.resolve(import.meta.dir, "..");
+const proofsRoot = path.join(repositoryRoot, "proofs");
+const referencePath = path.join(proofsRoot, "reference.json");
+
+const referenceCaseNames = [
+  "b2-d3-m5-standard",
+  "b2-d3-m5-frontier",
+  "b2-d3-m3-frontier",
+  "b1-d3-m5-frontier",
+  "b2-d0-m0-frontier",
+];
+
+describe("Lean proof maintenance contract", () => {
+  test("keeps the Lean-generated reference payload aligned with TypeScript", async () => {
+    const payload = parseReferenceJson(await Bun.file(referencePath).text());
+    expect(payload.logic).toHaveLength(4);
+    expect(payload.complexity.map(item => item.name)).toEqual(referenceCaseNames);
+    expect(compareReferenceToTypeScript(payload)).toEqual([]);
+  });
+
+  test("rejects malformed reference JSON and noncanonical integers", async () => {
+    const payload = parseReferenceJson(await Bun.file(referencePath).text());
+    expect(() => parseReferenceJson("{")).toThrow("not valid JSON");
+    expect(() => validateReferencePayload({ ...payload, unexpected: true }))
+      .toThrow("unexpected key");
+    const malformed = payload.complexity.map((item, index) =>
+      index === 0 ? { ...item, generatedBfs: "01" } : item);
+    expect(() => validateReferencePayload({ ...payload, complexity: malformed }))
+      .toThrow("canonical non-negative decimal integer");
+  });
+
+  test("scans executable Lean code while ignoring comments and strings", () => {
+    const harmless = [
+      "-- sorry admit axiom native_decide",
+      "/- outer /- axiom -/ unsafe -/",
+      'def label := "native_decide sorry"',
+      "theorem ok : True := trivial",
+    ].join("\n");
+    expect(findForbiddenLeanConstructs(harmless)).toEqual([]);
+    expect(findForbiddenLeanConstructs("theorem bad : False := by\n  sorry"))
+      .toContain("sorry at line 2");
+    expect(findForbiddenLeanConstructs("unsafe def unsafeValue := 1"))
+      .toContain("unsafe at line 1");
+    expect(findForbiddenLeanConstructs("axiom shortcut : False"))
+      .toContain("custom axiom at line 1");
+  });
+
+  test("keeps formal sources free of forbidden shortcuts and audits key results", async () => {
+    const glob = new Bun.Glob("**/*.lean");
+    const files: string[] = [];
+    for await (const relative of glob.scan({ cwd: proofsRoot, onlyFiles: true })) {
+      files.push(relative);
+    }
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const relative of files.sort()) {
+      const source = await Bun.file(path.join(proofsRoot, relative)).text();
+      expect(findForbiddenLeanConstructs(source)).toEqual([]);
+    }
+
+    const auditSource = await Bun.file(path.join(proofsRoot, "ProofAudit.lean")).text();
+    const names = extractAuditedTheorems(auditSource);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toContain("CyberlProofs.Logic.modusPonens");
+    expect(names).toContain("CyberlProofs.Logic.resolutionSound");
+    expect(names).toContain("CyberlProofs.Logic.notAndEquivClassical");
+    expect(names).toContain("CyberlProofs.SearchComplexity.idsByRoundsEqLayers");
+    expect(names).toContain("CyberlProofs.SearchComplexity.ceilDivLeIff");
+    expect(names).toContain("CyberlProofs.SearchComplexity.bfsFrontierStorageBoundary");
+  });
+
+  test("accepts only reviewed kernel axioms in the audit report", () => {
+    const report = parseAxiomReport([
+      "'A' does not depend on any axioms",
+      "'B' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    ].join("\n"));
+    expect(validateAxiomReport(report, ["A", "B"])).toEqual([]);
+
+    const rejected = parseAxiomReport("'A' depends on axioms: [sorryAx]");
+    expect(validateAxiomReport(rejected, ["A"]))
+      .toEqual(["A depends on disallowed axioms: sorryAx"]);
+    expect(validateAxiomReport(report, ["A"]))
+      .toEqual(["unexpected theorem in axiom audit: B"]);
+    expect(validateAxiomReport(report, ["A", "B", "C"]))
+      .toEqual(["missing axiom audit for C"]);
+    expect(() => parseAxiomReport("unrecognized audit line")).toThrow("Unexpected");
+  });
+
+  test("keeps Lean outside normal checks, publishing, and the public runtime", async () => {
+    const toolchain = (await Bun.file(path.join(proofsRoot, "lean-toolchain")).text()).trim();
+    expect(toolchain).toBe("leanprover/lean4:v4.37.1");
+
+    const lakefile = await Bun.file(path.join(proofsRoot, "lakefile.toml")).text();
+    expect(lakefile).not.toMatch(/^\s*\[\[?require\]\]?/mu);
+    expect(lakefile).not.toMatch(/\bmathlib\b/iu);
+    const manifest = await Bun.file(path.join(proofsRoot, "lake-manifest.json")).json() as {
+      packages?: unknown;
+    };
+    expect(manifest.packages).toEqual([]);
+
+    const packageJson = await Bun.file(path.join(repositoryRoot, "package.json")).json() as {
+      scripts?: Record<string, string>;
+    };
+    expect(packageJson.scripts?.["check:proofs"]).toBe("bun run tools/check-proofs.ts");
+    expect(packageJson.scripts?.check).not.toContain("check:proofs");
+    expect(packageJson.scripts?.build).not.toContain("check:proofs");
+
+    const workflow = await Bun.file(path.join(
+      repositoryRoot, ".github", "workflows", "proofs.yml",
+    )).text();
+    expect(workflow).toContain("leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee");
+    expect(workflow).toContain("axiom-audit: \"true\"");
+    expect(workflow).toContain("bun run check:proofs");
+    expect(workflow).toMatch(/permissions:\s*\n\s+contents:\s+read/u);
+
+    const ignore = await Bun.file(path.join(repositoryRoot, ".gitignore")).text();
+    expect(ignore).toContain("proofs/.lake/");
+    expect(await Bun.file(path.join(repositoryRoot, "source", "proofs")).exists()).toBe(false);
+
+    const readme = await Bun.file(path.join(repositoryRoot, "README.md")).text();
+    expect(readme).toContain("bun run check:proofs");
+    expect(readme).toContain("proofs/README.md");
+    const agents = await Bun.file(path.join(repositoryRoot, "AGENTS.md")).text();
+    expect(agents).toContain("## Formal proofs (Lean)");
+    expect(agents).toContain("bun run check:proofs");
+    expect(agents).toContain("Core/Std");
+    expect(agents).toContain("native_decide");
+    expect(agents).toContain("mathlib");
+
+    const logicArticle = await Bun.file(path.join(
+      repositoryRoot,
+      "source", "_posts", "propositional-logic-resolution",
+      "propositional-logic-resolution.md",
+    )).text();
+    expect(logicArticle).toContain("proofs/CyberlProofs/Logic.lean");
+    expect(logicArticle).toContain("不是对 TypeScript 实现所有输入的完整形式化验证");
+
+    const searchArticle = await Bun.file(path.join(
+      repositoryRoot,
+      "source", "_posts", "ai-search-reasoning-notes", "ai-search-reasoning-notes.md",
+    )).text();
+    expect(searchArticle).toContain("proofs/CyberlProofs/SearchComplexity.lean");
+    expect(searchArticle).toContain("不等同于对 TypeScript 实现所有输入的完整验证");
+  });
+});
