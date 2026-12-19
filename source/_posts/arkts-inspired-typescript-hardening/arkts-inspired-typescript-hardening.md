@@ -5,6 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-15 21:00:00
+updated: 2026-12-20 00:00:00
 categories: 网站与博客
 tags:
 - TypeScript
@@ -209,7 +210,7 @@ $$
 
 SVG 布局工具等三件事里的第一件发生，浏览器交回报告、浏览器提前退出，或者等待超过 15 秒。`Promise.race` 只决定外层 Promise 跟随哪个结果。真正在收尾的是 [`finally` 里的代码](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/a8637b9b412dbce5a915f289079ae052370b13d2/tools/check-svg-layout.ts)，清掉定时器，必要时终止自己启动的浏览器并等它退出，停止本地服务器，再移除这次创建的浏览器配置目录。
 
-[评论系统迁移](/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)留下的场景不同。Twikoo 2.0.19 的公开 `init` 接口没有给调用方一个可用的取消或销毁方法。本站用独立挂载节点和 `initQueue` 串行初始化，避免新旧实例同时操作挂载。中止信号、序号和视图 ID 负责让过期结果失效。`AbortSignal` 还需要底层操作配合，发出信号本身无法让任意第三方任务停下。
+[评论系统迁移](/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)留下的场景不同。在本轮发布时的 Twikoo 2.0.19 中，公开 `init` 接口没有给调用方一个可用的取消或销毁方法；2026 年 12 月 18 日复核 Twikoo 2.0.20 后，这一公开接口边界没有变化。本站用独立挂载节点和 `initQueue` 串行初始化，避免新旧实例同时操作挂载。中止信号、序号和视图 ID 负责让过期结果失效。`AbortSignal` 还需要底层操作配合，发出信号本身无法让任意第三方任务停下。
 
 如果只让调用方在超时后放行队列，旧初始化可能仍在继续。访问量接口 `getVisitorsCount` 还可能产生计数副作用，没收到响应也不能推断服务端没有处理。贸然重试可能多记一次访问。
 

@@ -1,6 +1,7 @@
 ---
 title: 你好，世界！
 date: 2025-01-07 11:32:57
+updated: 2026-12-20 00:00:00
 donate: false
 categories: 随笔与摘录
 tags:
@@ -37,3 +38,5 @@ toc: true
 - **博弈论与多智能体决策**：效用、最佳回应、混合策略、机制设计、序贯决策、合作博弈、谈判与社会选择。
 
 这些路径是阅读顺序建议，不对应任何私人课程编号或考试范围。页面之间的推荐链接用于保持知识连续性，各篇仍可独立查阅。
+
+截至 2026 年 12 月 20 日，仓库锁定的 Bun 为 1.4.5，TypeScript 为 7.1.2，KaTeX 为 0.19.1；`bunfig.toml` 指向 npm 官方 Registry，并通过 `saveTextLockfile = true` 维护文本 `bun.lock`。评论客户端与独立的 [twikoo-netlify](https://github.com/Cyberl-ty02/twikoo-netlify) 后端均升级到 Twikoo 2.0.20，继续使用原生 Cloudflare Turnstile，运维边界见 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。后续版本和配置以 `package.json`、`bun.lock` 与 `tools/runtime-artifacts.ts` 为准；相关设计与取舍见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。

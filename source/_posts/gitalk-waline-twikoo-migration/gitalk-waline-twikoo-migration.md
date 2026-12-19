@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-22 00:00:00
-updated: 2026-12-07 00:00:00
+updated: 2026-12-20 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -30,12 +30,12 @@ tags:
 
 那次迁移解决了匿名评论体验，却也把数据边界从“公开的 Issue”变成了“应用数据库中的一组集合”。当原 Zeabur Waline 项目不再可用、后端退役以后，我虽然保留了离线 MongoDB BSON 备份，但不能再把重新部署旧服务当作长期方案。
 
-这里需要说得准确一些：触发迁移的是我所使用的原 Zeabur 项目已经停止使用，并不是要推导 Zeabur 整个平台的状态。新的目标也不是追求某个“永不关停”的免费服务，而是把各层职责拆开。下面的架构采用 **当前架构快照（2026-12-07）：Twikoo 2.0.19**；前文的十月迁移过程仍以当时使用的 2.0.15 为准：
+这里需要说得准确一些：触发迁移的是我所使用的原 Zeabur 项目已经停止使用，并不是要推导 Zeabur 整个平台的状态。新的目标也不是追求某个“永不关停”的免费服务，而是把各层职责拆开。下面的架构采用 **当前架构快照（2026-12-20）：Twikoo 2.0.20**；前文的十月迁移过程仍以当时使用的 2.0.15 为准：
 
 ```text
 GitHub Pages
   └─ Hexo 8.1.2 + Kratos-Rebirth 3.0.1
-       └─ 本地打包的 Twikoo 2.0.19 客户端
+       └─ 本地打包的 Twikoo 2.0.20 客户端
             └─ Netlify Functions
                  └─ MongoDB Atlas / twikoo
 ```
@@ -125,7 +125,7 @@ type CommentProviderName = "twikoo" | "disabled";
 const DEFAULT_COMMENT_PROVIDER = "twikoo";
 ```
 
-`disabled` 是应急关闭模式，不加载客户端，也不请求评论后端。Twikoo 没有配置完成时同样拒绝请求占位 URL。客户端文件和 locale 从锁定的 `twikoo@2.0.19` 包复制到本站静态资源中，避免页面运行时再依赖第三方 CDN；其 MIT `LICENSE` 也随资源一并保留。
+`disabled` 是应急关闭模式，不加载客户端，也不请求评论后端。Twikoo 没有配置完成时同样拒绝请求占位 URL。迁移上线时，客户端文件和 locale 从锁定的 `twikoo@2.0.15` 包复制到本站静态资源中，避免页面运行时再依赖第三方 CDN；后续维护将其受控升级到 `2.0.19` 和 `2.0.20`，其 MIT `LICENSE` 也始终随资源一并保留。
 
 主题的评论容器仍沿用 `data-path`，某些带有 `waline` 字样的 class 一度被保留为 Kratos-Rebirth 的兼容选择器。这种名字不能单独证明 Waline 仍在运行：判断标准应是生成页面是否加载旧 JS/CSS、是否请求旧 endpoint，以及旧 Provider 是否还能被选择。完成上线验收后，Waline 的 TypeScript 入口、生成的 JS/CSS 和 `@waline/client` 依赖才作为独立提交移除。
 
@@ -257,15 +257,20 @@ CI 会在 Ubuntu Runner 上创建 detached linked worktree，在其中冻结安�
 
 ## 2026-12 后续状态
 
-2026 年 12 月，Twikoo 客户端与 Netlify 后端由 2.0.15 协调升级到 2.0.19，继续使用原生 Turnstile。两者通过独立发布边界分阶段上线：后端先部署，再更新博客内固定客户端；历史生产评论没有因版本升级再次迁移或重写。
+2026 年 12 月 7 日，Twikoo 客户端与 Netlify 后端由 2.0.15 协调升级到 2.0.19，继续使用原生 Turnstile。两者通过独立发布边界分阶段上线：后端先部署，再更新博客内固定客户端；历史生产评论没有因版本升级再次迁移或重写。
 
 升级同时处理了锁文件中的依赖公告，并在隔离测试库中验证四组客户端/后端组合。生产验收确认了客户端版本、评论读取、PJAX 和 Turnstile 展示，但没有写入或删除生产评论。供应链分析、验证码测试边界与发布方法见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
 
-这次版本升级没有补造此前缺失的最终六条生产评论成品备份，也没有执行其独立恢复演练；前文保留的限制仍然有效。
+2026 年 12 月 18 日，Twikoo 客户端与 `twikoo-netlify` 后端进一步升级到 2.0.20，分别通过[博客 PR #81](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/pull/81)与[后端 PR #3](https://github.com/Cyberl-ty02/twikoo-netlify/pull/3)完成。后端先行发布，随后更新博客固定客户端与缓存版本；原生 Turnstile 继续保留。Twikoo 2.0.20 的[发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.20)主要涉及 Server 酱 Max 推送与内部依赖维护，固定版本源码复核显示 Turnstile 路径未变化，当前运维边界见 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。这次升级同样没有重写或重新迁移历史生产评论。
+
+上述升级没有补造此前缺失的最终六条生产评论成品备份，也没有执行其独立恢复演练；生产 2.0.20 同样没有进行真实评论写入、删除或完整 token 生命周期验收。前文保留的限制仍然有效。
 
 ## 参考资料与许可
 
 - [Twikoo 2.0.15 发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.15)
+- [Twikoo 2.0.19 发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.19)
+- [Twikoo 2.0.20 发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.20)
+- [Twikoo Netlify 的 Turnstile 运维说明](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)
 - [Twikoo API 文档](https://twikoo.js.org/api.html)
 - [Twikoo Netlify 部署说明](https://twikoo.js.org/backend.html#netlify-%E9%83%A8%E7%BD%B2)
 - [Twikoo MongoDB Atlas 配置](https://twikoo.js.org/mongodb-atlas.html)

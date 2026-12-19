@@ -5,6 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-07 00:00:00
+updated: 2026-12-20 00:00:00
 categories: 网站与博客
 tags:
 - Hexo
@@ -15,6 +16,8 @@ tags:
 个人博客的生产端通常只是静态文件，但构建链、评论前端、部署平台和第三方验证码仍然构成一条真实的软件供应链。一次依赖公告可能只落在本地工具里，也可能穿过浏览器运行时；一次“部署成功”也可能只说明上传完成，没有说明新旧客户端与后端能否配合。
 
 我在 2026 年 12 月对 Cyberl Blog 做了集中维护：更新安全依赖，把 Twikoo 从 2.0.15 协调升级到 2.0.19，建立隔离评论测试，并分阶段发布。本文不逐项列版本流水，而是记录这次维护中可复用的判断方法，以及哪些结论已经被实际验证、哪些仍然只是未完成的测试任务。
+
+> **版本快照说明（2026-12-20）**：本文主体保留 2026-12-07 的 Twikoo 2.0.15 → 2.0.19 验收记录，不把后续结果倒写进当时的测试矩阵。Twikoo 客户端与 `twikoo-netlify` 后端已在 2026-12-18 进一步升级到 2.0.20；当前状态见文末“2026-12-18 后续更新”以及公开的 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。
 
 <!-- more -->
 
@@ -36,7 +39,7 @@ tags:
 
 这次最典型的兼容问题是博客构建链中的 `glob`、`minimatch` 与 `brace-expansion`。受公告影响的旧链不能继续保留，但单独把最深层包调到新主版本也不会自动得到一个可工作的组合。
 
-第一次尝试把 `brace-expansion` 固定在较旧的兼容版本时，`minimatch` 11 期望的 `expand` 接口并不存在，直接调用失败。最终由锁文件同时固定：
+第一次尝试把 `brace-expansion` 固定在较旧的兼容版本时，`minimatch` 11 期望的 `expand` 接口并不存在，直接调用失败。在 **Release A 的历史快照** 中，由锁文件同时固定：
 
 ```json
 {
@@ -47,6 +50,8 @@ tags:
   }
 }
 ```
+
+这组数值只对应 2026-12-07 的维护记录；当前 override 已随兼容依赖更新，精确值以 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json) 和 [`bun.lock`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/bun.lock) 为准。
 
 版本号只是入口。真正需要证明的是父依赖所调用的 CommonJS/ESM 接口、Stylus 与 EJS 的实际执行路径，以及 Hexo 构建仍能完成。跨主版本 override 会缩窄未来的依赖解析空间，因此它属于有理由、有验证、需要持续观察的技术债，不应被当成永久修复。
 
@@ -168,12 +173,21 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 
 依赖版本锁定以后，自有代码如何判断一批评论计数能否使用、渲染后的公式是否还保留约束？这两个例子见后续的 [CSTP 1.0 工程复盘](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)。
 
+## 2026-12-18 后续更新
+
+2026 年 12 月 18 日，Twikoo 客户端与 `twikoo-netlify` 后端进一步升级到 2.0.20，分别通过[博客 PR #81](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/pull/81) 与[后端 PR #3](https://github.com/Cyberl-ty02/twikoo-netlify/pull/3)进入各自 `main`。后端先发布，随后更新博客固定客户端和缓存版本；原生 Turnstile 继续保留，固定版本源码复核显示相关路径未变。Twikoo 2.0.20 的[发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.20)主要涉及 Server 酱 Max 推送与内部依赖维护，运维边界继续记录在 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。本文的四组 2.0.15/2.0.19 矩阵保持为历史证据，不冒充 2.0.20 的测试结果；生产 2.0.20 同样没有进行真实评论写入、删除或完整 token 生命周期验收。
+
+博客侧的 Bun 管理也进一步收敛：`package.json` 声明 `packageManager: bun@1.4.5`，脚本统一使用 `bun x`；`bunfig.toml` 指向 npm 官方 Registry，并启用 `saveTextLockfile = true` 维护文本 `bun.lock`。当前 TypeScript 为 7.1.2，`overrides` 已更新为 `brace-expansion 5.1.6`、`dompurify 3.5.1`、`fast-xml-parser 5.12.1`、`form-data 4.0.7`、`glob 15.0.8`、`minimatch 11.0.18`、`ws 8.23.3` 等兼容版本；完整集合和传递依赖以 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json) 与 [`bun.lock`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/bun.lock) 为准。与 Hexo 当前依赖范围或日期语义不兼容的 `hexo-front-matter` 5.x、`cross-spawn` 8.x 和 `js-yaml` 5.x 没有强行升级。
+
 ## 公开参考
 
 - [博客依赖与运行资源清单](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json)
 - [当前构建工作流](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/.github/workflows/build.yml)
 - [Twikoo 2.0.19 发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.19)
 - [从 Twikoo 2.0.15 到 2.0.19 的变更](https://github.com/twikoojs/twikoo/compare/2.0.15...2.0.19)
+- [Twikoo 2.0.20 发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.20)
+- [从 Twikoo 2.0.19 到 2.0.20 的变更](https://github.com/twikoojs/twikoo/compare/2.0.19...2.0.20)
+- [Twikoo Netlify 的 Turnstile 运维说明](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)
 - [Cloudflare Turnstile 服务端验证](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Netlify Functions 文档](https://docs.netlify.com/build/functions/overview/)
 - [Bun 锁文件与冻结安装说明](https://bun.sh/docs/pm/lockfile)
