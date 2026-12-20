@@ -324,6 +324,11 @@ if (await commentsDisabledPost.exists()) {
 
 const generatedGlob = new Bun.Glob("public/**/*");
 for await (const path of generatedGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
+  const normalizedPath = path.replaceAll("\\", "/");
+  if (/\.(?:lean|olean|ilean)$/iu.test(normalizedPath) || normalizedPath.includes("/.lake/")) {
+    problems.push(`${path}: Lean 证明源码或构建产物不得进入 public/`);
+    continue;
+  }
   if (!isOwnGeneratedPublicText(path)) continue;
   const contents = await Bun.file(path).text();
   problems.push(...scanGeneratedPublicText(path, contents));
@@ -365,6 +370,14 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
   [
     "public/posts/propositional-logic-resolution/propositional-logic-resolution/index.html",
     "切换 P、Q，检查六种逻辑联结词",
+  ],
+  [
+    "public/posts/propositional-logic-resolution/propositional-logic-resolution/index.html",
+    "proofs/CyberlProofs/Logic.lean",
+  ],
+  [
+    "public/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/index.html",
+    "proofs/CyberlProofs/SearchComplexity.lean",
   ],
 ];
 

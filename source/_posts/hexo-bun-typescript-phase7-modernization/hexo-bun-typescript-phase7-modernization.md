@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-27 00:00:00
-updated: 2026-12-07 00:00:00
+updated: 2026-12-20 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -56,7 +56,7 @@ tools/*.ts           --Bun runtime------> 构建与验证过程
 
 类型验证被拆成三种职责：
 
-1. `bunx tsc --noEmit` 是正式 TypeScript CLI 门禁，使用仓库的严格 `tsconfig.json`；
+1. `bun x tsc --noEmit` 是正式 TypeScript CLI 门禁，使用仓库的严格 `tsconfig.json`；
 2. `bun check --no-script --no-pretty` 提供 Bun-native 快速反馈；
 3. 独立 parity 测试用合成错误样例比较 Bun 与 TypeScript 的诊断码和位置。
 
@@ -143,9 +143,11 @@ manifest 中运行资源的 SHA-256
 
 2026 年 12 月的集中维护实际使用了这套工程边界：安全依赖先通过独立 PR 更新，Twikoo 评论前后端随后分阶段发布；冻结安装、完整测试、生产构建、linked worktree、GitHub Actions 和 Pages 验收都产生了新的真实证据。它说明 TypeScript 与运行资源合同不仅描述一次重构，也能约束后续维护。
 
-这次维护没有执行“只读取仓库与公开历史、完全没有此前对话”的独立恢复测试，因此本文原先留下的 clean-context recovery 项目仍未完成。更完整的供应链判断、混合版本评论测试和证据边界，见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
+这次集中维护结束时，没有执行完全脱离此前对话的 clean-context recovery，因此当时该项仍未完成。更完整的供应链判断、混合版本评论测试和证据边界，见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
 
-后来在 [CSTP 1.0 的工程复盘](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)里，我补上了这次独立接管检查，也记录了新维护者从仓库里还找不到哪些答案。
+后来在 [CSTP 1.0 的工程复盘](/posts/arkts-inspired-typescript-hardening/arkts-inspired-typescript-hardening/)里做了一次独立只读接管检查：新维护线程只依据公开仓库和规范恢复入口，检查暴露的文档缺口随后得到修订。这次验收只覆盖一次只读接管，修订后没有第二次独立验收记录，因此不能写成 clean-context recovery 已完全闭环。
+
+2026 年 12 月 18 日，Bun-native 管理进一步收敛：`package.json` 增加 `packageManager: bun@1.4.5`，项目脚本统一使用 `bun x`，`bunfig.toml` 设置 `saveTextLockfile = true`，并由文本 `bun.lock` 承担可审查的依赖锁定；Registry 继续指向 npm 官方源。`package.json` 仍保留作生态兼容入口，相关改动见 [PR #81](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/pull/81)。
 
 ## 参考实现与记录
 

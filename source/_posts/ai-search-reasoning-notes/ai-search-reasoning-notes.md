@@ -454,6 +454,9 @@ $$
 
 本文带权图分别用候选队列追踪和全部简单路径枚举核对；重开案例比较允许与禁止重开的 A*；滑块则从目标 BFS，并独立枚举排列的逆序奇偶。有限例子的访问顺序均按上文约定，不能代替一般复杂度分析。
 
+形式化验证边界：[`SearchComplexity.lean`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/proofs/CyberlProofs/SearchComplexity.lean)
+在 Lean 4.37.1 的 Core/Std 中证明了均匀搜索树计数模型的几何递推、$d=0$ 与 $b=1$ 边界、$b\ge 1$ 时的几何求和闭式、深度单调性、IDS 按轮与按层求和的一致性、$b=1$ 时链状问题累计计数的双倍恒等式、时间预算的向上取整等价式，以及 $m=d$ 时 BFS Frontier-only 的生成与存储边界。`bun run check:proofs` 将 Lean 参考模型的五组有限输入与 `frontend/search-study-models.ts` 的 `computeSearchComplexity()` 对照，并审计标准公理依赖。这些结果只针对文中声明的均匀树模型和整数约定，不等同于对 TypeScript 实现所有输入的完整验证，也没有覆盖任意图搜索、加权图、A* 或真实内存峰值。
+
 - [Poole 与 Mackworth：无信息搜索](https://artint.info/3e/html/ArtInt3e.Ch3.S5.html)。
 - [Poole 与 Mackworth：启发式搜索](https://artint.info/3e/html/ArtInt3e.Ch3.S6.html)。
 - [Poole 与 Mackworth：重复路径剪枝](https://artint.info/3e/html/ArtInt3e.Ch3.S7.html)。

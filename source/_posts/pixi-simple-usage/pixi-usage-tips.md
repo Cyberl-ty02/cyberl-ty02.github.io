@@ -5,6 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2025-08-24 13:20:01
+updated: 2026-12-20 00:00:00
 categories: 开发工具
 tags:
 - Python
@@ -15,7 +16,7 @@ tags:
 
 # 安装 Pixi
 
-官方网站详见[这里](https://pixi.sh/latest/)，也可以点击[安装指南](https://pixi.sh/latest/installation/)查看快速安装方式。
+官方网站详见[这里](https://pixi.prefix.dev/latest/)，也可以点击[安装指南](https://pixi.prefix.dev/latest/installation/)查看快速安装方式。
 
 ## 安装命令
 
@@ -23,15 +24,14 @@ tags:
 
 ### Windows
 
-这里主要介绍 PowerShell 和 scoop，choco 等安装方式也可以考虑。
+这里主要介绍官方 MSI 安装包和 scoop，其他方式请以安装指南为准。
 
 ```powershell
-# 使用 PowerShell
-powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
-
 # 使用 scoop（注意 pixi 已经存在于 main bucket 中）
 scoop install pixi
 ```
+
+Windows 官方安装指南当前提供 [MSI 安装包](https://github.com/prefix-dev/pixi/releases/latest/download/pixi-x86_64-pc-windows-msvc.msi)。
 
 ### Linux / macOS 等
 
@@ -60,7 +60,7 @@ pixi --version
 
 ### 生成并初始化项目
 
-以下命令主要针对从零开始的环境搭建，如果你想引入已经配置好的文件进项目根目录，请[查阅这个链接](https://pixi.sh/latest/tutorials/import/)
+以下命令主要针对从零开始的环境搭建，如果你想引入已经配置好的文件进项目根目录，请[查阅这个链接](https://pixi.prefix.dev/latest/tutorials/import/)
 
 ```bash
 # 在当前目录一键式生成子文件夹并在其中创建项目
@@ -90,7 +90,7 @@ pixi run 'echo $CONDA_PREFIX\\libexec\\conda.bat'
 
 ```
 
-注意，因[文档时刻更新](https://pixi.sh/latest/integration/editor/jetbrains/#pycharm)，关于如何把 PyCharm 当前解释器替换为 Pixi，请以官方文档的最新方法为准。
+注意，由于[官方文档会持续更新](https://pixi.prefix.dev/latest/integration/editor/jetbrains/#pycharm)，关于如何把 PyCharm 当前解释器替换为 Pixi，请以官方文档的最新方法为准。
 
 ## 使用 VSCodium 创建项目
 
@@ -118,7 +118,7 @@ pixi init
 pixi add python
 
 # 某个特定版本
-pixi init --python=3.11 # 替换为你想要的python版本
+pixi add "python=3.11" # 在已初始化项目中添加指定版本的 Python
 ```
 
 ### 激活 Pixi 环境
@@ -191,7 +191,7 @@ Hello, World from Pixi!
 index-url = "https://mirrors.cernet.edu.cn/pypi/web/simple"
 ```
 
-`mirrors` 把 Conda channel 请求优先映射到 CERNET；`pypi-config` 则让新初始化项目采用一个默认 PyPI 索引。现有项目仍要检查自己的 `pixi.toml`，因为项目配置会与用户配置合并。Python 侧不再叠加 `extra-index-url`，避免同名包同时来自多个索引所带来的 dependency-confusion 风险。
+`mirrors` 把 Conda channel 请求优先映射到 CERNET；`pypi-config.index-url` 只会在 `pixi init` 时写入新项目的 `pixi.toml` 或 `pyproject.toml`，并不是所有已有项目都会自动继承的全局 PyPI 索引。已有项目需要检查自己的 manifest，必要时显式写入项目级索引。Python 侧不再叠加 `extra-index-url`，避免同名包同时来自多个索引所带来的 dependency-confusion 风险。
 
 若怀疑镜像同步延迟，可以在单次操作中忽略用户级配置：
 

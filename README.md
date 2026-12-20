@@ -18,6 +18,8 @@ The CSTP 1.0 maintenance baseline is Bun-first, TypeScript-standard,
 Node-compatible, upstream-friendly, reproducible, secure-by-default, and
 self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
 
+The optional formal assurance layer under `proofs/` uses Lean 4 Core/Std for selected logic and uniform search-tree statements. It is offline verification only: the published site and normal build do not load Lean or add proof runtime assets.
+
 ## Architecture
 
 - `frontend/` contains first-party browser runtime and styles, built as ESM into
@@ -62,6 +64,8 @@ The standard TypeScript, test, and content checks can be run separately with
 detached linked-worktree build parity check runs with
 `bun run tools/check-linked-worktree.ts`. Additional maintenance contracts are
 documented in [`AGENTS.md`](AGENTS.md).
+
+Optional Lean proofs are checked independently with `bun run check:proofs`. They require the official Lean 4.37.1 toolchain with `lean` and `lake` on `PATH` (for example through Elan); the unrelated LeanCloud `lean-cli` package is not Lean 4. The command fails explicitly when the official toolchain is missing, rejects forbidden proof shortcuts and nonstandard axioms, and compares Lean reference output with the TypeScript teaching models. See [`proofs/README.md`](proofs/README.md) for scope, limits, and rollback.
 
 Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
 generated game-theory figures with `bun run tools/generate-academic-figures.ts`,
