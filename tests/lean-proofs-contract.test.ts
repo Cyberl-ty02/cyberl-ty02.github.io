@@ -120,8 +120,18 @@ describe("Lean proof maintenance contract", () => {
     const workflow = await Bun.file(path.join(
       repositoryRoot, ".github", "workflows", "proofs.yml",
     )).text();
-    expect(workflow).toContain("leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee");
-    expect(workflow).toContain("axiom-audit: \"true\"");
+    expect(workflow).toContain("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1");
+    expect(workflow).toContain("oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6");
+    expect(workflow).toContain(
+      "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz",
+    );
+    expect(workflow).toContain(
+      "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4",
+    );
+    expect(workflow).toContain("$RUNNER_TEMP/elan/elan-init");
+    expect(workflow).not.toContain("leanprover/lean-action@");
+    expect(workflow).toContain("lean --version");
+    expect(workflow).toContain("lake --version");
     expect(workflow).toContain("bun run check:proofs");
     expect(workflow).toMatch(/permissions:\s*\n\s+contents:\s+read/u);
 
