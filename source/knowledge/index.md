@@ -9,6 +9,51 @@ date: 2026-12-06 11:20:00
 
 这里按阅读目的整理站内的人工智能与数学笔记，不按私人课程或考核范围组织。文章可以独立查阅，也可以沿下面两条路径逐步阅读。每篇教学文章中的原创案例、交互演示与结论都只服务于该文模型，不自动推广到其他问题。
 
+## 考试速览 / Quick Review
+
+需要快速回忆时，按三层顺序使用：先在下面每行用 **30 秒**确认定义与公式；再进入文章末尾的速览表、适用条件和原创例题，用 **2–3 分钟**检查边界；最后按需阅读完整推导、图示和交互演示，用 **5–15 分钟**补齐理解。速览只提供回忆入口，任何结论都以其前提为准。
+
+### 人工智能基础
+
+| 30 秒速览入口 | 用一句话回忆 |
+| --- | --- |
+| [搜索四项评价指标与算法对照](/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/#四项评价指标与考场对照) | 先问完备、时间、空间、最优，再把 BFS、DFS、IDS、UCS、Greedy 与 A* 放回各自条件。 |
+| [局部搜索与最优化](/posts/local-search-optimization-notes/local-search-optimization-notes/#快速复习) | 爬山法只看严格改善，退火按温度接受较差移动，束搜索与遗传算法用多候选换取探索。 |
+| [Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/#alpha-beta-考场速查) | MAX 更新下界 $\alpha$、MIN 更新上界 $\beta$，遇到 $\alpha\ge\beta$ 才能停止余下兄弟。 |
+| [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/#快速复习) | 先把自然语言写成联结词与子句，再检查模型、语义后承和归结反驳。 |
+| [贝叶斯与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/#快速复习) | 先固定条件与分母，再比较先验乘似然得到的后验或未归一化分数。 |
+| [决策树、熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/#快速复习) | 不纯度是父节点目标，加权子节点不纯度是代价，两者之差才是信息增益。 |
+| [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/#快速复习) | 先统一尺度再算距离、排序、选最近 $k$ 个并投票，同时说明并列规则。 |
+| [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/#快速复习) | 每层先做仿射变换再做激活；非线性隐藏层才使多层网络突破线性边界。 |
+| [图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#快速复习) | 行为测试不等于理解；SOAR 是认知架构、CYC 是常识知识库，反应式智能体有明确适用边界。 |
+
+### 博弈论与多智能体决策
+
+| 30 秒速览入口 | 用一句话回忆 |
+| --- | --- |
+| [从效用到纳什均衡](/posts/game-theory-utility-nash-equilibrium/game-theory-utility-nash-equilibrium/#快速复习) | NE 检查给定他人策略时的单边偏离，不自动保证总收益最大或帕累托有效。 |
+| [策略式博弈、支配与 NE](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/#进阶专题与快速复习) | 收益对按玩家顺序读，严格支配处处严格更差，弱支配删除可能依赖顺序。 |
+| [最佳回应对应关系与均衡区间](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/#快速复习) | 把最佳回应写成集合值对应，再同时检查纯策略、内部混合与边界均衡。 |
+| [混合策略与拍卖基础](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/#进阶阅读与快速复习) | 无差异方程让混合者支持内的行动并列最优；一价付报价、二价付最高落败报价。 |
+| [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/#快速复习) | 先写获胜概率与期望支付，再把失败后的延续价值作为当前报价的机会成本。 |
+| [博弈树与逆向归纳基础](/posts/game-theory-extensive-form-backward-induction/game-theory-extensive-form-backward-induction/#进阶专题与快速复习) | 完整策略必须指定路径外的行动，逆向归纳从最后一步向前比较收益。 |
+| [完整策略、SPE 与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#常见误区与快速复习) | NE 可能依赖路径外的不可信威胁，SPE 要求每个适当子博弈都满足 NE。 |
+| [Shapley 值与 Banzhaf 指数](/posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf/#一页计算卡) | Shapley 平均排列边际贡献，Banzhaf 等权平均前驱子集；先列联盟再判关键成员。 |
+| [联盟稳定性与投票权力](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/#快速复习) | Core 要求所有联盟都不能严格改善，swing 与 pivotal 计数回答不同权力口径。 |
+| [谈判、公平与纳什议价](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/#快速复习) | Pareto 看共同改进，无羡慕看各人自己的比较，Nash 议价最大化相对破裂点的增益乘积。 |
+| [连续谈判与约束优化](/posts/continuous-negotiation-pareto-constrained-optimization/continuous-negotiation-pareto-constrained-optimization/#快速复习) | 先求效用空间可行域和帕累托前沿，再在明确目标与约束下优化。 |
+| [投票机制与社会选择](/posts/voting-social-choice-theory/voting-social-choice-theory/#快速复习) | Plurality 数第一名，Copeland 看两两胜负，Borda 累加名次分；先检查总分与固定破平。 |
+
+### Pure NE、Pareto efficiency 与 SPE
+
+| concept | object being tested | key question |
+| --- | --- | --- |
+| Pure NE | strategy profile | 固定其他人策略后，单个玩家能否通过偏离严格改善？ |
+| Pareto efficiency | outcome allocation | 能否在不损害任何人的前提下让至少一人严格改善？ |
+| SPE | extensive-form strategy profile | 完整策略在每个适当子博弈上的限制是否都是 NE？ |
+
+这三张表分别检查策略稳定性、结果效率和动态一致性。一个结果可以是 NE 却不帕累托有效；也可以是 SPE 却不符合某个外部公平标准。先确定被检查的对象，再选择对应判据。
+
 ## 路径 A：人工智能基础
 
 这条路径从状态、搜索与优化开始，再转向逻辑、概率和分类方法。
@@ -31,6 +76,7 @@ date: 2026-12-06 11:20:00
 6. [决策树、信息熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/)：不纯度、信息增益、CART 与泛化边界。
 7. [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/)：距离度量、投票、LOOCV、维度与检索复杂度。
 8. [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/)：线性边界、XOR、激活函数与逐层计算。
+9. [从图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/)：图灵测试、中文屋、SOAR、CYC、反射式与反应式智能体。
 
 ## 路径 B：博弈论与多智能体决策
 

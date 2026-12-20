@@ -18,6 +18,8 @@ tags:
 
 <!-- more -->
 
+> **计算流程：** distance → sort → nearest k → vote（先固定距离、特征尺度、k 与并列规则）。
+
 ## 训练阶段只保存什么
 
 k 近邻（k-nearest neighbours，k-NN）属于实例学习（instance-based learning）。普通 k-NN 没有像感知机那样的参数拟合过程，常被称为惰性学习（lazy learning）：训练阶段主要保存训练样本，或建立便于查找的索引；主要计算发生在查询时。

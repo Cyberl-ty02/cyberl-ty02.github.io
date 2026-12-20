@@ -356,6 +356,10 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
     "路径 A：人工智能基础",
   ],
   [
+    "public/knowledge/index.html",
+    "考试速览",
+  ],
+  [
     "public/posts/hello-world/hello-world/index.html",
     "2026 年 12 月内容结构更新",
   ],
@@ -378,6 +382,22 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
   [
     "public/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/index.html",
     "proofs/CyberlProofs/SearchComplexity.lean",
+  ],
+  [
+    "public/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/index.html",
+    "proofs/CyberlProofs/SocialChoice.lean",
+  ],
+  [
+    "public/posts/voting-social-choice-theory/voting-social-choice-theory/index.html",
+    "proofs/CyberlProofs/SocialChoice.lean",
+  ],
+  [
+    "public/posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf/index.html",
+    "proofs/CyberlProofs/SocialChoice.lean",
+  ],
+  [
+    "public/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/index.html",
+    "SOAR",
   ],
 ];
 

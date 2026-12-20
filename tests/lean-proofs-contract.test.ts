@@ -79,6 +79,16 @@ describe("Lean proof maintenance contract", () => {
     expect(names).toContain("CyberlProofs.SearchComplexity.idsByRoundsEqLayers");
     expect(names).toContain("CyberlProofs.SearchComplexity.ceilDivLeIff");
     expect(names).toContain("CyberlProofs.SearchComplexity.bfsFrontierStorageBoundary");
+    expect(names).toContain("CyberlProofs.SocialChoice.twoSumOneTo");
+    expect(names).toContain("CyberlProofs.SocialChoice.bordaFourTotal");
+    expect(names).toContain("CyberlProofs.SocialChoice.envyFreeFourSix");
+    expect(names).toContain("CyberlProofs.SocialChoice.dBeatsA");
+    expect(names).toContain("CyberlProofs.SocialChoice.noCondorcetWinner");
+    expect(names).toContain("CyberlProofs.SocialChoice.consensusHasCondorcetWinner");
+    expect(names).toContain("CyberlProofs.SocialChoice.swingCountA");
+    expect(names).toContain("CyberlProofs.SocialChoice.shapleyNumeratorA");
+    expect(names).toContain("CyberlProofs.SocialChoice.banzhafNumeratorA");
+    expect(names).toContain("CyberlProofs.SocialChoice.pivotalCountA");
   });
 
   test("accepts only reviewed kernel axioms in the audit report", () => {
@@ -165,5 +175,35 @@ describe("Lean proof maintenance contract", () => {
     )).text();
     expect(searchArticle).toContain("proofs/CyberlProofs/SearchComplexity.lean");
     expect(searchArticle).toContain("不等同于对 TypeScript 实现所有输入的完整验证");
+
+    const negotiationArticle = await Bun.file(path.join(
+      repositoryRoot,
+      "source", "_posts", "negotiation-fairness-bargaining",
+      "negotiation-fairness-bargaining.md",
+    )).text();
+    expect(negotiationArticle).toContain("proofs/CyberlProofs/SocialChoice.lean");
+    expect(negotiationArticle).toContain("Lean 有限检查不等同于把所有议价模型都形式化");
+
+    const votingArticle = await Bun.file(path.join(
+      repositoryRoot,
+      "source", "_posts", "voting-social-choice-theory",
+      "voting-social-choice-theory.md",
+    )).text();
+    expect(votingArticle).toContain("proofs/CyberlProofs/SocialChoice.lean");
+    expect(votingArticle).toContain("bordaFourTotal");
+    expect(votingArticle).toContain("noCondorcetWinner");
+
+    const cooperativeArticle = await Bun.file(path.join(
+      repositoryRoot,
+      "source", "_posts", "cooperative-games-shapley-banzhaf",
+      "cooperative-games-shapley-banzhaf.md",
+    )).text();
+    expect(cooperativeArticle).toContain("proofs/CyberlProofs/SocialChoice.lean");
+    expect(cooperativeArticle).toContain("shapleyNumeratorA");
+
+    const checkProofsSource = await Bun.file(path.join(
+      repositoryRoot, "tools", "check-proofs.ts",
+    )).text();
+    expect(checkProofsSource).toContain("CyberlProofs.SocialChoice:olean");
   });
 });

@@ -18,6 +18,8 @@ tags:
 
 <!-- more -->
 
+> **计算流程：** parent impurity → weighted child impurity → information gain（先算子节点，再按样本比例汇总）。
+
 ## 决策树在递归地做什么
 
 分类决策树（decision tree）从整个训练集出发，选择一个特征把样本送到互斥的子节点，并在子节点重复同一过程。停止后，叶节点根据落入其中的训练标签给出预测。

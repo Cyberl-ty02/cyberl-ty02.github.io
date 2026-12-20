@@ -125,8 +125,11 @@ describe("IA models stay tied to the published original examples", () => {
   });
 
   test("computes every rule from the three public profiles, preserving raw ties before fixed-order selection", () => {
-    const publicProfiles: VotingProfile[] = tables(votingPost).filter(table => table[0]![0] === "人数").map(table =>
-      table.slice(1).map(row => [Number(row[0]), row[1]!.match(/[ABC]/g)!] as const));
+    const publicProfiles: VotingProfile[] = tables(votingPost)
+      .filter(table => table[0]![0] === "人数" &&
+        table.slice(1).every(row => (row[1]?.match(/[A-D]/g) ?? []).length === 3))
+      .map(table =>
+        table.slice(1).map(row => [Number(row[0]), row[1]!.match(/[ABC]/g)!] as const));
     expect<readonly VotingProfile[]>(votingProfiles.map(profile => profile.groups)).toEqual(publicProfiles);
     const expected = [
       { plurality: [5, 4, 3], copeland: [-2, 2, 0], borda: [22, 28, 22], winners: ["A", "B", "B"], condorcet: "B" },

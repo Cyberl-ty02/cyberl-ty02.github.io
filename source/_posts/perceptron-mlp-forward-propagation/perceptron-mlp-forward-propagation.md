@@ -19,6 +19,8 @@ tags:
 
 <!-- more -->
 
+> **计算流程：** weighted sum → activation → update；多层网络中则是 layer input → affine transform → activation → next layer。
+
 ## 人工神经元在计算什么
 
 给定输入向量 $x\in\mathbb R^d$、权重 $w\in\mathbb R^d$ 和偏置（bias）$b\in\mathbb R$，人工神经元的加权和（weighted sum）为

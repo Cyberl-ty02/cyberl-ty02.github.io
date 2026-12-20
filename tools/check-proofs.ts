@@ -625,10 +625,15 @@ async function main(): Promise<void> {
 
   await runRequired(
     lake,
-    ["build", "CyberlProofs.Logic:olean", "CyberlProofs.SearchComplexity:olean"],
+    [
+      "build",
+      "CyberlProofs.Logic:olean",
+      "CyberlProofs.SearchComplexity:olean",
+      "CyberlProofs.SocialChoice:olean",
+    ],
     proofsRoot,
     180_000,
-    "`lake build CyberlProofs.Logic:olean CyberlProofs.SearchComplexity:olean`",
+    "`lake build CyberlProofs.Logic:olean CyberlProofs.SearchComplexity:olean CyberlProofs.SocialChoice:olean`",
   );
   await runRequired(
     lake,

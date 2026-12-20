@@ -1,7 +1,7 @@
 # LFVP 1.0 Lean proofs
 
-`proofs/` is an offline mathematical assurance layer for selected logic and
-uniform search-tree statements. TypeScript and Bun remain responsible for the
+`proofs/` is an offline mathematical assurance layer for selected logic,
+uniform search-tree, and social-choice statements. TypeScript and Bun remain responsible for the
 website runtime, teaching models, Hexo plugins, tests, and builds. Lean 4 is
 not a browser dependency, and ordinary `bun run check` and `bun run build` do
 not invoke Lean.
@@ -34,6 +34,9 @@ and temporary Lean output are build artifacts and remain outside Git and
   and their kernel axiom dependencies.
 - `CyberlProofs/SearchComplexity.lean`: uniform-tree node counts, IDS counting,
   budget arithmetic, and frontier boundary cases.
+- `CyberlProofs/SocialChoice.lean`: Borda total identities, finite single-pie
+  allocations and envy-free cases, four-candidate pairwise majority, weighted
+  majority swings, and Shapley/Banzhaf enumerations for the published cases.
 - `ProofAudit.lean`: `#print axioms` checks for every public theorem.
 - `ProofsReference.lean`: executable Lean reference model for four Boolean
   truth rows and five exact integer complexity cases.
@@ -58,6 +61,19 @@ identity at `b = 1`, equivalence between ceiling division and a time budget, and
 the `m = d` boundary for BFS frontier generation and storage. These statements
 apply to the uniform-tree counting model declared in the article. They do not
 formalize arbitrary graph search, weighted search, A*, or real memory use.
+
+The social-choice module proves the general doubled Borda identity
+`2 * (1 + ... + n) = n * (n + 1)` and the four-candidate `6 * 10 = 60` case.
+It checks finite tenths-scaled single-pie allocations and envy-free cases,
+including equal split, a successful unequal proposal with an unused gap, and
+failure profiles. It also checks a three-ballot, four-candidate majority cycle,
+the six pairwise edges, absence of a Condorcet winner, and a consensus-profile
+control that does have one. It checks the winning-coalition and swing counts for
+`[8;5,3,2,1]`, the three-player Shapley/Banzhaf numerators
+`(49,34,25)` and `(33,23,17)`, and the pivotal counts `(14,6,2,2)` over all
+24 four-player permutations. These are finite checks of the declared models,
+not proofs of every possible preference profile, every negotiation strategy
+space, or every TypeScript implementation path.
 
 `bun run check:proofs` also compares the Lean-generated reference JSON with the
 TypeScript teaching models. That is a finite independent reference comparison,
@@ -86,7 +102,7 @@ not a proof that the TypeScript functions are equivalent for every input.
 From `proofs/` with the official Lean 4.37.1 toolchain on `PATH`:
 
 ```bash
-lake build CyberlProofs.Logic:olean CyberlProofs.SearchComplexity:olean
+lake build CyberlProofs.Logic:olean CyberlProofs.SearchComplexity:olean CyberlProofs.SocialChoice:olean
 lake env lean -DwarningAsError=true -DautoImplicit=false ProofAudit.lean
 lake env lean --run ProofsReference.lean
 ```
@@ -97,6 +113,6 @@ package, runs its axiom audit, and executes `bun run check:proofs`.
 ## Rollback
 
 Remove `proofs/`, `tools/check-proofs.ts`, the `check:proofs` script, the
-independent proof workflow, and the verification paragraphs in the two linked
+independent proof workflow, and the verification paragraphs in the linked
 articles. No runtime resource, Hexo plugin, comment backend, or Pages deployment
 setting needs to change.

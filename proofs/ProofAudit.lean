@@ -1,5 +1,6 @@
 import CyberlProofs.Logic
 import CyberlProofs.SearchComplexity
+import CyberlProofs.SocialChoice
 
 #print axioms CyberlProofs.Logic.modusPonens
 #print axioms CyberlProofs.Logic.modusTollens
@@ -32,3 +33,41 @@ import CyberlProofs.SearchComplexity
 #print axioms CyberlProofs.SearchComplexity.ceilDivLeIff
 #print axioms CyberlProofs.SearchComplexity.bfsFrontierGeneratedBoundary
 #print axioms CyberlProofs.SearchComplexity.bfsFrontierStorageBoundary
+#print axioms CyberlProofs.SocialChoice.twoSumOneTo
+#print axioms CyberlProofs.SocialChoice.bordaFourTotal
+#print axioms CyberlProofs.SocialChoice.allocationZeroZero
+#print axioms CyberlProofs.SocialChoice.allocationHalfHalf
+#print axioms CyberlProofs.SocialChoice.allocationFourSix
+#print axioms CyberlProofs.SocialChoice.allocationSixFour
+#print axioms CyberlProofs.SocialChoice.notEnvyFreeZeroZero
+#print axioms CyberlProofs.SocialChoice.envyFreeHalfHalf
+#print axioms CyberlProofs.SocialChoice.envyFreeFourSix
+#print axioms CyberlProofs.SocialChoice.envyFreeSixFour
+#print axioms CyberlProofs.SocialChoice.notEnvyFreeFourFour
+#print axioms CyberlProofs.SocialChoice.aBeatsB
+#print axioms CyberlProofs.SocialChoice.bBeatsC
+#print axioms CyberlProofs.SocialChoice.cBeatsA
+#print axioms CyberlProofs.SocialChoice.dBeatsA
+#print axioms CyberlProofs.SocialChoice.bBeatsD
+#print axioms CyberlProofs.SocialChoice.cBeatsD
+#print axioms CyberlProofs.SocialChoice.majorityCycle
+#print axioms CyberlProofs.SocialChoice.noCondorcetWinner
+#print axioms CyberlProofs.SocialChoice.consensusHasCondorcetWinner
+#print axioms CyberlProofs.SocialChoice.winningCoalitionCountValue
+#print axioms CyberlProofs.SocialChoice.swingCountA
+#print axioms CyberlProofs.SocialChoice.swingCountB
+#print axioms CyberlProofs.SocialChoice.swingCountC
+#print axioms CyberlProofs.SocialChoice.swingCountD
+#print axioms CyberlProofs.SocialChoice.shapleyNumeratorA
+#print axioms CyberlProofs.SocialChoice.shapleyNumeratorB
+#print axioms CyberlProofs.SocialChoice.shapleyNumeratorC
+#print axioms CyberlProofs.SocialChoice.banzhafNumeratorA
+#print axioms CyberlProofs.SocialChoice.banzhafNumeratorB
+#print axioms CyberlProofs.SocialChoice.banzhafNumeratorC
+#print axioms CyberlProofs.SocialChoice.shapleyTotalEfficient
+#print axioms CyberlProofs.SocialChoice.banzhafTotalNotEfficient
+#print axioms CyberlProofs.SocialChoice.pivotalCountA
+#print axioms CyberlProofs.SocialChoice.pivotalCountB
+#print axioms CyberlProofs.SocialChoice.pivotalCountC
+#print axioms CyberlProofs.SocialChoice.pivotalCountD
+#print axioms CyberlProofs.SocialChoice.pivotalTotal
