@@ -147,6 +147,13 @@ $$
 
 </details>
 
+<details>
+<summary>纳什均衡与帕累托效率分别检查什么？</summary>
+
+纳什均衡检查给定其他人策略时，任何单个玩家能否通过偏离严格改善；帕累托效率检查一个结果能否在不使任何人变差的情况下让至少一人变好。前者是策略稳定性，后者是结果效率，两者没有自动的蕴含关系。
+
+</details>
+
 ## 延伸阅读
 
 - [策略式博弈、支配与纳什均衡](https://ocw.mit.edu/courses/14-16-strategy-and-information-spring-2016/resources/mit14_16s16_strategy/)：核对定义与混合策略扩展。

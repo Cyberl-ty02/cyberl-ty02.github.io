@@ -188,6 +188,13 @@ $$
 
 </details>
 
+<details>
+<summary>Core 允许等号和零收益吗？边界解是否必须排除？</summary>
+
+Core 使用 $x(S)\ge v(S)$，等号满足联盟理性，并不构成阻挡；零收益也可能是稳定分配的一部分，只要没有任何联盟能严格改善。必要成员博弈中的 $(t,1-t,0)$ 就说明：非必要成员拿 0 收益仍可在 Core 内，Core 本身不要求平均分配。
+
+</details>
+
 ## 延伸阅读
 
 - [合作博弈公开讲义](https://ocw.mit.edu/courses/14-16-strategy-and-information-spring-2016/resources/mit14_16s16_cooperative/)介绍 TU 博弈、Core 和 Shapley 值。
