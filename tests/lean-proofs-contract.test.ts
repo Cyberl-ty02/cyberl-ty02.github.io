@@ -128,7 +128,9 @@ describe("Lean proof maintenance contract", () => {
     expect(workflow).toContain(
       "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4",
     );
-    expect(workflow).toContain("$RUNNER_TEMP/elan/elan-init");
+    expect(workflow).toContain(
+      "\"$RUNNER_TEMP/elan/elan-init\" -y --default-toolchain none --no-modify-path",
+    );
     expect(workflow).not.toContain("leanprover/lean-action@");
     expect(workflow).toContain("lean --version");
     expect(workflow).toContain("lake --version");

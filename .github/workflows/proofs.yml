@@ -38,7 +38,7 @@ jobs:
             "$archive" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/elan"
           tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP/elan"
-          "$RUNNER_TEMP/elan/elan-init" --yes --default-toolchain none --no-modify-path
+          "$RUNNER_TEMP/elan/elan-init" -y --default-toolchain none --no-modify-path
           printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Verify pinned Lean toolchain
