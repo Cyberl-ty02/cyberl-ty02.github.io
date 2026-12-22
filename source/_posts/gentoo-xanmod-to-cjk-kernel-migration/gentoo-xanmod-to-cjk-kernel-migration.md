@@ -23,7 +23,7 @@ tags:
 
 当前 `/boot` 与模块树只保留 `7.3.10` 有效启动项；`7.3.8`、`7.2.14` 和更早版本都是历史阶段，已不再具备对应菜单或模块回退。普通 Btrfs 快照不包含独立 HOME、ESP 和内核文件，也不能当作可启动内核回退。下次内核更新仍应先保留可启动回退项或准备 LiveCD，等新版本真实启动后再清理旧文件。
 
-文中的 `doas` 命令保留当时写法；当前 PC 的标准权限入口已经切换为 sudo-rs，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)。
+文中的 `doas` 命令保留当时写法；当前 PC 的标准权限入口已经切换为 sudo-rs，OpenDoas 已移除，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)。
 
 较早的 Btrfs 与 rEFInd 救援过程见：[Gentoo 在 Btrfs 与 rEFInd 环境下的启动修复记录](/posts/gentoo-refind-btrfs-rescue/gentoo-refind-btrfs-rescue/)。本文从系统已经稳定可启动的状态继续，重点记录换内核时如何保留回退路径并验证外围模块。
 

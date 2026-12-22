@@ -18,7 +18,7 @@ tags:
 全新安装从[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)开始。本文记录 glibc 到 musl 的验证过程、兼容方案和重编结果。已有 glibc 系统迁移需要独立目标根。
 
 > **当前维护状态（2026-12-22）**
-> musl／LLVM／OpenRC 是配置仓库 `gentoo_setting/pc/` 的默认 PC 方案。当前真机基线为 XanMod `7.3.10-musl-x64v3`、LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与 sudo-rs 0.2.16；OpenDoas、util-linux `su` 和 Polkit 按恢复与桌面职责保留。
+> musl／LLVM／OpenRC 是配置仓库 `gentoo_setting/pc/` 的默认 PC 方案。当前真机基线为 XanMod `7.3.10-musl-x64v3`、LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与 sudo-rs 0.2.16；OpenDoas 已移除，当前仅以 sudo-rs 作为日常密码提权入口，util-linux `su` 与 Polkit 保留用于恢复和桌面认证。
 > 下文保留迁移过程、历史故障与验证边界。版本和具体验收会继续变化，最新运行状态以 PC README、当前配方和硬件为准。
 
 ## 这套配置最后会得到什么

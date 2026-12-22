@@ -35,7 +35,7 @@ Gentoo WSL 主要作为开发环境
 
 当时为了降低启动链、Secure Boot、NVIDIA 与桌面环境同时排错的成本，曾选择 **保留 Windows，Linux 工作尽量放到 WSL 中完成**。后续已经恢复实体 Gentoo，Gentoo WSL 也已卸载，因此以下取舍只用于理解当时的故障背景。本文保留的历史命令和故障结论没有在当前 WSL 环境复现。
 
-以下命令保留当时使用 OpenDoas 的记录。2026-12-22 实体 musl PC 已验证标准 sudo-rs；WSL 尚未重新安装验收。复用命令时应按目标系统的权限工具、参数和实际策略判断，可参考[配置文件备份](/posts/dotfiles-backup/dotfiles-backup/)中的权限管理章节。
+以下命令保留当时使用 OpenDoas 的记录。2026-12-22 实体 musl PC 已验证标准 sudo-rs 并移除 OpenDoas；当前 WSL 配置也已统一改用 sudo-rs，但尚未重新安装验收。复用命令时应按目标系统的权限工具、参数和实际策略判断，可参考[配置文件备份](/posts/dotfiles-backup/dotfiles-backup/)中的权限管理章节。
 
 ## 最初的 Gentoo 真机路线
 

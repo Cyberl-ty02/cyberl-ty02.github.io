@@ -15,7 +15,7 @@ tags:
 
 ## 简介
 
-这篇指南保留 Gentoo AMD64 的 glibc 兼容安装路线，使用 LLVM、OpenRC、Btrfs 和 rEFInd，步骤按原实体机的安装经验整理。当前实体 PC 的正式默认方案已是 musl/LLVM，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；本篇的 `doas`、GNU Emacs 和独立 Portage 说明属于 glibc 路线，不与当前 musl PC 的 sudo-rs、私有 glibc 运行库或补丁混用。新装 glibc 请保留本篇所选 stage3 的 Portage 配置。
+这篇指南保留 Gentoo AMD64 的 glibc 兼容安装路线，使用 LLVM、OpenRC、Btrfs 和 rEFInd，步骤按原实体机的安装经验整理。当前实体 PC 的正式默认方案已是 musl/LLVM，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；本篇的 GNU Emacs 和独立 Portage 说明属于 glibc 路线，不与当前 musl PC 的私有 glibc 运行库或补丁混用。PC 与 WSL 已统一采用 sudo-rs；本篇也改为同一套 `sudo`／`sudo-rs` 提权方案，glibc 与 WSL 路线尚未重新实机验收。新装 glibc 请保留本篇所选 stage3 的 Portage 配置。
 
 分区和格式化前，用 `lsblk -f` 与 `findmnt` 核对实际设备。双系统应保留 Windows 与其已有 ESP。命令中的设备、账户、UUID 和内核版本须按目标机器填写。
 
@@ -200,7 +200,7 @@ ls -ld /mnt/gentoo/{etc,usr,var}
 
 ### 可选：在 LiveCD 中保存公共配置
 
-全新 glibc stage3 已自带 Portage 基础，可直接进入 chroot。需要本文后面的 doas、Zsh 或 Doom 模板时，再把公共配置克隆到目标根：
+全新 glibc stage3 已自带 Portage 基础，可直接进入 chroot。需要本文后面的 Zsh 或 Doom 模板时，再把公共配置克隆到目标根：
 
 ```bash
 mountpoint -q /mnt/gentoo &&
@@ -650,7 +650,7 @@ sonic-desktop-interface / sonic-win     替换对应 Plasma 桌面核心
 
 遇到 SonicDE 编译期 libinput target 问题时，可参考：[Gentoo SonicDE + XLibre 编译失败：追踪 kcm_mouse 缺失的 xorg-libinput 依赖](/posts/gentoo-sonicde-xlibre-libinput-build-fix/gentoo-sonicde-xlibre-libinput-build-fix/)。该修复已进入 overlay，不应在新版本中重复保留旧 user patch。
 
-### 配置用户、doas 与桌面登录
+### 配置用户、sudo-rs 与桌面登录
 
 创建普通用户并加入需要的组。用户名和组应按本机设备权限调整：
 
@@ -668,14 +668,30 @@ else
 fi
 ```
 
-安装并配置 `doas`：
+安装适用于 glibc 与 WSL 路线的 `sudo-rs`，同时保留 util-linux 独立的 `su` 恢复入口。先按目标 stage3 核对 `app-admin/sudo-rs` 的 `~amd64` 关键字及 `system-names -su -debug` USE，再预演并安装：
 
 ```bash
-emerge --ask app-admin/doas
-install -m 0600 /root/dotfiles/doas_dot_conf /etc/doas.conf
+emerge --pretend --verbose --autounmask=n app-admin/sudo-rs
+emerge --ask --autounmask=n app-admin/sudo-rs
 ```
 
-公开 `doas_dot_conf` 可能含匿名模板账户规则，复制后必须按目标机器审核并修改。也可以只保留更通用的 wheel 规则，再逐项增加最小权限。
+保留配方提供的 `/etc/sudoers-rs` 和 PAM 入口；本地策略放在 root 所有的独立片段中，例如：
+
+```sudoers
+Defaults timestamp_timeout=5
+Defaults timestamp_type=ppid
+Defaults use_pty
+%wheel ALL=(root) ALL
+```
+
+写入 `/etc/sudoers.d/20-local-policy` 后设为 root:root、0440，并检查完整策略：
+
+```bash
+visudo -c -f /etc/sudoers-rs
+stat -c '%U:%G %a' /etc/sudoers.d/20-local-policy
+```
+
+公共仓库中的旧 `doas_dot_conf` 已移出当前树，只保留在 Git 历史里，不再作为新机或 WSL 的配置入口。当前 PC、WSL 与 glibc 文档统一使用 sudo-rs；WSL 与 glibc 路线尚未重新实机验收。
 
 当前桌面使用 `sonicde-base/sonic-login-manager`，不再以 SDDM 或从 TTY 手工运行 SDDM 作为正常启动方式。Sonic Login Manager 自带 OpenRC 服务；该 OpenRC 服务可保留 `provide xdm display-manager`，且只启用 Sonic 登录器。不要无条件恢复旧版“删除 provide”的补丁；先检查其他登录器是否同时提供相同服务，再按现行配方和实际冲突处理。
 
@@ -790,9 +806,9 @@ rc-update add clamd default
 首次真实启动应在完成 Gentoo 启动并联网后进行：
 
 ```bash
-doas rc-service freshclam start
-doas rc-service clamd start
-doas rc-service clamd status
+sudo rc-service freshclam start
+sudo rc-service clamd start
+sudo rc-service clamd status
 clamdscan --ping=3
 ```
 
@@ -1084,7 +1100,7 @@ desktop_user=$(id -un)
 desktop_group=$(id -gn)
 desktop_home=$(getent passwd "$desktop_user" | cut -d: -f6)
 test "$(id -u)" -ne 0 && test -d "$desktop_home" || exit 1
-doas install -o "$desktop_user" -g "$desktop_group" -m 0644 \
+sudo install -o "$desktop_user" -g "$desktop_group" -m 0644 \
   /root/dotfiles/dot_zimrc "$desktop_home/.zimrc"
 zimfw install
 ```

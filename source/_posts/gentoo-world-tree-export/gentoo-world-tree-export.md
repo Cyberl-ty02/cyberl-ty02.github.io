@@ -16,7 +16,7 @@ tags:
 Gentoo 的 `/var/lib/portage/world` 记录用户明确选择的包或 set，不是已安装依赖的完整快照。早期版本的本文只演示把整个 world 文件交给 `xargs emerge`；当前 dotfiles 已增加按角色拆分的清单，这更适合新系统分阶段恢复。
 
 > **历史快照说明（2026-10-13；2026-12-22 标注）**
-> 当时 glibc 真机 world 与公开的 `gentoo_setting/pc/world_packages.txt` 逐行一致，共 92 项；这个数字只是历史核查快照。当前 PC 的直接选择仍以 [`pc/world_packages.txt`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/world_packages.txt) 为准，但权限入口已由 doas 切换为 sudo-rs，编辑器已由 GNU Emacs 切换为 Neomacs。Windows 已完成 Neomacs 与 Doom 部署，Neovim 过渡配置已删除。
+> 当时 glibc 真机 world 与公开的 `gentoo_setting/pc/world_packages.txt` 逐行一致，共 92 项；这个数字只是历史核查快照。当前 PC 的直接选择仍以 [`pc/world_packages.txt`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/world_packages.txt) 为准，OpenDoas 已移除，权限入口仅由 sudo-rs 承担（util-linux `su` 与 Polkit 保留用于恢复和桌面认证），编辑器已由 GNU Emacs 切换为 Neomacs。Windows 已完成 Neomacs 与 Doom 部署，Neovim 过渡配置已删除。
 >
 > 仓库中的 WSL world 与共享 manifests 保留作独立重建输入，当前实体 PC 不直接接管这些文件，也不表示 WSL 已在当前机器重新安装。旧 glibc 阶段与现行 musl 阶段的差异，见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)与[Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)。
 
@@ -110,7 +110,7 @@ comm -3 /tmp/gentoo-live-world.txt /tmp/gentoo-repo-world.txt
 gentoo_setting/scripts/verify.sh pc
 ```
 
-它会检查清单排序、atom 语法、shell/JSON 配置、doas 语法和 chezmoi dry run；在可读取真机 world 时还会报告是否与 PC 清单不同。
+它会检查清单排序、atom 语法、shell/JSON 配置、PC 清单不含 OpenDoas 且包含 sudo-rs，并运行 chezmoi dry run；在可读取真机 world 时还会报告是否与 PC 清单不同。
 
 ## 参考
 

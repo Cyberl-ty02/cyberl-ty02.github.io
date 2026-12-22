@@ -17,7 +17,7 @@ tags:
 
 > **历史迁移状态（2026-10-13；2026-12-22 标注）**
 > 本文记录 2026-10-13 迁移到 SonicDE 6.7.5 时的现场快照；当时使用 Qt 6.11.2、OpenRC 与 XLibre/X11，Sonic Login Manager 已加入 `default` runlevel。当前 PC 已升级到 SonicDE 6.8.2／Qt 6.12.1，并继续使用后续内核、sudo-rs 与 SonicDE 补丁；现行入口见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)和配置仓库 PC README。
-> 下文保留当时的 `doas` 写法与版本号，用于解释迁移选择；当前 PC 的标准 `sudo` 已由 sudo-rs 接管，不能把历史免密规则或旧版本号照搬到新机。
+> 下文保留当时的 `doas` 写法与版本号，用于解释迁移选择；当前 PC 的标准 `sudo` 已由 sudo-rs 接管，OpenDoas 已移除，不能把历史免密规则或旧版本号照搬到新机。
 
 对应的 Portage、Portal、登录管理器补丁和软件清单保存在 [dotfiles 的 Gentoo PC 目录](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。本文解释选择与边界，不建议整目录照搬。
 

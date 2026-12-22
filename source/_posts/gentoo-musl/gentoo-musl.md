@@ -823,7 +823,7 @@ sudo -n /usr/bin/id -u  # 清除缓存后应拒绝
 
 长时间的受控维护可以一次认证后运行完整任务，不会在任务进行到五分钟时被中途终止；任务结束后，新的非交互调用仍需重新认证。2026-12-22 的实机测试中，已认证任务运行约 325 秒并完成 `app-text/tree-2.2.1` 源码重装，结束后的 `sudo -n` 调用返回需要认证。不同 Codex 工具进程可能具有不同父进程；不要把这一机制理解为跨所有终端自动共享授权或永久免密。
 
-OpenDoas 可暂作过渡恢复工具，仅在独立 `su` 和标准 sudo 验收后再评估卸载。若安装 doas，先审查公开 `doas_dot_conf` 中的匿名模板及旧免密规则。当前 sudo 策略不迁入这些旧免密权限。PC 的状态、恢复边界和 Codex 长任务授权方式见[配置文件备份](/posts/dotfiles-backup/dotfiles-backup/)及[配置仓库 PC 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。WSL 与 glibc 安装环境仍需分别验收。
+在 sudo-rs、PAM 与独立 `su` 验收通过后，实体 PC 已按单独批准移除 `app-admin/doas`，并确认 `/usr/bin/doas`、`/etc/doas.conf`、`/etc/pam.d/doas` 与 world 条目均已消失。当前 PC 仅以 sudo-rs 作为日常密码提权入口，util-linux `su` 与 Polkit 保留用于恢复和桌面认证；卸载前已保存 root 私有回退包。旧公开 `doas_dot_conf` 已移出当前树，只保留在 Git 历史中，其中历史免密规则不迁入 sudoers。PC 的状态、恢复边界和 Codex 长任务授权方式见[配置文件备份](/posts/dotfiles-backup/dotfiles-backup/)及[配置仓库 PC 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。WSL 与 glibc 配置也已统一改用 `app-admin/sudo-rs` 与标准 `sudo`，但尚未在这两条路线重新实机验收；旧 doas 模板只保留作历史参考。
 
 当前桌面使用 `sonicde-base/sonic-login-manager`，不再以 SDDM 或从 TTY 手工运行 SDDM 作为正常启动方式。Sonic Login Manager 自带 OpenRC 服务；当前实机的服务保留 `provide xdm display-manager`，且只启用 Sonic 登录器。不要无条件恢复旧版“删除 provide”的补丁；先检查其他登录器是否同时提供相同服务，再按现行配方和实际冲突处理。musl 的 POSIX 类型头文件补丁是另一问题，见对应补丁组。
 

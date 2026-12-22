@@ -13,7 +13,7 @@ tags:
 
 ---
 
-本文的旧集群使用 glibc locale，文中的 `doas` 命令也保留当时的 glibc 环境写法。musl 新机的时区、locale 与 PostgreSQL ICU 选择见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；当前 PC 的标准权限入口为 sudo-rs，跨 libc 迁移采用逻辑导入导出。
+本文的旧集群使用 glibc locale，文中的 `doas` 命令也保留当时的 glibc 环境写法。musl 新机的时区、locale 与 PostgreSQL ICU 选择见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；当前 PC 的标准权限入口为 sudo-rs，OpenDoas 已移除，跨 libc 迁移采用逻辑导入导出。
 
 这篇文章整理 Gentoo OpenRC 环境中的三项相关配置：用 chrony 同步多组时间源、绕过 KDE 日期时间模块手工切换时区，以及初始化 PostgreSQL 18 并收紧本机认证。
 

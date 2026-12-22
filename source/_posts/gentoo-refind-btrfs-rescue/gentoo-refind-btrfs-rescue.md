@@ -26,7 +26,7 @@ tags:
 全新安装参见两篇独立指南。下面保留原救援经过；当前 musl 实机以显式菜单配对内核与 initramfs，升级时应先核对实际入口。[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/) · [Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)
 
 > **历史范围（2026-12-22 标注）**
-> 本文的故障现场和 `doas` 命令来自早期启动链调整。当前 musl PC 运行 XanMod `7.3.10-musl-x64v3`，Secure Boot 与模块强制验签生效，标准权限入口为 sudo-rs。菜单、ESP 权限和 shim/rEFInd 信任链的检查思路仍适用，但旧内核版本、旧菜单和旧权限写法不能直接复用。
+> 本文的故障现场和 `doas` 命令来自早期启动链调整。当前 musl PC 运行 XanMod `7.3.10-musl-x64v3`，Secure Boot 与模块强制验签生效，标准权限入口为 sudo-rs，OpenDoas 已移除。菜单、ESP 权限和 shim/rEFInd 信任链的检查思路仍适用，但旧内核版本、旧菜单和旧权限写法不能直接复用。
 
 ## 故障定位
 
