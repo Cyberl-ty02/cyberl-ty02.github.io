@@ -425,14 +425,14 @@ $\square$ 是空子句：没有任何文字能够使这个析取为真。因此�
 </details>
 
 <details>
-<summary>$\neg(P\Rightarrow Q)$ 等价于什么？</summary>
+<summary>¬(P ⇒ Q) 等价于什么？</summary>
 
 等价于 $P\land\neg Q$：前提真且结论假，正是条件关系被反例推翻的唯一情形。
 
 </details>
 
 <details>
-<summary>把 $P\Rightarrow(Q\land R)$ 转成 CNF 的关键步骤是什么？</summary>
+<summary>把 P ⇒ (Q ∧ R) 转成 CNF 的关键步骤是什么？</summary>
 
 先用蕴含消除得到 $\neg P\lor(Q\land R)$，再使用分配律得到 $(\neg P\lor Q)\land(\neg P\lor R)$，最后可写成子句集 $\{\{\neg P,Q\},\{\neg P,R\}\}$。
 

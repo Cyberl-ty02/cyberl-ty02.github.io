@@ -202,7 +202,7 @@ Alpha–Beta 与 Minimax 在相同截断深度、相同叶评估、相同游戏�
 </details>
 
 <details>
-<summary>为什么 MAX 节点可能返回一个高于入口 $\beta$ 的数？</summary>
+<summary>为什么 MAX 节点可能返回一个高于入口 β 的数？</summary>
 
 在 fail-soft 实现中，MAX 节点找到第一个就足以触发 $\alpha\ge\beta$ 的子节点时，会返回已经看到的当前最大值；这个数说明真实值至少这么大，但可能高于父节点窗口上界。若把该返回值当成精确值，就会丢失“它只是下界”的信息。
 

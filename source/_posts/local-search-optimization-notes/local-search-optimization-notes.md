@@ -215,7 +215,7 @@ $$
 </details>
 
 <details>
-<summary>模拟退火中如果把能量差定义成 $E(s)-E(s')$，接受公式怎样变化？</summary>
+<summary>模拟退火中如果把能量差定义成 E(s) − E(s′)，接受公式怎样变化？</summary>
 
 本文使用 $\Delta E=E(s')-E(s)$，较差移动对应 $\Delta E>0$，接受概率为 $\exp(-\Delta E/T)$。若反过来定义 $\Delta E$，指数中的符号也必须反过来，否则会把变差概率算反。
 
