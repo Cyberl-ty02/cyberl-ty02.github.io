@@ -417,6 +417,191 @@ html[data-theme="dark"] .study-search-arrowhead { fill: #9fb4c7; }
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Ordinary study Q&A keeps native <details> behavior with an explicit affordance. */
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) {
+  --fold-accent: #2a769b;
+  --fold-accent-soft: #edf6fa;
+  --fold-border: #c5d9e4;
+  --fold-surface: #fbfdfe;
+  --fold-text: #213e4c;
+  --fold-chip-bg: #ffffffd9;
+  --fold-chip-border: #a9c7d6;
+  margin-block: 1.15rem;
+  overflow: hidden;
+  color: var(--fold-text);
+  background: var(--fold-surface);
+  border: 1px solid var(--fold-border);
+  border-left: .3rem solid var(--fold-accent);
+  border-radius: .72rem;
+  box-shadow: 0 .16rem .55rem #244e6212;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .55rem .65rem;
+  align-items: center;
+  min-height: 3.15rem;
+  padding: .68rem .8rem;
+  color: var(--fold-text);
+  background: linear-gradient(135deg, var(--fold-accent-soft), #ffffffdb);
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.55;
+  list-style: none;
+  overflow-wrap: anywhere;
+  user-select: none;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::marker {
+  content: "";
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  margin-inline: .18rem .08rem;
+  border-right: .14rem solid var(--fold-accent);
+  border-bottom: .14rem solid var(--fold-accent);
+  transform: rotate(-45deg);
+  transition: transform .16s ease;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::after {
+  content: "展开";
+  justify-self: end;
+  min-width: 2.75rem;
+  padding: .18rem .5rem;
+  color: #275e79;
+  background: var(--fold-chip-bg);
+  border: 1px solid var(--fold-chip-border);
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:hover {
+  background: linear-gradient(135deg, #e3f1f8, #f9fcfde6);
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:hover::after {
+  background: #f3f9fc;
+  border-color: #679ab4;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:active {
+  background: linear-gradient(135deg, #dceef6, #f5fafce6);
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:focus-visible {
+  outline: 3px solid #0878b8;
+  outline-offset: -4px;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary {
+  background: linear-gradient(135deg, #e6f3f9, #f6fbfde6);
+  border-bottom: 1px solid #c6dae5;
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary:hover {
+  background: linear-gradient(135deg, #dcf0f7, #f2f9fce6);
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary::after {
+  content: "收起";
+}
+
+.kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > :not(summary) {
+  margin-inline: 1rem;
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) {
+  --fold-accent: #78d1ed;
+  --fold-accent-soft: #1d3441;
+  --fold-border: #3d5e6e;
+  --fold-surface: #15242d;
+  --fold-text: #edf7fb;
+  --fold-chip-bg: #0d1d26e6;
+  --fold-chip-border: #5a91a8;
+  box-shadow: 0 .25rem .85rem #0006;
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary {
+  color: var(--fold-text);
+  background: linear-gradient(135deg, #213c49, #172731e6);
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::after {
+  color: #c4edfb;
+  background: var(--fold-chip-bg);
+  border-color: var(--fold-chip-border);
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:hover {
+  background: linear-gradient(135deg, #294b5a, #1b303be6);
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:hover::after {
+  background: #132832ed;
+  border-color: #79bfd8;
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:active {
+  background: linear-gradient(135deg, #2d5262, #1d3541e6);
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary:focus-visible {
+  outline-color: #8fdcff;
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary {
+  background: linear-gradient(135deg, #264754, #1b303ae6);
+  border-bottom-color: #3d5e6e;
+}
+
+html[data-theme="dark"] .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual])[open] > summary:hover {
+  background: linear-gradient(135deg, #2f5665, #1f3743e6);
+}
+
+@media (max-width: 480px) {
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary {
+    gap: .45rem .55rem;
+    min-height: 3rem;
+    padding: .64rem .7rem;
+  }
+
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::after {
+    min-width: 2.55rem;
+    padding-inline: .42rem;
+    font-size: .69rem;
+  }
+
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > :not(summary) {
+    margin-inline: .8rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   details[data-study-visual] .study-summary-action::after { transition: none; }
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary,
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::before,
+  .kratos-page-content:is(.kr-post, .kr-page) details:not([data-study-visual]) > summary::after {
+    transition: none;
+  }
 }

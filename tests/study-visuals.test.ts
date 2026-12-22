@@ -157,6 +157,21 @@ describe("article visualisation controls", () => {
     expect(panels).toBeGreaterThan(0);
   });
 
+  test("ordinary quick-review summaries use readable text instead of raw LaTeX delimiters", async () => {
+    let summaries = 0;
+    for await (const path of new Bun.Glob("source/_posts/**/*.md").scan(".")) {
+      const source = await Bun.file(path).text();
+      for (const match of source.matchAll(
+        /<details(?<attrs>[^>]*)>\s*<summary>(?<body>[\s\S]*?)<\/summary>/gu,
+      )) {
+        if (match.groups?.attrs?.includes("data-study-visual")) continue;
+        summaries += 1;
+        expect(match.groups?.body ?? "").not.toMatch(/\$|\\[()[\]A-Za-z]/u);
+      }
+    }
+    expect(summaries).toBeGreaterThan(0);
+  });
+
   test("retains the fallback and mounts each element only once", () => {
     for (const name of [
       "bayes", "entropy", "knn", "mlp", "logic-connectives", "alpha-beta",
