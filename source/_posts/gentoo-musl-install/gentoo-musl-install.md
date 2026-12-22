@@ -458,6 +458,8 @@ LTO／链接选项后，对受影响包显式使用 `--usepkg=n`，不能假定�
 这些变化。需要整体撤销兼容入口时，执行
 `python3 scripts/configure-portage-xmake.py --remove --apply`；后端软件继续保留。
 
+XanMod 另有 `--kernel` 实验开关，仅适合在已装系统完成工具链与独立启动验证后按需启用；首次安装仍按下方原生 Kbuild 路线。2026-12-22 的独立整核试编通过同一 Xmake Lua 入口调用 Kbuild，生成 `7.3.10-musl-x64v3` 的 `bzImage`、`vmlinux` 和 6,586 个模块；隔离执行 `modules_install` 后 6,586/6,586 个模块的 vermagic、签名尾标和 depmod 全部通过。链路仍使用 Clang 23／LLD 23／ThinLTO，mold 不参与内核链接。该实验的一次性包装器状态为空错误 `failed`，且未安装、未做 Secure Boot 签名或真实启动，因此本机没有启用内核转发选择器，也不把此结果当作完整的启动验收。
+
 ## 配置内核与可信启动链
 
 本章在目标 chroot 中，按“签名材料 → shim/rEFInd → 内核与外部模块”的顺序执行。musl 的 mold 引导已在 Portage 配置阶段准备，内核仍使用 LLD，UEFI 组件保留 BFD 例外。这样首次安装内核时，Portage 已经知道使用哪组密钥，启动文件的落点也已经明确；但 MOK 的最终登记仍必须在重启后的 MokManager 中由用户确认。
@@ -590,7 +592,7 @@ mokutil --list-new
 
 #### 安装 distribution kernel 与固件
 
-2026-12-12 已在本机启动 `7.3.8-musl-x64v3`，确认 Secure Boot、模块强制验签及 NVIDIA、无线和蓝牙模块加载。蓝牙鼠标交互、音频和 GPU 应用仍要在桌面分别测试。构建采用 XanMod、CJKTTY 和 Clang／LLD ThinLTO。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
+2026-12-22 已在本机启动 `7.3.10-musl-x64v3`，确认 Secure Boot、模块强制验签及 NVIDIA、无线和蓝牙控制器加载；CUDA／NVML 设备检查和计算回读通过。系统保留全量 `linux-firmware`，initramfs 再按当前硬件绑定生成，避免只为某个固定网卡或蓝牙型号裁剪固件。蓝牙鼠标交互、实际声音和休眠唤醒仍应在桌面分别测试。构建采用 XanMod、CJKTTY 和 Clang／LLD ThinLTO；mold 用于用户态软件，不替代内核链接器。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
 
 ```bash
 findmnt --mountpoint /boot
@@ -762,7 +764,7 @@ sonic-desktop-interface / sonic-win     替换对应 Plasma 桌面核心
 
 遇到 SonicDE 编译期 libinput target 问题时，可参考：[Gentoo SonicDE + XLibre 编译失败：追踪 kcm_mouse 缺失的 xorg-libinput 依赖](/posts/gentoo-sonicde-xlibre-libinput-build-fix/gentoo-sonicde-xlibre-libinput-build-fix/)。该修复已进入 overlay，不应在新版本中重复保留旧 user patch。
 
-### 配置用户、doas 与桌面登录
+### 配置用户、权限提升与桌面登录
 
 创建普通用户并加入需要的组。用户名和组应按本机设备权限调整：
 
@@ -780,14 +782,49 @@ else
 fi
 ```
 
-安装并配置 `doas`：
+#### 权限提升与恢复
+
+2026-12-22，实体 PC 已通过 Portage 安装 sudo-rs 0.2.16 并启用标准 `sudo`、`visudo`、`sudoedit` 命令。musl/LLVM、PAM、SonicDE 新登录会话与重启后的实际认证均已验证。新机仍从 root chroot 开始配置，先建立可独立登录的 root 账户，实际启动后从另一个终端验证 `su` 恢复入口。
+
+已部署仓库的 PC Portage 策略时，先核对 sudo-rs 的局部测试关键字和 `system-names -su -debug`，再预演并安装。`-su` 使 util-linux 的 `su` 继续独立存在。
 
 ```bash
-emerge --ask app-admin/doas
-install -m 0600 /root/dotfiles/doas_dot_conf /etc/doas.conf
+emerge --pretend --verbose --autounmask=n app-admin/sudo-rs
+emerge --ask --autounmask=n app-admin/sudo-rs
 ```
 
-公开 `doas_dot_conf` 可能含匿名模板账户规则，复制后必须按目标机器审核并修改。也可以只保留更通用的 wheel 规则，再逐项增加最小权限。
+保留 Gentoo 配方的 `/etc/sudoers-rs` 和 PAM 默认配置。先确认主文件包含 `/etc/sudoers.d`，使用 root 会话编辑本地片段：
+
+```bash
+visudo -f /etc/sudoers.d/20-local-policy
+```
+
+```sudoers
+Defaults timestamp_timeout=5
+Defaults timestamp_type=ppid
+Defaults use_pty
+%wheel ALL=(root) ALL
+```
+
+本地片段应为 root:root、0440。按实际软件安装路径审查 `secure_path`，只添加 root 管理且普通用户不可写的目录，再检查完整策略：
+
+```bash
+visudo -c -f /etc/sudoers-rs
+stat -c '%U:%G %a' /etc/sudoers.d/20-local-policy
+```
+
+首次实际启动后，从普通 wheel 用户的独立终端验证认证与缓存：
+
+```bash
+sudo -v
+sudo -n /usr/bin/id -u
+sudo -K
+sudo -n /usr/bin/id -u  # 清除缓存后应拒绝
+```
+
+长时间的受控维护可以一次认证后运行完整任务，不会在任务进行到五分钟时被中途终止；任务结束后，新的非交互调用仍需重新认证。2026-12-22 的实机测试中，已认证任务运行约 325 秒并完成 `app-text/tree-2.2.1` 源码重装，结束后的 `sudo -n` 调用返回需要认证。不同 Codex 工具进程可能具有不同父进程；不要把这一机制理解为跨所有终端自动共享授权或永久免密。
+
+OpenDoas 可暂作过渡恢复工具，仅在独立 `su` 和标准 sudo 验收后再评估卸载。若安装 doas，先审查公开 `doas_dot_conf` 中的匿名模板及旧免密规则。当前 sudo 策略不迁入这些旧免密权限。PC 的状态、恢复边界和 Codex 长任务授权方式见[配置文件备份](/posts/dotfiles-backup/dotfiles-backup/)及[配置仓库 PC 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。WSL 与 glibc 安装环境仍需分别验收。
 
 当前桌面使用 `sonicde-base/sonic-login-manager`，不再以 SDDM 或从 TTY 手工运行 SDDM 作为正常启动方式。Sonic Login Manager 自带 OpenRC 服务；当前实机的服务保留 `provide xdm display-manager`，且只启用 Sonic 登录器。不要无条件恢复旧版“删除 provide”的补丁；先检查其他登录器是否同时提供相同服务，再按现行配方和实际冲突处理。musl 的 POSIX 类型头文件补丁是另一问题，见对应补丁组。
 
@@ -912,9 +949,9 @@ rc-update add clamd default
 首次真实启动应在完成 Gentoo 启动并联网后进行：
 
 ```bash
-doas rc-service freshclam start
-doas rc-service clamd start
-doas rc-service clamd status
+sudo rc-service freshclam start
+sudo rc-service clamd start
+sudo rc-service clamd status
 clamdscan --ping=3
 ```
 
@@ -1193,6 +1230,14 @@ Name=keyboard-us
 Name=rime
 ```
 
+当前 Rime 只保留简体朙月拼音，并在 `~/.local/share/fcitx5/rime/default.custom.yaml` 固定方案，避免重新部署或误触切换回繁体默认方案：
+
+```yaml
+patch:
+  schema_list:
+    - schema: luna_pinyin_simp
+```
+
 不要直接公开或整目录复制 `~/.local/share/fcitx5/rime`：其中可能包含输入历史、个人词库、设备信息、build 和 userdb。只迁移自己维护的 `*.custom.yaml`，然后在 Fcitx 菜单中重新部署。
 
 ArchiceKylin 的 Rime 配置可以用于理解 schema、候选数量和重新部署，但其中 `pacman`/AUR 包名不能用于 Gentoo。若将来切换到原生 Wayland，也应重新检查 Fcitx 5 上游建议，而不是照搬这组 X11 环境变量。
@@ -1232,7 +1277,7 @@ test -d ~/.zim/modules/powerlevel10k
 本机已验证 Neomacs 和普通用户、root 各自的 Doom 环境。新机先装 Neomacs、Git 和所选模块需要的工具，检查 `eselect editor list` 中有对应项后，再选择编辑器：
 
 ```bash
-doas eselect editor set neomacs
+sudo eselect editor set neomacs
 source /etc/profile
 neomacs --version
 ```

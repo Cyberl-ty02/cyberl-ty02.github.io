@@ -91,23 +91,21 @@ Portage 主树目前首选 USTC Git，CERNET 是需注意 dumb HTTP/完整历史
 - 不把仍受依赖保护的多版本 Rust、Python、Fcitx 或工具链槽位一律视为残余；
 - 真机 `/var/lib/portage/world` 是 PC `world_packages.txt` 的权威来源；真实清理前先运行 pretend 并审查候选，不自动执行全局 `depclean`。
 
-`eix-sync` 还需要稳定解析 Portage Git 时间戳。PC 与 WSL 的 `eix-sync.conf` 都在命令内部设置 `LC_ALL=C.UTF-8`，使 `su`、`doas` 和直接 root 会话不依赖中文日期格式；这是一项针对当前 Portage 时间戳解析行为的兼容设置，后续仍应随着上游实现复核。
+`eix-sync` 还需要稳定解析 Portage Git 时间戳。PC 与 WSL 的 `eix-sync.conf` 都在命令内部设置 `LC_ALL=C.UTF-8`，使 `su`、`sudo`、`doas` 和直接 root 会话不依赖中文日期格式；这是一项针对当前 Portage 时间戳解析行为的兼容设置，后续仍应随着上游实现复核。
 
-### [`doas.conf`](https://github.com/Cyberl-ty02/dotfiles/blob/main/doas_dot_conf)
+### PC 的 sudo-rs 与权限恢复
 
-当前文件仍保留 wheel 组的 `persist`，并允许指定用户免密码执行重启与关机。早期片段还曾免密开放 `eix-sync`；当前配置已经把这一行注释，因此下面同步为现状：
+2026-12-22，Gentoo musl/LLVM 实体机已将 sudo-rs 0.2.16 通过 Portage 切换为标准 `sudo`、`visudo`、`sudoedit`，保留 util-linux `su` 和 OpenDoas 作为独立恢复手段。PAM 与 Polkit 桌面认证继续由系统管理。普通用户配置经 chezmoi 部署，管理员规则由 root 审查并以完整 `visudo` 检查后安装。安装步骤见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)。
 
-```conf
-# Do not require passwords for five minutes for all users in the wheel group
-permit persist :wheel
+当前本地策略采用 wheel 管理员组、5 分钟的 `ppid` 认证缓存、PTY 机制和经审核的安全 PATH。真实新桌面会话已验证 PAM 认证、同父进程的 `sudo -n`、`sudoedit` 及未授权 RunAs 用户拒绝；独立测试也验证了跨父进程、跨 TTY、认证撤销和超过五分钟的已授权任务。Sonic Login Manager 6.8.2 的临时 securebits 恢复补丁解决了旧会话中 `sudoedit` 的权限检查异常。
 
-# Allow a user to use the reboot command without a password
-permit nopass user cmd reboot
-permit nopass user cmd shutdown
-# permit nopass user cmd eix-sync
-```
+对于 Codex 等开发工具，终端和后台进程保持普通用户。经审查的 Portage 批次可以一次本机认证启动；已开始的命令可跨越认证缓存期限，后续新的特权调用仍受认证策略约束。不同工具调用不一定共享父进程，自动维护须检查工作范围、截止时间、空间、正常 Portage 沙箱及任务退出情况，并保留独立恢复入口。实测中，一次已认证任务运行约 325 秒并完成 `tree 2.2.1` 源码重装；任务结束及认证缓存过期后，新的 `sudo -n` 调用被拒绝。超时子进程、重复锁、空间阈值和依赖预演失败均受控停止；真实损坏源码或半安装状态下的失败恢复仍需单独演练，OpenDoas 保留作恢复工具。
 
-用户名属于本机策略，复制前应改成自己的账户或使用更合适的规则。
+参考 [sudo-rs 项目及版本文档](https://github.com/trifectatechfoundation/sudo-rs)、[Ubuntu 的 sudo-rs 兼容性说明](https://ubuntu.com/server/docs/reference/other-tools/sudo-rs/)及 [PC 配置与实际验收记录](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。Alpine 的 musl 打包实践及主流发行版的 wheel、PAM、sudoers 分层结构可供参考。WSL 尚未实机迁移。
+
+### [`doas.conf`](https://github.com/Cyberl-ty02/dotfiles/blob/main/doas_dot_conf)（历史及恢复模板）
+
+仓库保留旧 OpenDoas 配置以供 WSL 重建和过渡恢复。模板中的账户为占位名称，包含历史 reboot、shutdown 与 eix-sync 规则。部署前按目标机器重新审核，避免引入无须保留的免密权限。当前 PC 的 sudoers 没有将这些免密规则迁入。eix 的 locale 仍由各自 `/etc/eix-sync.conf` 的内部钩子设置。
 
 ### [`wsl.conf`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/wsl/wsl.conf)
 

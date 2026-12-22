@@ -237,6 +237,8 @@ XanMod、匹配的五个 NVIDIA 模块、四份 GSP／ucode 固件与 initramfs 
 
 本次内核启用 CJK16／32、ThinLTO、动态抢占与强制模块签名。`preempt=full` 是动态抢占模式，不等于 PREEMPT_RT，也不保证更高编译／CUDA 吞吐或更低功耗。生成启动参数前需确认目标根 UUID 与子卷；chroot 的 `uname -r` 是正在运行的内核，不能用来选择目标模块目录。
 
+2026-12-22 已实际启动 XanMod `7.3.10-musl-x64v3`，仍使用正式 Kbuild、Clang/LLVM、LLD 和 ThinLTO。新内核与 NVIDIA 620.70.06 配套模块、签名、initramfs 已完成构建及发布检查；启动后 Secure Boot 开启、模块签名强制为 `Y`，CUDA/NVML 与设备计算回读通过。检查时仅剩新内核及模块树，已移除 rEFInd 中失效的旧版本菜单。独立恢复资料和 root、HOME 两份快照继续保留。
+
 #### 生成并检查最终 initramfs
 
 安装内核时自动生成的中间镜像可能还没有匹配 NVIDIA 模块。模块、固件、helper 和权限配置就绪后，应重新生成最终镜像，再核对存储驱动、五个模块、GSP、微码、签名与根参数；私钥不能进入镜像。
@@ -452,6 +454,8 @@ Make 和 Ninja 从本地 Portage 配置优先经过 xmake 转发，依旧使用�
 本次日志可确认 774 个已合并包出现过转发命令。适配器就绪的提示本身不纳入计数。
 原生试点单独验证过，整机批次最终移除了专用 ebuild 和 USE 试点，也撤回了
 原先依赖的 Ninja eclass 补丁。新机未安装 xmake 时直接使用原后端。
+
+2026-12-22 的后续实验使用 7.3.8 与 7.3.10 构建树的独立副本，Clang/LLVM/LLD 及 Xmake Lua 转发和 GNU Make 回退均生成匹配内核版本的外部模块，shell 执行跟踪确认两条入口实际生效。随后在独立目录对 7.3.10 执行完整内核试编：Xmake 3.1.3 的 Lua 入口调用 Kbuild GNU Make，使用 Clang 23.1.6+libcxx、LLD 23.1.6、ThinLTO 和 13 路调度，生成 `bzImage`、`vmlinux`、`Module.symvers` 与 6,586 个模块。内核在 `modules_install` 阶段才逐项签名，经同一 Xmake 入口隔离安装后 6,586/6,586 个模块的 vermagic 和签名尾标、6586 条 depmod 依赖均通过。一次性包装器的状态文件却记为 `failed` 且错误为空，校验代码也未留存，因此不应将该次实验写成包装器全绿；构建产物和隔离安装由独立复核确认。实验没有安装到真实系统、未用生产密钥签名、未生成启动用 initramfs、未重启，内核转发选择仍保持实验性，正式内核继续由 Kbuild/LLVM/LLD 构建。Xmake 原生 Linux 模块规则目前要求 GCC，mold 也不兼容已测试的内核链接脚本与 ThinLTO；它们不会被强行用于内核。
 
 重建中遇到两类中断。公钥包的 GPG 套接字超长通过缩短构建镜像挂载路径解决，
 保留签名和沙箱校验。下载因网络变化出现停滞或失败时，先验证实际源码端点，
