@@ -1,6 +1,5 @@
 ---
 title: Gentoo musl 迁移复盘
-permalink: /posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/
 comments: true
 toc: true
 donate: false

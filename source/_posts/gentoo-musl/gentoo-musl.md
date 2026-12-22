@@ -1,6 +1,5 @@
 ---
 title: Gentoo musl 安装指南：LLVM、OpenRC 与现代化桌面
-permalink: /posts/gentoo-musl/gentoo-musl/
 comments: true
 toc: true
 donate: false

@@ -1,6 +1,5 @@
 ---
 title: Gentoo glibc 安装指南（兼容路线）
-permalink: /posts/gentoo-glibc/gentoo-glibc/
 comments: true
 toc: true
 donate: false
