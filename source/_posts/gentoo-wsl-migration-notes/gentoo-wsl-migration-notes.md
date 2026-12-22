@@ -767,16 +767,16 @@ ln -s ~/.config/emacs ~/.emacs.d
 emacs --debug-init
 ```
 
-这只是一项面向旧环境的兼容措施，不应复制到当前安装。当前目录边界是：
+以下内容保留迁移当时的 GNU Emacs／Doom 现场，只用于解释旧环境，不应复制到当前安装。当前 PC 与 Windows 都已使用 Neomacs 运行同一完整 Doom 框架，现行入口见[Neomacs 与 Doom 安装、同步和清理](/posts/doom-emacs-windows/doom-emacs-windows/)。迁移当时的目录边界是：
 
 ```text
 ~/.config/emacs Doom 本体
 ~/.config/doom  Doom 私人配置
 ```
 
-当前普通用户配置由 dotfiles 中的 `gentoo_setting/scripts/deploy-doom.sh` 部署：脚本同步 `~/.config/doom`，在缺少框架时从 Doom Emacs 官方 `doomemacs/core` 克隆到 `~/.config/emacs`，随后运行 `doom sync --env`。脚本可以迁移已知的旧官方 origin，但会拒绝自动接管未知 fork；框架更新需要显式传入 `--upgrade`。root 若确有需要则使用 `--root` 创建完全独立的框架、缓存和状态目录，同时复用经核验的五份私人配置内容。
+当时的普通用户配置由 `gentoo_setting/scripts/deploy-doom.sh` 部署。该脚本现在仍会优先选用已安装的 Neomacs，否则沿用显式指定的 Emacs；它会同步 `~/.config/doom`，在缺少框架时从官方 `doomemacs/core` 克隆到 `~/.config/emacs` 并初始化记录的模块子模块，随后运行 `doom sync --env`。脚本可以迁移已知旧官方 origin，但会拒绝自动接管未知 fork；root 若确有需要则使用 `--root` 创建独立的框架、缓存和状态目录，同时复用经核验的五份私人配置内容。
 
-Windows 已完成从独立 Neovim 配置到 Scoop Emacs 31.1 的迁移，并复用同一份 Doom 私人配置。框架位于 `%APPDATA%\.emacs.d`，`%APPDATA%\.config\doom` 联接到 dotfiles；`dot_config/nvim` 与 Windows Neovim 部署入口已经从仓库删除。下面的命令只用于核验当前 Gentoo PC，不表示已在卸载后的 WSL 中重新运行：
+Windows 在迁移阶段曾从独立 Neovim 配置转到 Scoop Emacs 31.1，并复用同一份 Doom 私人配置；后续已切换为 Neomacs。`dot_config/nvim` 与 Windows Neovim 部署入口已从仓库删除。下面的命令只用于核验当时旧 Gentoo 环境，不表示已在卸载后的 WSL 中重新运行，也不代表当前 PC 仍使用 GNU Emacs：
 
 ```bash
 emacs --version

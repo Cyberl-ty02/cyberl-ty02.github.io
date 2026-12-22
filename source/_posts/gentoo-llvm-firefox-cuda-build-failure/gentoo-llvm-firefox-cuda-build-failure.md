@@ -13,12 +13,12 @@ tags:
 
 ---
 
-> **状态更新（2026-10-13）**
-> LLVM 19/21 已退出当前安装集合，系统工具链只保留 LLVM/Clang 22。真机使用 `nvidia-cuda-toolkit-13.4.1`、源码构建的 Firefox ESR 153.4.0 与 Thunderbird ESR 153.4.0；两项 Mozilla 软件的当前 Portage 计划均显示 `LLVM_SLOT=22`。下文的 LLVM 19 错误只保留为历史排查记录。
+> **状态更新（2026-12-22）**
+> 本文是早期 LLVM 19 构建故障的历史排查记录。2026-10-13 的阶段状态曾在当时只保留 LLVM/Clang 22，并使用 `nvidia-cuda-toolkit-13.4.1` 与 Firefox／Thunderbird ESR 153.4.0（`LLVM_SLOT=22`）。后续默认工具链已升级到 LLVM／Clang／LLD／LLDB 23.1.6；LLVM 22 仍作为 Mesa CLC、Eigen、Firefox 与 uutils 等兼容槽保留。下文中的“当前”均只描述 2026-10-13 阶段；LLVM 19 错误保留为历史排查记录。
 
 这次在 Gentoo 上计划安装 Firefox 与 CUDA Toolkit 时，Portage 构建被旧 LLVM slot 阻塞。日志可以证明 LLVM 19 的 32 位构建在 Hexagon 相关代码中失败，但不能证明 Firefox 或 CUDA 自身已经进入编译，更不能简单得出“关闭 Hexagon 一定修好”的结论。
 
-当前 Portage 配置可查看 dotfiles 中的 [`package.env/llvm`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/llvm)、[`package.env/development`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/development) 与 [`package.use/cuda`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/cuda)。旧的 `profile/package.use.force/llvm` 已随过渡结束从真机和仓库删除，不能再把它当作当前配置入口。
+故障当时的包级拆分文件已经并入现行 PC 配置；当前请查看 [`package.env/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/desktop) 与 [`package.use/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/desktop)。旧的 `package.env/llvm`、`package.env/development`、`package.use/cuda` 与 `profile/package.use.force/llvm` 已从现行树移除，只能从 Git 历史查看，不能再当作当前入口。
 
 ## 故障证据与配置来源
 
@@ -87,7 +87,7 @@ llvm-core/llvm:19 -abi_x86_32
 
 ```text
 把完整 LLVM/libc++ 工具链切回 GCC/libstdc++
-卸载当前主 LLVM 22
+卸载当时主 LLVM 22
 删除所有自定义 profile 强制项
 把 firefox-bin 当作源码依赖问题已经解决的证明
 认定 CUDA Toolkit 必然需要 LLVM 19
@@ -98,7 +98,7 @@ llvm-core/llvm:19 -abi_x86_32
 ### 方案一：只解除旧 LLVM 的 32 位 force
 
 > **历史候选方案**
-> 这是当时缩小故障面的思路，不是当前 LLVM 22 系统需要继续保留的配置。
+> 这是当时缩小故障面的思路，既不是当时 LLVM 22 系统需要继续保留的配置，也不是后来 LLVM 23 系统的配置。
 
 思路是保持系统整体 multilib，只针对旧 LLVM slot 撤销继承的 `abi_x86_32` force，再在 package.use 中关闭该 flag。不要直接修改 `/etc/portage/make.profile` 符号链接指向的仓库 profile 文件；本地覆盖应放在 `/etc/portage/profile/` 中。
 
@@ -147,7 +147,7 @@ equery d llvm-core/llvm:19
 
 ```text
 是谁要求保留 LLVM 19
-Firefox 是否可以使用当前 LLVM 22
+Firefox 是否可以使用当时系统的 LLVM 22
 CUDA 是否因为某个 clang USE 或间接依赖拉入旧 slot
 LLVM 19 是否只是 world/rebuild 计划中的遗留项
 CUDA host compiler 是否可以使用其支持范围内的 GCC
@@ -155,19 +155,19 @@ CUDA host compiler 是否可以使用其支持范围内的 GCC
 
 如果没有这一步，就无法区分“目标软件的必要依赖”与“系统维护计划顺带重建的旧包”。
 
-## 迁移后的当前状态
+## 2026-10-13 清理后的阶段状态
 
-清理完成后，`qlist -ICv` 只显示 LLVM/Clang 22；LLVM 19 曾服务旧 CUDA 依赖，LLVM 21 曾参与源码 Firefox 过渡，但两者都不再是当前方案。CUDA 13.4.1 使用当前 clang 环境，Firefox 与 Thunderbird 都使用 ESR 153.4.0 和 `LLVM_SLOT=22`。
+2026-10-13 清理完成后，当时的 `qlist -ICv` 只显示 LLVM/Clang 22；LLVM 19 曾服务旧 CUDA 依赖，LLVM 21 曾参与源码 Firefox 过渡，但两者都不再是该阶段方案。CUDA 13.4.1 使用当时 clang 环境，Firefox 与 Thunderbird 都使用 ESR 153.4.0 和 `LLVM_SLOT=22`。后续默认已升级到 LLVM 23.1.6。
 
-选择 Firefox ESR 不是为了回避安全更新，而是用较长的主版本周期减少频繁源码编译的成本；ESR 仍通过点版本获得安全维护。`firefox-bin` 已退出当前方案，Thunderbird 也取代了 KMail/Akonadi 的主要使用路径，但这只证明软件包迁移完成，不证明旧邮件数据曾被自动、完整、无损转换。
+选择 Firefox ESR 不是为了回避安全更新，而是用较长的主版本周期减少频繁源码编译的成本；ESR 仍通过点版本获得安全维护。`firefox-bin` 已退出该阶段方案，Thunderbird 也取代了 KMail/Akonadi 的主要使用路径，但这只证明软件包迁移完成，不证明旧邮件数据曾被自动、完整、无损转换。
 
-Rust 清理也遵循依赖图而不是版本数字：world 中旧的显式 `rust-bin:1.94.1` 与 `rust-bin:1.95.0` 已删除并精确 depclean；当前 1.98.1 与 1.99.0 仍受实际依赖保护，因此保留。相同原则适用于 Python、Fcitx 和其他多槽位包。
+Rust 清理也遵循依赖图而不是版本数字：world 中旧的显式 `rust-bin:1.94.1` 与 `rust-bin:1.95.0` 已删除并精确 depclean；当时 1.98.1 与 1.99.0 仍受实际依赖保护，因此保留。相同原则适用于 Python、Fcitx 和其他多槽位包。
 
 已安装的 `sec-keys/openpgp-keys-llvm-21.1.4` 是 LLVM 上游签名密钥包；包版本号不表示系统仍安装 LLVM 21 主槽位。判断工具链必须查看 `llvm-core/*`、`llvm-runtimes/*` 与 Portage 依赖图，不能按密钥包名称推断。
 
 ## 历史故障的结论
 
-目前可以可靠写下的结论是：
+当时可以可靠写下的结论是：
 
 ```text
 失败发生在 LLVM 19 的 abi_x86_32 构建阶段
@@ -177,7 +177,7 @@ profile force 使普通 package.use 无法关闭 32 位 ABI
 这些结论只描述当时的失败，不能外推为当前仍需保留 LLVM 19
 ```
 
-当前 LLVM 22、CUDA 13.4.1、Firefox ESR 与 Thunderbird ESR 已能共同存在，但这个最终状态不能反向证明当年哪一项候选改动单独解决了 LLVM 19 的编译错误。本文保留原始错误路径和依赖分析方法，不把“旧槽位已经退出依赖图”包装成某个未经单独验证的万能修复。
+在该轮验收中，LLVM 22、CUDA 13.4.1、Firefox ESR 与 Thunderbird ESR 曾共同存在，但这个最终状态不能反向证明当年哪一项候选改动单独解决了 LLVM 19 的编译错误。本文保留原始错误路径和依赖分析方法，不把“旧槽位已经退出依赖图”包装成某个未经单独验证的万能修复。
 
 参考：[Mozilla 的 Firefox ESR 渠道说明](https://firefox-admin-docs.mozilla.org/guides/firefox-channels/)。
 

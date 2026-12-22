@@ -1,5 +1,5 @@
 ---
-title: Gentoo glibc 安装指南
+title: Gentoo glibc 安装指南（兼容路线）
 permalink: /posts/gentoo-glibc/gentoo-glibc/
 comments: true
 toc: true
@@ -16,7 +16,7 @@ tags:
 
 ## 简介
 
-这篇指南保留 Gentoo AMD64 的 glibc 安装路线，使用 LLVM、OpenRC、Btrfs 和 rEFInd。步骤按原实体机的安装经验整理。当前实体机使用 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；新装 glibc 请保留本篇所选 stage3 的 Portage 配置。
+这篇指南保留 Gentoo AMD64 的 glibc 兼容安装路线，使用 LLVM、OpenRC、Btrfs 和 rEFInd，步骤按原实体机的安装经验整理。当前实体 PC 的正式默认方案已是 musl/LLVM，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)；本篇的 `doas`、GNU Emacs 和独立 Portage 说明属于 glibc 路线，不与当前 musl PC 的 sudo-rs、私有 glibc 运行库或补丁混用。新装 glibc 请保留本篇所选 stage3 的 Portage 配置。
 
 分区和格式化前，用 `lsblk -f` 与 `findmnt` 核对实际设备。双系统应保留 Windows 与其已有 ESP。命令中的设备、账户、UUID 和内核版本须按目标机器填写。
 
@@ -687,7 +687,7 @@ rc-update del sddm default 2>/dev/null || true
 rc-update show | grep -E 'soniclogin|sddm|display-manager'
 ```
 
-安装后应通过一次完整冷启动验证 greeter 和 SonicDE 会话；不要把 chroot 或 TTY 中直接执行登录管理器的结果当成稳定启动验证。完整迁移边界见：[Gentoo OpenRC 迁移到 SonicDE 6.7.5：登录管理器、Portal 与应用边界](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
+安装后应通过一次完整冷启动验证 greeter 和 SonicDE 会话；不要把 chroot 或 TTY 中直接执行登录管理器的结果当成稳定启动验证。完整迁移边界见：[Gentoo OpenRC 迁移到 SonicDE 6.7.5（历史记录）](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
 
 #### 中文字体
 
@@ -1119,7 +1119,7 @@ test -d ~/.zim/modules/powerlevel10k
 
 #### 编辑器选择
 
-原 glibc PC 选择 `app-editors/emacs`；WSL 当前未安装，这一选择只用于未来重建。Windows 已完成 Scoop Emacs 部署并复用同一组 Doom 私人配置，Neovim 过渡文件也已从 dotfiles 删除。Doom 的私人配置位于 dotfiles 的 [`dot_config/doom/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/dot_config/doom)，Gentoo 框架本体则由部署脚本检出到 `~/.config/emacs`。
+原 glibc PC 阶段选择 `app-editors/emacs`；当前 musl PC 已改为 `app-editors/neomacs`，Windows 也使用 Neomacs 与同一组 Doom 私人配置。仓库保留的 WSL world／manifests 仍以 `app-editors/emacs` 作为未来重建输入，尚未在当前 WSL 实机验证；Neovim 过渡文件已从 dotfiles 删除。Doom 的私人配置位于 [`dot_config/doom/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/dot_config/doom)，Gentoo 框架本体则由部署脚本检出到 `~/.config/emacs`。
 
 确认已装 Git、`app-admin/chezmoi` 和 Emacs。用普通用户自己的仓库副本预览配置，已有副本时跳过克隆：
 
@@ -1153,7 +1153,7 @@ emacs --batch --eval \
 doom doctor
 ```
 
-这套布局使用 `~/.config/emacs` 作为 Doom 主程序目录、`~/.config/doom` 作为私人配置目录；旧布局中的 `~/.emacs.d` 和 `~/.doom.d` 均不需要兼容符号链接。若确实需要 root 的独立配置，可在审阅脚本后使用 `deploy-doom.sh --root`；不要让普通用户与 root 共用可写的包、缓存或状态目录。旧 glibc／Windows 布局的说明见：[Doom Emacs 安装、同步与清理](/posts/doom-emacs-windows/doom-emacs-windows/)。
+这套布局使用 `~/.config/emacs` 作为 Doom 主程序目录、`~/.config/doom` 作为私人配置目录；旧布局中的 `~/.emacs.d` 和 `~/.doom.d` 均不需要兼容符号链接。若确实需要 root 的独立配置，可在审阅脚本后使用 `deploy-doom.sh --root`；不要让普通用户与 root 共用可写的包、缓存或状态目录。当前 Neomacs、Windows 与旧布局的边界见：[Neomacs 与 Doom 安装、同步和清理](/posts/doom-emacs-windows/doom-emacs-windows/)。
 
 ### VSCodium 的宿主入口与认证
 

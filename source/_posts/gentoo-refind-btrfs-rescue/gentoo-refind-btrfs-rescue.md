@@ -13,7 +13,7 @@ tags:
 
 ---
 
-最近在 Gentoo 真机环境中把启动链从 GRUB 调整为 shim + rEFInd，并从 LiveCD chroot 修复了一次 Btrfs 根子卷无法启动的问题。最容易忽略的坑不是内核或 rEFInd 本身，而是在 LiveCD 中运行 `mkrlconf` 时，把救援系统的启动参数写进了目标 Gentoo。
+本文记录在 Gentoo 真机环境中把启动链从 GRUB 调整为 shim + rEFInd，并从 LiveCD chroot 修复一次 Btrfs 根子卷无法启动的问题。最容易忽略的坑不是内核或 rEFInd 本身，而是在 LiveCD 中运行 `mkrlconf` 时，把救援系统的启动参数写进了目标 Gentoo。
 
 > **适用环境**
 > Gentoo amd64、OpenRC、Btrfs 子卷、rEFInd、shim 与 dracut。
@@ -23,7 +23,10 @@ tags:
 
 本文只记录这次实际修复路线，不作为通用安装教程。对应的 Portage 与 Secure Boot 配置保存在 [dotfiles 的 Gentoo PC 配置目录](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)；可复用的示例启动参数见 [`refind_linux.conf.example`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/kernel/secureboot/refind_linux.conf.example)。
 
-全新安装参见两篇独立指南。下面保留原救援经过；当前 musl 实机以显式菜单配对内核与 initramfs，升级时应先核对实际入口。[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/) · [Gentoo glibc 安装指南](/posts/gentoo-glibc/gentoo-glibc/)
+全新安装参见两篇独立指南。下面保留原救援经过；当前 musl 实机以显式菜单配对内核与 initramfs，升级时应先核对实际入口。[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/) · [Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)
+
+> **历史范围（2026-12-22 标注）**
+> 本文的故障现场和 `doas` 命令来自早期启动链调整。当前 musl PC 运行 XanMod `7.3.10-musl-x64v3`，Secure Boot 与模块强制验签生效，标准权限入口为 sudo-rs。菜单、ESP 权限和 shim/rEFInd 信任链的检查思路仍适用，但旧内核版本、旧菜单和旧权限写法不能直接复用。
 
 ## 故障定位
 

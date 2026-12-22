@@ -18,10 +18,12 @@ tags:
 > **版本说明**
 > 文中的 `7.1.7` 对应 2026-08-09 已完成的迁移；`xanmod-kernel-7.1.9` 对应 2026-08-20 的反向迁移，实际运行 release 为 `7.1.9-x64v3`。设备标识和 UUID 均已省略或使用占位值。
 
-> **当前状态（2026-12-02）**
-> 本机实际启动的是 `7.2.14-musl-x64v3`，内核使用 `preempt=full`、CJKTTY、Clang／LLD ThinLTO 与强制模块签名；NVIDIA 620.70.06 五个模块的 vermagic 与当前 release 一致并已正常加载。默认 LLVM 已更新到 23.1.6，LLVM 22 槽仍保留给 Mesa、Firefox、Eigen 等已验证例外。
+> **当前状态（2026-12-22）**
+> 本机实际启动 XanMod `7.3.10-musl-x64v3`，使用 `preempt=full`、CJKTTY、Clang／LLD ThinLTO 与强制模块签名；Secure Boot、模块验签、NVIDIA 模块和 CUDA／NVML 已通过。默认 LLVM 为 23.1.6，LLVM 22 仅作为 Mesa、Firefox、Eigen、uutils 等兼容槽保留。
 
-当前 `/boot` 只保留一套 `7.2.14-musl-x64v3` 内核和 initramfs；根文件系统另有最新正常快照与本次签名修复前的 initramfs 私有备份。单 release 的镜像不是可直接启动的历史内核，下次内核更新仍应先保留可启动回退项或准备 LiveCD，等新版本真实启动后再清理旧文件。
+当前 `/boot` 与模块树只保留 `7.3.10` 有效启动项；`7.3.8`、`7.2.14` 和更早版本都是历史阶段，已不再具备对应菜单或模块回退。普通 Btrfs 快照不包含独立 HOME、ESP 和内核文件，也不能当作可启动内核回退。下次内核更新仍应先保留可启动回退项或准备 LiveCD，等新版本真实启动后再清理旧文件。
+
+文中的 `doas` 命令保留当时写法；当前 PC 的标准权限入口已经切换为 sudo-rs，见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)。
 
 较早的 Btrfs 与 rEFInd 救援过程见：[Gentoo 在 Btrfs 与 rEFInd 环境下的启动修复记录](/posts/gentoo-refind-btrfs-rescue/gentoo-refind-btrfs-rescue/)。本文从系统已经稳定可启动的状态继续，重点记录换内核时如何保留回退路径并验证外围模块。
 
@@ -101,7 +103,7 @@ rEFInd：没有旧 release 或 LiveCD 参数硬编码
 CJKTTY 静态配置：CONFIG_FONT_CJK_16x16=y
 ```
 
-Linux VT 中文显示仍应由用户切换到真实 VT 目视确认，因为图形会话和自动化检查不能替代 framebuffer console 的实际输出。当前旧 CJK kernel 已从包数据库和 `/boot` 清除；2026-10-13 的 `/boot` 也只剩正在运行的 XanMod 7.2.10。因此“保留上一版本再测试下一版本”是后续升级建议，并非当前已经具备的回滚状态。
+Linux VT 中文显示仍应由用户切换到真实 VT 目视确认，因为图形会话和自动化检查不能替代 framebuffer console 的实际输出。当时旧 CJK kernel 已从包数据库和 `/boot` 清除；2026-10-13 的 `/boot` 也只剩当时运行的 XanMod 7.2.10。因此“保留上一版本再测试下一版本”是后续升级建议，并非当时已经具备的回滚状态。
 
 以下章节保留 2026-08-09 从 XanMod 切到独立 CJK kernel 的原始过程，供比较和回退时参考。
 
@@ -164,7 +166,7 @@ x11-drivers/nvidia-drivers-610.57.04
 linux-7.1.7-gentoo-cjk-dist
 ```
 
-Portage 配置可分别查看 [`package.accept_keywords/hardware`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.accept_keywords/hardware)、[`package.mask/kernel`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.mask/kernel) 与 [`package.use/secureboot`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/secureboot)。这些链接反映本次记录时的当前配置，不能替代另一台机器上的 `emerge -pv` 检查。
+当时的包级规则现已整合到 [`gentoo_setting/pc/portage`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/portage) 中的 `desktop` 规则和 `env/kernel-signing-local`；早期拆分文件名可从 Git 历史查看。这些链接只反映现行仓库布局，不能替代另一台机器上的 `emerge -pv` 检查。
 
 ### rEFInd 的版本化文件配对
 
@@ -211,7 +213,7 @@ mokutil --sb-state
 SecureBoot enabled
 ```
 
-本机将签名密钥读取权限限制在确实需要的包，当前规则见 [`package.env/secureboot`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/secureboot) 与 [`env/secureboot_key_access`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/env/secureboot_key_access)。公开仓库只保存规则和脚本，不保存私钥。
+本机将签名密钥读取权限限制在确实需要的包；现行规则见 [`package.env/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/desktop) 与 [`env/kernel-signing-local`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/env/kernel-signing-local)。早期的 `package.env/secureboot` 与 `env/secureboot_key_access` 已合并，只能从 Git 历史查看。公开仓库只保存规则和脚本，不保存私钥。
 
 ### NVIDIA 的启动后验证
 

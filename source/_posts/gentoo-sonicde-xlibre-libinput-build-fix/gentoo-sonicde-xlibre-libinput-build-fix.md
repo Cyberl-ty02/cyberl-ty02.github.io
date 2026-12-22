@@ -109,7 +109,7 @@ index fa7f752016..47d057a8a0 100644
 /etc/portage/patches/sonicde-base/sonic-desktop-<version>/
 ```
 
-文件名只要以 `.patch` 结尾并位于 Portage 对该包识别的 user-patch 目录中即可。版本和实际原子应以当次 `emerge` 输出为准，不应照抄占位符。相关的编译环境与 USE 配置可对照 dotfiles 中的 [`package.env/sonicde`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/sonicde) 和 [`package.use/sonicde`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/sonicde)。
+文件名只要以 `.patch` 结尾并位于 Portage 对该包识别的 user-patch 目录中即可。版本和实际原子应以当次 `emerge` 输出为准，不应照抄占位符。相关的编译环境与 USE 配置现统一维护在 dotfiles 的 [`package.env/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.env/desktop) 和 [`package.use/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/desktop)；早期独立的 `package.env/sonicde` 与 `package.use/sonicde` 已合并，只能从 Git 历史查看。
 
 应用补丁后重新进行完整 `emerge`，`sonicde-base/sonic-desktop-6.7.3.2` 成功编译并安装；成功结果也反馈给了维护者。这里的验证链条是完整构建成功，而不只是单独编译某个源文件。
 

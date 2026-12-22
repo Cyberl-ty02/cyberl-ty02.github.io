@@ -13,10 +13,13 @@ tags:
 
 ---
 
-这篇文章记录 Gentoo OpenRC 桌面环境中的两组历史问题：中文界面全部落到旧文鼎字体，以及 KDE/SonicDE 中音量托盘缺失。字体问题已经完成修复和验证；当前系统也已安装音量部件并迁移到 SonicDE 6.7.5。旧现象仍保留用于诊断，不代表当前机器仍处于故障状态。
+这篇文章记录 Gentoo OpenRC 桌面环境中的两组历史问题：中文界面全部落到旧文鼎字体，以及 KDE/SonicDE 中音量托盘缺失。字体问题已经完成修复和验证；2026-10-13 核验时，当时的系统已安装音量部件并迁移到 SonicDE 6.7.5。当前 PC 已升级到 SonicDE 6.8.2／Qt 6.12.1，现行入口见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)，旧现象保留用于诊断。
 
 > **适用环境**
 > Gentoo amd64、OpenRC、KDE Plasma 或 SonicDE、XLibre/X11、fontconfig 与 PipeWire。
+
+> **历史范围（2026-12-22 标注）**
+> 下文保留当时 glibc 环境中的 `doas` 命令与 SonicDE 6.7.5 排错现场。当前 PC 使用 sudo-rs、LLVM 23.1.6 和 Qt 6.12.1；复用命令时先核对现行权限工具与配置。
 
 对应的完整字体配置保存在 dotfiles 仓库的 [`local.conf`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/desktop/fontconfig/local.conf)，本文只解释关键判断和验证方式。
 
@@ -147,7 +150,7 @@ OpenRC 管理系统服务，但 PipeWire 和 WirePlumber 在桌面环境中经�
 
 ### 后续状态：已安装 plasma-pa
 
-最初记录本文时，只确认音量部件来自 `kde-plasma/plasma-pa`，尚未完成安装后的反馈。2026-10-13 重新核验时，当前系统已经安装 SonicDE 6.7.5 对应的 `plasma-pa`；因此“组件尚未安装”不再是当前问题，但用户会话中的 PipeWire/WirePlumber 状态仍需按本次启动实际检查。
+最初记录本文时，只确认音量部件来自 `kde-plasma/plasma-pa`，尚未完成安装后的反馈。2026-10-13 重新核验时，当时的系统已经安装 SonicDE 6.7.5 对应的 `plasma-pa`；因此“组件尚未安装”不再是当时的问题，但用户会话中的 PipeWire/WirePlumber 状态仍需按当次启动实际检查。
 
 若另一台机器确实缺少此包，安装命令为：
 
@@ -164,7 +167,7 @@ wpctl status 是否能看到输出设备与音频流
 重新登录 Plasma 后部件是否加载
 ```
 
-Portage 的桌面和 SonicDE 配置可以对照 [`package.use/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/desktop) 与 [`package.use/sonicde`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/sonicde)，但这些文件反映的是本文环境，不应整份复制到另一台机器。
+Portage 的桌面和 SonicDE 配置现统一维护在 [`package.use/desktop`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/portage/package.use/desktop)；早期独立的 `package.use/sonicde` 已合并，只能从 Git 历史查看。这些文件反映本仓库维护环境，不应整份复制到另一台机器。
 
 ## SonicDE 迁移期的排查边界
 
@@ -186,7 +189,7 @@ locale -a | grep -E 'C\.utf8|zh_CN\.utf8|en_US\.utf8'
 
 若 `Ctrl+Alt+F3` 仍能进入 TTY，先保存日志再重启；若整机无响应，则继续检查 GPU reset、内存压力和磁盘 I/O。字体 fallback、输入法变量、翻译包与图形栈应分别验证，不能仅凭“画面卡住”相互归因。
 
-完整的登录管理器、Portal、Flatpak 和桌面应用边界整理在 [Gentoo OpenRC 迁移到 SonicDE 6.7.5](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
+完整的登录管理器、Portal、Flatpak 和桌面应用迁移现场保留在 [Gentoo OpenRC 迁移到 SonicDE 6.7.5（历史记录）](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
 
 ## 小结
 

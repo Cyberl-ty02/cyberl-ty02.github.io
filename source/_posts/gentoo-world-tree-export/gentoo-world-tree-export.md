@@ -15,10 +15,10 @@ tags:
 
 Gentoo 的 `/var/lib/portage/world` 记录用户明确选择的包或 set，不是已安装依赖的完整快照。早期版本的本文只演示把整个 world 文件交给 `xargs emerge`；当前 dotfiles 已增加按角色拆分的清单，这更适合新系统分阶段恢复。
 
-> **更新说明（2026-10-13）**
-> 2026 年 10 月的 glibc 真机 world 与公开的 `gentoo_setting/pc/world_packages.txt` 逐行一致，共 92 项。这个数字只是本次核验快照，不是推荐安装数量。当前内核为 Gentoo-Zh XanMod，PC 使用 Emacs/Doom Emacs；Windows 的 Scoop Emacs 迁移已经完成，Neovim 过渡配置已从 dotfiles 删除。WSL 当前未安装，仓库中的 37 项 WSL world 只是未来重建快照，不是运行中系统状态。
-
-本文的包数与编辑器选择是旧 glibc 阶段的快照。现在 PC 的直接选择和历史去向分别见公开配置目录的 world 与迁移清单。[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/) · [Gentoo glibc 安装指南](/posts/gentoo-glibc/gentoo-glibc/)
+> **历史快照说明（2026-10-13；2026-12-22 标注）**
+> 当时 glibc 真机 world 与公开的 `gentoo_setting/pc/world_packages.txt` 逐行一致，共 92 项；这个数字只是历史核查快照。当前 PC 的直接选择仍以 [`pc/world_packages.txt`](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/pc/world_packages.txt) 为准，但权限入口已由 doas 切换为 sudo-rs，编辑器已由 GNU Emacs 切换为 Neomacs。Windows 已完成 Neomacs 与 Doom 部署，Neovim 过渡配置已删除。
+>
+> 仓库中的 WSL world 与共享 manifests 保留作独立重建输入，当前实体 PC 不直接接管这些文件，也不表示 WSL 已在当前机器重新安装。旧 glibc 阶段与现行 musl 阶段的差异，见[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)与[Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)。
 
 ## world 文件适合做什么
 
@@ -31,7 +31,7 @@ LC_ALL=C sort -u /var/lib/portage/world > world_packages.txt
 
 不要用 `qlist -IC` 或 `/var/db/pkg` 生成 world：它们包含依赖，会把一次重建变成对旧依赖图的永久固化。
 
-完整 world 适合审计已有机器，按角色清单更适合安装新机器。当前仓库把可选项目拆成：
+完整 world 适合审计已有机器，按角色清单更适合重建或选择模块。共享 manifests 仍保留以下角色；当前 musl PC 的直接选择以 `pc/world_packages.txt` 为准，不复用旧 glibc 整套清单：
 
 ```text
 core          Git、doas、chezmoi、Emacs、Portage 与 shell 基础

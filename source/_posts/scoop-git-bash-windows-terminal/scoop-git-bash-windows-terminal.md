@@ -15,7 +15,7 @@ tags:
 
 这篇文章最初记录 Scoop Git 的 Windows Terminal profile。2026-10-17 重新核验时，当前 Windows 已改用 winget 安装的 Git for Windows，Scoop Git 已移除；Scoop 仍可继续管理其他工具，但不再承担 Git。
 
-目前的结论是：Windows Terminal 使用独立 Fragment 添加 Git Bash 与 Gruvbox 配色，主 `settings.json` 只增量合并少量偏好；Git Bash 中的 Doom Emacs 则通过 `~/.local/bin` 包装器启动，避免 POSIX 风格 `HOME` 干扰原生 Windows 的 AppData 布局。
+目前的结论是：Windows Terminal 使用独立 Fragment 添加 Git Bash 与 Gruvbox 配色，主 `settings.json` 只增量合并少量偏好；Git Bash 中的 Doom 通过 `~/.local/bin` 的 Neomacs 包装器启动，只在包装器进程内清除 POSIX 风格 `HOME`，避免干扰原生 Windows 的 AppData 布局。
 
 ## 当前路径与核验
 
@@ -106,9 +106,9 @@ Fragment 的启动命令是：
 
 其中 `--login` 让 Bash 加载登录配置，`-i` 表示交互模式。这样 `~/.bash_profile` 中的 PATH、编辑器变量和 Doom 包装函数才能按预期加载。
 
-## 从 Git Bash 启动 Doom Emacs
+## 从 Git Bash 启动 Doom（Neomacs）
 
-Git Bash 会设置 POSIX 风格的 `HOME`，但原生 Windows Emacs/Doom 的当前布局位于 `%APPDATA%`。因此 Bash profile 不应直接裸跑 `emacs.exe`，而是把 `%USERPROFILE%\.local\bin` 加入 PATH，再通过包装器调用：
+Git Bash 会设置 POSIX 风格的 `HOME`，但原生 Windows Neomacs 的默认 Doom 布局位于 `%APPDATA%`。因此 Bash profile 不应直接裸跑其他编辑器，而是把 `%USERPROFILE%\.local\bin` 加入 PATH，再通过包装器调用：
 
 ```bash
 if command -v doom-editor.cmd >/dev/null 2>&1; then
@@ -118,14 +118,14 @@ if command -v doom-editor.cmd >/dev/null 2>&1; then
 fi
 ```
 
-`doom.cmd` 只在自身进程中清除 Bash 传入的 `HOME`，并调用 `%APPDATA%\.emacs.d\bin\doom.ps1`。终端编辑器与 GUI 包装器在没有现成 server 时分别转发到：
+`doom.cmd` 只在自身进程中清除 Bash 传入的 `HOME`，定位 `neomacs.exe`，并直接通过 Neomacs 的批处理入口加载 `%APPDATA%\.emacs.d\bin\doom`，保留退出码供安装器和自动化脚本判断。终端与 GUI 包装器分别调用：
 
 ```text
-doom.cmd emacs -- -nw
-doom.cmd emacs --
+doom-editor.cmd  -> neomacs.exe -nw --load "%APPDATA%\.emacs.d\early-init.el"
+doom-emacs.cmd   -> runneomacs.exe --load "%APPDATA%\.emacs.d\early-init.el"
 ```
 
-这样 Doom CLI 会为框架补充正确的 `--init-directory`。直接在 Git Bash 中运行裸 `emacs.exe -nw` 可能只显示 GNU Emacs 默认欢迎页，而不是 Doom。
+包装器不会退回 GNU Emacs。若直接在 Git Bash 中运行其他裸可执行文件，可能得到未加载 Doom 的默认欢迎页，或把框架目录指向错误位置。
 
 可以在 Git Bash 中做只读核验：
 
@@ -136,7 +136,7 @@ type git
 doom --version
 ```
 
-更完整的启动、环境快照和字体排查见站内文章：[Doom Emacs 安装、同步与清理](/posts/doom-emacs-windows/doom-emacs-windows/)。
+更完整的启动、环境快照和字体排查见站内文章：[Neomacs 与 Doom 安装、同步和清理](/posts/doom-emacs-windows/doom-emacs-windows/)。
 
 ## 历史方案：Scoop Git
 
@@ -144,6 +144,6 @@ doom --version
 
 ## 小结
 
-当前方案使用 winget 提供完整的 Git for Windows，Terminal Fragment 只管理自有 Git Bash profile 与 Gruvbox 配色，偏好脚本则对主配置做有限的增量合并。Git Bash 通过 `doom.cmd`、`doom-editor.cmd` 和 `doom-emacs.cmd` 进入 AppData 中的 Doom，而不是依赖 Bash 的 `HOME` 或直接启动裸 Emacs。
+当前方案使用 winget 提供完整的 Git for Windows，Terminal Fragment 只管理自有 Git Bash profile 与 Gruvbox 配色，偏好脚本则对主配置做有限的增量合并。Git Bash 通过 `doom.cmd`、`doom-editor.cmd` 和 `doom-emacs.cmd` 进入 AppData 中的 Neomacs／Doom，而不是依赖 Bash 的 `HOME` 或直接启动裸编辑器。
 
 这种分层既保留 Windows Terminal 自动生成的 profile，也避免 Scoop Git 与 winget Git 并存造成的 PATH 歧义。

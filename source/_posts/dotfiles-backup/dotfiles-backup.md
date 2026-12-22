@@ -1,5 +1,5 @@
 ---
-title: 配置文件备份
+title: 跨平台配置管理：Gentoo、WSL 与 chezmoi
 comments: true
 toc: true
 donate: false
@@ -12,13 +12,13 @@ tags:
 
 ---
 
-本文保留几份常用配置片段。当前维护中的完整配置以 [Cyberl-ty02/dotfiles](https://github.com/Cyberl-ty02/dotfiles) 仓库为准；下方每节标题直接指向对应文件。部分片段自 2025 年初写下后已经与当前配置不同，相关位置会明确标为历史或最小示例。
+本文汇总 chezmoi 配置分层、编辑器和开发工具、软件源以及权限提升的维护入口。当前维护中的完整配置以 [Cyberl-ty02/dotfiles](https://github.com/Cyberl-ty02/dotfiles) 仓库为准；下方每节标题直接指向对应文件。部分片段自 2025 年初写下后已经与当前配置不同，相关位置会明确标为历史或最小示例。
 
 ## 编辑器与用户配置层
 
 ### [Doom Emacs](https://github.com/Cyberl-ty02/dotfiles/tree/main/dot_config/doom)
 
-2026-10-13 核验时，Gentoo PC 运行 Emacs 31.1-r2，Doom 框架位于 `~/.config/emacs`，私人配置位于 `~/.config/doom`，shell 的 `EDITOR` 与 `VISUAL` 也已切换为 Emacs。仓库保留的 WSL world 与 `manifests/core.txt` 同样选择 `app-editors/emacs`，但 WSL 当前没有安装，这些文件只是以后重建的输入。
+2026-10-13 的历史核验中，Gentoo PC 当时运行 GNU Emacs 31.1-r2，Doom 框架位于 `~/.config/emacs`，私人配置位于 `~/.config/doom`。后续 PC 已切换为 `app-editors/neomacs`，继续使用同一完整 Doom 框架与私人配置；Windows 也使用 Neomacs。仓库保留的 WSL world 与 `manifests/core.txt` 仍列出 `app-editors/emacs`，作为未来重建输入，尚未在当前 WSL 实机验证。
 
 仓库只保存可审阅的 Doom 配置；框架 checkout、包、缓存和生成状态仍按账户隔离。普通用户可运行：
 
@@ -28,7 +28,7 @@ gentoo_setting/scripts/deploy-doom.sh
 
 root 使用 `--root` 部署同一份已审核的私人配置内容，但文件由 root 自己拥有，框架、插件、缓存与生成状态也保持账户隔离。脚本使用官方 `doomemacs/core`，并在同步后逐个比较受管文件；需要跟随 Doom 上游时显式加入 `--upgrade`，普通同步不会在背后更新框架。
 
-Windows 已部署并验证 Scoop Emacs 31.1。Doom 框架与生成状态位于 `%APPDATA%\.emacs.d`，`%APPDATA%\.config\doom` 联接到仓库的 `dot_config\doom`；PowerShell、Git Bash、Git 与 Yazi 通过 `~/.local/bin` 中的包装器调用它。`dot_config/nvim`、Windows Neovim 安装入口以及本机配置和缓存已经清理，不再作为迁移或回滚输入；这不等同于确认 Neovim 程序本体已经卸载。
+Windows 已使用 Neomacs 部署 Doom 框架：框架与生成状态位于 `%APPDATA%\.emacs.d`，`%APPDATA%\.config\doom` 联接到仓库的 `dot_config\doom`；PowerShell、Git Bash、Git 与 Yazi 通过 `~/.local/bin` 中的 Neomacs 包装器调用它。旧 Scoop Emacs 方案已被替换，现行部署见[Neomacs 与 Doom 安装、同步和清理](/posts/doom-emacs-windows/doom-emacs-windows/)。`dot_config/nvim`、Windows Neovim 安装入口以及本机配置和缓存已经清理，不再作为迁移或回滚输入；这不等同于确认 Neovim 程序本体已经卸载。
 
 ### [chezmoi 用户配置层](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/README.md)
 

@@ -24,7 +24,7 @@ toc: true
 
 评论系统目前使用 [Twikoo](https://twikoo.js.org/)，前端客户端版本在博客仓库中锁定，后端由独立的 Netlify Functions 仓库维护。本站早期使用 Gitalk，后来迁到 Waline；原 Waline 服务退役后，又将经原始资料核验的历史评论重建到 Twikoo。完整过程见[从 Gitalk、Waline 到 Twikoo：Hexo 博客评论迁移与数据修复实践](/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)。
 
-个人环境配置由公开的 [dotfiles](https://github.com/Cyberl-ty02/dotfiles) 仓库管理。仓库说明将 Gentoo PC 当前默认方案记录为 musl／LLVM／OpenRC，并把 WSL、Windows 等配置按平台边界分别维护：PC、WSL、Windows 与 root 共用 Doom 私人配置，Windows 使用 Scoop Emacs，VSCodium 的可迁移设置和扩展清单由 Git 管理，而不是依赖第三方 Settings Sync。这里是仓库中记录的配置方案，并不表示每个可选环境都已在当前机器安装。
+个人环境配置由公开的 [dotfiles](https://github.com/Cyberl-ty02/dotfiles) 仓库管理。仓库说明将 Gentoo PC 当前默认方案记录为 musl／LLVM／OpenRC，并把 WSL、Windows 等配置按平台边界分别维护：PC、WSL、Windows 与 root 共用 Doom 私人配置，PC 与 Windows 使用 Neomacs，VSCodium 的可迁移设置和扩展清单由 Git 管理，而不是依赖第三方 Settings Sync。这里是仓库中记录的配置方案，并不表示每个可选环境都已在当前机器安装。
 
 总之，欢迎来到这里。这个博客大概会继续保持“边用边修、边写边迁”的状态，像一间慢慢添置家具的小屋。
 

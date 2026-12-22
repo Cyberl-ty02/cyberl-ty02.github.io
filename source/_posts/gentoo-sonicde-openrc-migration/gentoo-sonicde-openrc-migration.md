@@ -15,8 +15,9 @@ tags:
 
 这篇文章整理一次 Gentoo OpenRC 桌面迁移：以 SonicDE 6.7.5 作为桌面主体，替换旧的 SDDM 登录链，补齐 XDG Desktop Portal 与 `libei`，同时保留仍有明确用途的 KDE 应用。目标不是为了“纯度”删除全部 KDE 软件，而是让每个组件都有清楚的职责和可验证的回退方式。
 
-> **核验范围（2026-10-13）**
-> 当前系统使用 Qt 6.11.2、SonicDE 6.7.5、OpenRC 与 XLibre/X11；Sonic Login Manager 已加入 `default` runlevel。版本会继续变化，以下命令中的版本号只表示本文快照。
+> **历史迁移状态（2026-10-13；2026-12-22 标注）**
+> 本文记录 2026-10-13 迁移到 SonicDE 6.7.5 时的现场快照；当时使用 Qt 6.11.2、OpenRC 与 XLibre/X11，Sonic Login Manager 已加入 `default` runlevel。当前 PC 已升级到 SonicDE 6.8.2／Qt 6.12.1，并继续使用后续内核、sudo-rs 与 SonicDE 补丁；现行入口见 [Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)和配置仓库 PC README。
+> 下文保留当时的 `doas` 写法与版本号，用于解释迁移选择；当前 PC 的标准 `sudo` 已由 sudo-rs 接管，不能把历史免密规则或旧版本号照搬到新机。
 
 对应的 Portage、Portal、登录管理器补丁和软件清单保存在 [dotfiles 的 Gentoo PC 目录](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)。本文解释选择与边界，不建议整目录照搬。
 
@@ -26,16 +27,16 @@ tags:
 
 这次从 Plasma 为主转向 SonicDE，主要是为了使用正在持续维护的 Sonic Workspace、窗口管理器与配套桌面组件，并把先前混杂的登录及 Portal 配置收敛成一条可复核路径。迁移不是因为 Plasma 应用本身“不可用”，所以成熟、没有等价替代品或更符合既有操作习惯的 KDE 应用仍然保留。
 
-### 当前桌面栈
+### 当时桌面栈
 
-| 层级 | 当前选择 | 说明 |
+| 层级 | 当时选择 | 说明 |
 | --- | --- | --- |
 | 桌面主体 | SonicDE 6.7.5 | `sonic-desktop-interface`、`sonic-win`、`sonic-workspace` 等 |
 | 显示协议 | XLibre/X11 | Xwayland 仍为部分组件提供兼容能力 |
 | 登录管理器 | Sonic Login Manager 6.7.5.3 | OpenRC 服务名为 `soniclogin` |
 | Portal | SonicDE 为默认后端 | 通知交给 Plasma，Secret 继续使用 KWallet |
-| 邮件 | Thunderbird ESR | KMail/Akonadi/Kontact 不再属于当前安装集合 |
-| 浏览器 | Firefox ESR 源码包 | 与 Thunderbird 都按 LLVM 22 构建 |
+| 邮件 | Thunderbird ESR | KMail/Akonadi/Kontact 不纳入这次迁移的安装集合 |
+| 浏览器 | Firefox ESR 源码包 | 当时与 Thunderbird 都按 LLVM 22 构建 |
 | 防火墙 | firewalld 及其 GUI | 不启用当前仅支持 systemd 的 Sonic firewall 组合 |
 
 ### 最大化 SonicDE 不等于删除 KDE
@@ -79,7 +80,7 @@ emerge -pv @world
 
 ### 从 KMail/Akonadi 转向 Thunderbird
 
-当前软件清单中保留 Thunderbird，不再安装 KMail、Akonadi 或 Kontact。这描述的是软件选择，不等同于“邮件数据已经自动迁移”：
+这次迁移的软件清单保留 Thunderbird，不再安装 KMail、Akonadi 或 Kontact。这描述的是软件选择，不等同于“邮件数据已经自动迁移”：
 
 - IMAP 邮件通常可由服务器重新同步；
 - 本地文件夹、过滤规则、地址簿、日历和凭据需要分别导出、导入或核对；
@@ -94,7 +95,7 @@ emerge -pv mail-client/thunderbird
 
 ### Firefox 与 Thunderbird 的 ESR 边界
 
-当前 Firefox 和 Thunderbird 都是 Gentoo 源码构建的 ESR 153.4.0，并选择 LLVM slot 22。ESR 的意义是较长的维护周期，而不是不再更新；实际版本和安全更新仍应以 Portage 计划为准。
+当时 Firefox 和 Thunderbird 都是 Gentoo 源码构建的 ESR 153.4.0，并选择 LLVM slot 22。ESR 的意义是较长的维护周期，而不是不再更新；实际版本和安全更新始终应以当前 Portage 计划为准。
 
 ```bash
 emerge -pv www-client/firefox mail-client/thunderbird
@@ -110,7 +111,7 @@ emerge -pv www-client/firefox mail-client/thunderbird
 
 ### OpenRC 服务名冲突
 
-Sonic Login Manager 的 OpenRC 脚本原先声明了通用的 `xdm` / `display-manager` provide 名称，会和 `gui-libs/display-manager-init` 冲突。当前配置使用一个很小的本地 Portage 补丁，移除冲突声明，并直接启用真实服务名 `soniclogin`。
+Sonic Login Manager 的 OpenRC 脚本原先声明了通用的 `xdm` / `display-manager` provide 名称，会和 `gui-libs/display-manager-init` 冲突。当时配置使用一个很小的本地 Portage 补丁，移除冲突声明，并直接启用真实服务名 `soniclogin`。
 
 补丁只在上游 ebuild 仍有相同问题时才需要。每次版本更新都应先检查最新 ebuild 和服务文件，不要永久假定上游尚未修复：
 
@@ -146,7 +147,7 @@ doas rc-service soniclogin status
 
 ### 明确 Portal 路由
 
-当前 `/etc/xdg/xdg-desktop-portal/portals.conf` 的职责分配如下：
+迁移时 `/etc/xdg/xdg-desktop-portal/portals.conf` 的职责分配如下（当前 musl 实机已不保留该全局覆盖，见安装指南）：
 
 ```ini
 [preferred]
@@ -157,7 +158,7 @@ org.freedesktop.impl.portal.Secret=kwallet
 
 这不是“混装失败”的迹象：默认文件选择器、屏幕共享等能力交给 SonicDE，通知和 Secret 则继续使用当前已验证的后端。Portal 会按桌面环境及配置文件选择实现，修改后需要重新登录用户会话。
 
-Sonic overlay 当前没有完整声明 portal 构建所需的 `dev-libs/libei`，因此世界清单暂时显式保留它。上游依赖修正后，应重新评估是否仍需作为直接 world 项，而不是永远保留临时绕行。
+当时 Sonic overlay 没有完整声明 portal 构建所需的 `dev-libs/libei`，因此迁移阶段世界清单曾暂时显式保留它。上游依赖修正后，应重新评估是否仍需作为直接 world 项，而不是永远保留临时绕行。
 
 ```bash
 qlist -ICv | grep -E 'xdg-desktop-portal|libei|kwallet'
@@ -166,7 +167,7 @@ pgrep -a xdg-desktop-portal
 
 ### `XDG_CURRENT_DESKTOP=KDE` 的兼容含义
 
-当前 X11 会话中仍可能看到：
+当时 X11 会话中仍可能看到：
 
 ```bash
 printf '%s\n' "$XDG_CURRENT_DESKTOP"
@@ -214,7 +215,7 @@ qlist -ICv | grep -E 'l10n|language|sonic'
 
 ### Flatpak 空仓库也会占空间
 
-当前已安装 Flatpak 并配置 Flathub，但没有安装应用或 runtime；`/var/lib/flatpak` 仍约占 103 MiB。这部分空间包含仓库元数据和 OSTree 对象，不能据此认定卸载失败。
+当时已安装 Flatpak 并配置 Flathub，但还没有应用或 runtime；`/var/lib/flatpak` 仍约占 103 MiB。这部分空间包含仓库元数据和 OSTree 对象，不能据此认定卸载失败。
 
 ```bash
 flatpak remotes --show-details
@@ -228,7 +229,7 @@ flatpak uninstall --unused
 
 ### Discover 和 Krita 的实际角色
 
-Discover 以 `flatpak` USE 构建，可作为图形化前端；它不会把 Portage 和 Flatpak 的所有权自动合并。当前 Krita 6.0.4.1 来自 Gentoo，而不是 Flatpak：
+Discover 以 `flatpak` USE 构建，可作为图形化前端；它不会把 Portage 和 Flatpak 的所有权自动合并。当时 Krita 6.0.4.1 来自 Gentoo，而不是 Flatpak：
 
 ```bash
 qlist -ICv media-gfx/krita kde-plasma/discover

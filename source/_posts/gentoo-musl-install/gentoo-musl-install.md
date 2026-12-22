@@ -1,5 +1,5 @@
 ---
-title: Gentoo musl 安装指南
+title: Gentoo musl 安装指南：LLVM、OpenRC 与现代化桌面
 permalink: /posts/gentoo-musl/gentoo-musl/
 comments: true
 toc: true
@@ -835,7 +835,7 @@ rc-update del sddm default 2>/dev/null || true
 rc-update show | grep -E 'soniclogin|sddm|display-manager'
 ```
 
-安装后应通过一次完整冷启动验证 greeter 和 SonicDE 会话；不要把 chroot 或 TTY 中直接执行登录管理器的结果当成稳定启动验证。完整迁移边界见：[Gentoo OpenRC 迁移到 SonicDE 6.7.5：登录管理器、Portal 与应用边界](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
+安装后应通过一次完整冷启动验证 greeter 和 SonicDE 会话；不要把 chroot 或 TTY 中直接执行登录管理器的结果当成稳定启动验证。当前桌面基线与升级边界见[配置仓库 PC 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc)；登录管理器与 Portal 的早期迁移现场保留在[历史记录：SonicDE 6.7.5 迁移](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)。
 
 #### 系统与 Flatpak 字体
 
@@ -1504,8 +1504,16 @@ GOSUMDB=sum.golang.org
 
 ## 参考资料
 
-- [Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)：本机当前方案与验收边界；旧故障文章用于理解原因。
-- [VSCodium 跨平台配置](/posts/vscodium-sync/vscodium-sync/)：当前 Java21、扩展与宿主桥接入口。
+### Gentoo 相关文档入口
+
+- [Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)：迁移过程、兼容方案与验收边界。
+- [跨平台配置管理：Gentoo、WSL 与 chezmoi](/posts/dotfiles-backup/dotfiles-backup/)：配置分层与 sudo-rs 长任务授权设计。
+- [Gentoo 内核迁移记录：XanMod、CJKTTY、NVIDIA 与 Secure Boot](/posts/gentoo-xanmod-to-cjk-kernel-migration/gentoo-xanmod-to-cjk-kernel-migration/)：历史内核切换与当前签名启动边界。
+- [Gentoo OpenRC 迁移到 SonicDE 6.7.5（历史记录）](/posts/gentoo-sonicde-openrc-migration/gentoo-sonicde-openrc-migration/)：桌面迁移现场、Portal 与 KDE 应用保留原则。
+- [Gentoo WSL 迁移踩坑记录（历史阶段）](/posts/gentoo-wsl-migration-notes/gentoo-wsl-migration-notes/)：独立 WSL 路线与未实机复验边界。
+- [Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)：独立 glibc 环境，不混用当前 musl PC 的权限与 Portage 配置。
+- [Neomacs 与 Doom 安装、同步与清理](/posts/doom-emacs-windows/doom-emacs-windows/)：PC、Windows 与 root 的编辑器部署。
+- [VSCodium 跨平台配置](/posts/vscodium-sync/vscodium-sync/)：Java 21、扩展清单与宿主桥接入口。
 
 - [Gentoo AMD64 Handbook：完整安装篇](https://wiki.gentoo.org/wiki/Handbook:AMD64/Full/Installation)：本文章节组织的参照，具体工具选择仍按 musl／OpenRC 与本机启动方案区分。
 

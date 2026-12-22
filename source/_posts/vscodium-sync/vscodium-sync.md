@@ -16,8 +16,8 @@ Gentoo 上的实际部署入口见[Gentoo musl 安装指南](/posts/gentoo-musl/
 
 这篇文章最初记录用 Zokugun Sync Settings 和私有 Git 仓库同步 VSCodium。当前配置已经换成更容易审阅的方式：用户设置由 [dotfiles](https://github.com/Cyberl-ty02/dotfiles) 中的 chezmoi source 部署，扩展则拆成通用、Linux 和 Windows 清单。编辑器内的同步扩展不再是必要依赖。
 
-> **更新说明（2026-10-04）**
-> 真机目前运行 VSCodium `1.135.06055`，旧的 `zokugun.sync-settings` 与 `zokugun.cron-tasks` 均未安装。版本号只是核验快照；实际恢复以仓库中的设置与扩展清单为准。
+> **状态更新（2026-12-22）**
+> 当前 PC 与 Windows 继续以同一套通用／平台扩展清单和各自设置文件维护 VSCodium；2026-10-04 的历史核验中，当时运行 VSCodium `1.135.06055`，旧的 `zokugun.sync-settings` 与 `zokugun.cron-tasks` 均未安装。版本号和插件集合会继续变化，实际恢复以仓库设置、清单和脚本为准。
 
 ## 为什么改为文件级管理
 
@@ -77,7 +77,7 @@ Windows 使用 `windows_setting/` 作为独立 chezmoi source，并由该目录�
 .\vscodium\sync-extensions.ps1 -Apply
 ```
 
-默认预览，确认后显式应用。Windows 源文件已同步，Windows 实机执行仍需在该系统验收。
+默认预览，确认后显式应用。Windows 源文件与扩展清单已完成跨端同步；具体账号登录、Remote WSL、终端路径和硬件相关扩展仍需在 Windows 会话中按需验收。
 
 ## Java 21 与 IDE 组件
 
