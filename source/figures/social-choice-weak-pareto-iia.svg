@@ -21,7 +21,7 @@
 <text x="40" y="276" font-size="16" fill="#4c6074" text-anchor="start">它约束偏好聚合，不把不同人的效用直接相加。</text>
 <rect x="24" y="310" width="432" height="420" rx="8" fill="#fff" stroke="#b7c8d9"/>
 <text x="40" y="334" font-size="19" fill="#2461a5" text-anchor="start">② 无关选项独立性（IIA）：固定候选集</text>
-<text x="40" y="358" font-size="17" fill="#4c6074" text-anchor="start">比较两个剖面中每个人对 A、B 的相对顺序。</text>
+<text x="40" y="361" font-size="17" fill="#4c6074" text-anchor="start">比较两个剖面中每个人对 A、B 的相对顺序。</text>
 <rect x="40" y="378" width="400" height="78" rx="8" fill="#edf4fb" stroke="#2461a5"/>
 <text x="54" y="400" font-size="17" fill="#172b40" text-anchor="start">P₁：2×A&gt;B&gt;C，2×B&gt;C&gt;A</text>
 <text x="54" y="431" font-size="17" fill="#2461a5" text-anchor="start">Borda：A=8，B=10，C=6 → 群体 B&gt;A&gt;C</text>

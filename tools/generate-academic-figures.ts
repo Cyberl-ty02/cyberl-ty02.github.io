@@ -529,7 +529,7 @@ function socialChoiceAxiomsFigure() {
 
     rect(24, 310, 432, 420),
     text(40, 334, "② 无关选项独立性（IIA）：固定候选集", 19, blue),
-    text(40, 358, "比较两个剖面中每个人对 A、B 的相对顺序。", 17, muted),
+    text(40, 361, "比较两个剖面中每个人对 A、B 的相对顺序。", 17, muted),
     rect(40, 378, 400, 78, "#edf4fb", blue),
     text(54, 400, "P₁：2×A>B>C，2×B>C>A", 17),
     text(54, 431, `Borda：${firstScores} → 群体 B>A>C`, 17, blue),
