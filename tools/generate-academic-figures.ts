@@ -134,6 +134,42 @@ export function coordinationInteriorEquilibrium(t: number) {
   return { p: t / (t + 2), q: 4 / (t + 4) };
 }
 
+export function discreteCoordinationPayoff(
+  ownAction: number,
+  opponentAction: number,
+  b = 2,
+  c = 1,
+  a = 0,
+) {
+  const shared = Math.min(ownAction, opponentAction);
+  return a + b * shared - c * (ownAction - shared);
+}
+
+export function discreteCoordinationBestResponse(
+  opponentAction: number,
+  n = 5,
+  b = 2,
+  c = 1,
+  a = 0,
+) {
+  const actions = Array.from({ length: n }, (_, index) => index + 1);
+  const payoffs = actions.map(action => discreteCoordinationPayoff(action, opponentAction, b, c, a));
+  const best = Math.max(...payoffs);
+  return actions.filter((_, index) => payoffs[index] === best);
+}
+
+export const symmetricCoordinationPayoffs = [
+  [[6, 6], [6, 3]],
+  [[3, 6], [8, 8]],
+] as const;
+
+export const multipleSpeOutcomes = {
+  LX: [4, 2],
+  LY: [1, 2],
+  RX: [2, 3],
+  RY: [5, 0],
+} as const;
+
 export const bordaIiaProfiles: Readonly<{ first: VotingProfile; second: VotingProfile }> = {
   first: [[2, ["A", "B", "C"]], [2, ["B", "C", "A"]]],
   second: [[2, ["A", "C", "B"]], [2, ["B", "A", "C"]]],
@@ -939,6 +975,222 @@ function coalitionalCoreRegion() {
   ]);
 }
 
+function discreteCoordinationFigure() {
+  const n = 5;
+  const cell = 58;
+  const left = 100;
+  const top = 112;
+  const right = left + (n - 1) * cell;
+  const bottom = top + (n - 1) * cell;
+  const x = (action: number) => left + (action - 1) * cell;
+  const y = (action: number) => top + (action - 1) * cell;
+  const out = [
+    text(24, 66, "n=5 的离散策略网格：左上角 (1,1)，右下角 (5,5)。", 18, muted),
+    `<polygon points="${left},${top} ${left},${bottom} ${right},${bottom}" fill="#dceff2" stroke="${blue}" stroke-width="2"/>`,
+    `<polygon points="${left},${top} ${right},${top} ${right},${bottom}" fill="#e8edf2" stroke="${blue}" stroke-width="2"/>`,
+  ];
+  for (let i = 0; i <= n - 1; i += 1) {
+    out.push(
+      line(left + i * cell, top, left + i * cell, bottom, "#b9c9d8"),
+      line(left, top + i * cell, right, top + i * cell, "#b9c9d8"),
+    );
+  }
+  out.push(
+    line(left, top, right, bottom, blue, true),
+    text(314, 163, "x₁ > x₂", 18, muted, "middle"),
+    text(314, 188, "自己选得较大：超出部分受罚", 15, muted, "middle"),
+    text(150, 290, "x₁ < x₂", 18, blue, "middle"),
+    text(150, 315, "自己选得较小：共同收益下降", 15, blue, "middle"),
+  );
+  for (let action = 1; action <= n; action += 1) {
+    out.push(
+      dot(x(action), y(action), 6, green),
+      text(x(action), bottom + 24, action, 18, muted, "middle"),
+      text(left - 17, y(action), action, 18, muted, "end"),
+    );
+  }
+  out.push(
+    text(right + 10, bottom + 24, "x₁ →", 19, muted),
+    text(left - 48, top, "x₂ ↓", 19, muted, "middle"),
+    dot(31, 489, 6, green),
+    text(49, 489, "绿色点：BRᵢ(k)=k，正好位于 x₁=x₂ 的纯策略 NE。", 18, muted),
+    line(31, 523, 69, 523, blue, true),
+    text(82, 523, "虚线只标对角线；整片区域不等于均衡集合。", 18, muted),
+    text(24, 562, "x₁<x₂：共同收益中的较小值下降；x₁>x₂：额外选择受罚。", 17, muted),
+  );
+  return svg(
+    "离散协调博弈：对角线上的纯策略均衡",
+    "五个动作的网格中，左上角是 (1,1)，横轴为玩家 1 的行动 x1，纵轴为玩家 2 的行动 x2。青色区域表示 x1<x2，灰色区域表示 x1>x2。五个绿色圆点位于 x1=x2 上，表示在 b,c>0 时匹配对手行动是唯一最佳回应。",
+    590,
+    out,
+  );
+}
+
+function coordinationMixedPlot(
+  top: number,
+  title: string,
+  parameter: string,
+  series: readonly [string, string, string][],
+) {
+  const left = 62;
+  const right = 412;
+  const plotTop = top + 68;
+  const bottom = top + 252;
+  const x = (value: number) => left + (right - left) * value;
+  const y = (value: number) => bottom - value / 8 * (bottom - plotTop);
+  const out = [
+    text(24, top, title, 21),
+    text(24, top + 28, series[0]![0], 18, series[0]![2]),
+    text(224, top + 28, series[1]![0], 18, series[1]![2]),
+    line(left, bottom, right, bottom),
+    line(left, bottom, left, plotTop),
+  ];
+  for (const value of [0, 2, 4, 6, 8]) {
+    out.push(
+      line(left, y(value), right, y(value), "#c9d5e1", true),
+      text(left - 12, y(value), value, 17, muted, "end"),
+    );
+  }
+  for (const value of [0, 2 / 5, 1]) {
+    out.push(
+      line(x(value), bottom, x(value), bottom + 6),
+      text(x(value), bottom + 24, value === 2 / 5 ? "2/5" : String(value), 18, muted, "middle"),
+    );
+  }
+  out.push(
+    text(right + 12, bottom + 22, parameter, 20, muted),
+    line(left, y(6), right, y(6), blue),
+    line(left, y(8), right, y(3), orange, true),
+    line(x(2 / 5), plotTop, x(2 / 5), bottom, green, true),
+    dot(x(2 / 5), y(6), 6, green),
+    text(24, top + 302, `${parameter}=2/5 时两条期望效用都等于 6。`, 19, green),
+    text(24, top + 330, "交点只说明一名玩家无差异；双方同时满足才是混合 NE。", 16, muted),
+  );
+  return out;
+}
+
+function mixedCoordinationIndifferenceFigure() {
+  const out = [
+    ...coordinationMixedPlot(68, "行玩家：给定列玩家选 A 的概率 q", "q", [
+      ["实线：A 得 6", "实线：A 得 6", blue],
+      ["虚线：B 得 8−5q", "虚线：B 得 8−5q", orange],
+    ]),
+    ...coordinationMixedPlot(440, "列玩家：给定行玩家选 A 的概率 p", "p", [
+      ["实线：A 得 6", "实线：A 得 6", blue],
+      ["虚线：B 得 8−5p", "虚线：B 得 8−5p", orange],
+    ]),
+    text(24, 818, "行玩家无差异解出 q=2/5。", 18, muted),
+    text(24, 846, "列玩家无差异解出 p=2/5。", 18, muted),
+  ];
+  return svg(
+    "协调博弈的无差异直线",
+    "收益矩阵为 A,A=(6,6)、A,B=(6,3)、B,A=(3,6)、B,B=(8,8)。玩家 1 选 A 的收益恒为 6，选 B 的期望收益是 8−5q；玩家 2 对称。两个交点都在对手选 A 概率 2/5 处，期望收益均为 6。",
+    872,
+    out,
+  );
+}
+
+function mixedCoordinationProbabilitySpaceFigure() {
+  const left = 92;
+  const top = 104;
+  const size = 296;
+  const right = left + size;
+  const bottom = top + size;
+  const x = (value: number) => left + size * value;
+  const y = (value: number) => bottom - size * value;
+  const out = [
+    text(24, 66, "横轴 p=P(P1 选 A)，纵轴 q=P(P2 选 A)。", 18, muted),
+    rect(left, top, size, size, "#f8fbfe", blue),
+    line(left, bottom, right, bottom),
+    line(left, bottom, left, top),
+    line(x(0), y(0), x(1), y(1), blue, true),
+  ];
+  for (const value of [0, 2 / 5, 1]) {
+    out.push(
+      line(x(value), bottom, x(value), bottom + 6),
+      line(left - 6, y(value), left, y(value)),
+      text(x(value), bottom + 24, value === 2 / 5 ? "2/5" : String(value), 17, muted, "middle"),
+      text(left - 12, y(value), value === 2 / 5 ? "2/5" : String(value), 17, muted, "end"),
+    );
+  }
+  out.push(
+    text(right + 10, bottom + 24, "p", 20, muted),
+    text(left - 56, top, "q", 20, muted, "middle"),
+    rect(126, 177, 228, 42, "#fff", "#c7d7e6"),
+    text(240, 198, "对角线 p=q 只是候选区域", 16, blue, "middle"),
+    dot(x(0), y(0), 7, green),
+    text(105, 382, "(0,0)  B,B", 18, green),
+    dot(x(2 / 5), y(2 / 5), 7, green),
+    text(225, 272, "(2/5,2/5)", 18, green),
+    dot(x(1), y(1), 7, green),
+    text(374, 90, "(1,1)  A,A", 18, green, "end"),
+    text(24, 458, "三个绿点才是全部 NE；对角线其余位置仍可能偏离。", 19, green),
+    text(24, 490, "(0,0) 与 (1,1) 是纯策略均衡，也是退化的混合策略。", 18, muted),
+    text(24, 522, "内部均衡由双方无差异条件得到，概率不必等于 1/2。", 18, muted),
+    text(24, 554, "本矩阵不存在单方混合、另一方纯策略的额外边界均衡。", 18, muted),
+  );
+  return svg(
+    "协调博弈的概率空间与三个纳什均衡",
+    "单位正方形中横轴 p 是玩家 1 选 A 的概率，纵轴 q 是玩家 2 选 A 的概率。虚线 p=q 仅是候选区域，不能整条标为均衡。三个绿色点分别是纯策略 B,B 对应的 (0,0)、内部完全混合均衡 (2/5,2/5) 与纯策略 A,A 对应的 (1,1)。",
+    580,
+    out,
+  );
+}
+
+function multipleSpeFigure() {
+  const red = "#b42318";
+  const gold = "#a87516";
+  const outcomeBox = (x: number, y: number, payoff: readonly [number, number]) =>
+    rect(x, y, 42, 38, "#fff", blue) +
+    text(x + 21, y + 19, payoff[0], 19, blue, "middle") +
+    rect(x + 44, y, 42, 38, "#fff", red) +
+    text(x + 65, y + 19, payoff[1], 19, red, "middle");
+  const out = [
+    text(24, 67, "蓝框：玩家 1 收益；红框：玩家 2 收益。", 16, muted),
+    rect(198, 112, 84, 44, "#fff", blue),
+    text(240, 134, "玩家 1", 19, blue, "middle"),
+    line(220, 156, 110, 205, muted, false, true),
+    line(260, 156, 350, 205, muted, false, true),
+    text(142, 180, "L", 19, "#172b40", "middle"),
+    text(337, 180, "R", 19, "#172b40", "middle"),
+    rect(62, 205, 96, 44, "#fff", blue),
+    text(110, 227, "玩家 2", 18, blue, "middle"),
+    rect(294, 205, 96, 44, "#fff", blue),
+    text(342, 227, "玩家 2", 18, blue, "middle"),
+    line(90, 249, 68, 320, muted, false, true),
+    line(130, 249, 180, 320, muted, false, true),
+    line(320, 249, 318, 320, muted, false, true),
+    line(370, 249, 422, 320, muted, false, true),
+    text(60, 286, "X ✓", 17, green, "middle"),
+    text(176, 286, "Y ✓", 17, green, "middle"),
+    text(304, 286, "X ✓", 17, green, "middle"),
+    text(430, 286, "Y", 17, orange, "middle"),
+    outcomeBox(24, 322, multipleSpeOutcomes.LX),
+    outcomeBox(136, 322, multipleSpeOutcomes.LY),
+    outcomeBox(272, 322, multipleSpeOutcomes.RX),
+    outcomeBox(376, 322, multipleSpeOutcomes.RY),
+    text(68, 382, "(L,X)", 17, muted, "middle"),
+    text(180, 382, "(L,Y)", 17, muted, "middle"),
+    text(316, 382, "(R,X)", 17, muted, "middle"),
+    text(420, 382, "(R,Y)", 17, muted, "middle"),
+    rect(24, 420, 432, 90, "#fff", gold),
+    text(38, 446, "候选 1：(L,(X,X))  ✓ SPE", 19, green),
+    text(38, 472, "L 子树：X=Y=2；R 子树：X=3>Y=0。", 17, muted),
+    text(38, 496, "玩家 1：L 得 4 > 改走 R（按 X）得 2。", 17, muted),
+    rect(24, 526, 432, 90, "#fff", gold),
+    text(38, 552, "候选 2：(R,(Y,X))  ✓ SPE", 19, green),
+    text(38, 578, "L 子树：X=Y=2；R 子树：X=3>Y=0。", 17, muted),
+    text(38, 602, "玩家 1：R 得 2 > 改走 L（按 Y）得 1。", 17, muted),
+    text(24, 654, "两个 SPE 都检查了未到达子博弈；并列行动不能删除。", 16, green),
+  ];
+  return svg(
+    "多 SPE 示例：候选完整策略与逐节点检验",
+    "玩家 1 先选 L 或 R；到达任一节点后，玩家 2 选 X 或 Y。收益为 L,X=(4,2)、L,Y=(1,2)、R,X=(2,3)、R,Y=(5,0)。在 L 子树中 X 与 Y 并列最佳，在 R 子树中 X 严格最佳。完整策略 (L,(X,X)) 与 (R,(Y,X)) 都满足 SPE，括号内行动顺序为 L 后、R 后。",
+    680,
+    out,
+  );
+}
+
 export function additionalFigures(): Record<string, string> {
   const shapleyBody = [
     text(24, 76, "TU 价值博弈：六个加入顺序等概率。", 21, muted),
@@ -953,6 +1205,10 @@ export function additionalFigures(): Record<string, string> {
   shapleyBody.push(text(24, 590, "每行按加入过程计增量，合计均为 18。", 20, muted), text(24, 624, "等权的是 6 个排列，不是 4 个前驱子集。", 20, muted));
   const cycle = votingScores(cycleProfile);
   return {
+    "discrete-coordination-best-response.svg": discreteCoordinationFigure(),
+    "mixed-coordination-indifference.svg": mixedCoordinationIndifferenceFigure(),
+    "mixed-coordination-probability-space.svg": mixedCoordinationProbabilitySpaceFigure(),
+    "multiple-spe-equilibria.svg": multipleSpeFigure(),
     "best-response-correspondence-intervals.svg": bestResponseCorrespondenceFigure(),
     "parameterized-coordination-equilibria.svg": parameterizedCoordinationFigure(),
     "three-player-dominance-reduction.svg": threePlayerReductionFigure(),
