@@ -72,6 +72,12 @@ describe("IA exam-review mathematics", () => {
       [[3, 6], [8, 8]],
     ] as const;
     expect(symmetricCoordinationPayoffs).toEqual(independentMatrix);
+    expect(symmetricCoordinationPayoffs[1][1]).toEqual([8, 8]);
+    expect(symmetricCoordinationPayoffs[0][1][0]).toBe(6);
+    expect(symmetricCoordinationPayoffs[1][0][1]).toBe(6);
+    expect(symmetricCoordinationPayoffs[0][0]).toEqual([6, 6]);
+    expect(symmetricCoordinationPayoffs[1][0][0]).toBe(3);
+    expect(symmetricCoordinationPayoffs[0][1][1]).toBe(3);
 
     const rowA = 6;
     const rowB = (q: number) => 8 - 5 * q;
@@ -131,30 +137,37 @@ describe("IA exam-review mathematics", () => {
         : p2[1] === "X" ? outcomes.RX : outcomes.RY;
 
     const p2Actions: readonly P2Action[] = ["X", "Y"];
+    const p1Plans: readonly P1Action[] = ["L", "R"];
     const p2Plans: readonly P2Plan[] = p2Actions.flatMap(left =>
       p2Actions.map(right => [left, right] as const));
     const pureNE: string[] = [];
     const pureSPE: string[] = [];
 
-    for (const p1 of ["L", "R"] as const) {
+    for (const p1 of p1Plans) {
       for (const p2 of p2Plans) {
         const current = payoffFor(p1, p2);
-        const rootDeviation = payoffFor(p1 === "L" ? "R" : "L", p2);
-        const canImproveAtRoot = rootDeviation[0] > current[0];
-
-        const canImproveAtLeft =
-          payoffFor("L", [p2[0] === "X" ? "Y" : "X", p2[1]])[1] > current[1];
-        const canImproveAtRight =
-          payoffFor("R", [p2[0], p2[1] === "X" ? "Y" : "X"])[1] > current[1];
-
+        // Ordinary NE fixes each opponent's complete plan and enumerates the
+        // current player's complete plans, replaying each deviation from the root.
+        const p1Payoffs = p1Plans.map(plan => payoffFor(plan, p2)[0]);
+        const p2Payoffs = p2Plans.map(plan => payoffFor(p1, plan)[1]);
         const isNE =
-          !canImproveAtRoot && !canImproveAtLeft && !canImproveAtRight;
-        const p2BestAtLeft =
-          outcomes.LX[1] === outcomes.LY[1];
-        const p2BestAtRight =
-          outcomes.RX[1] > outcomes.RY[1] ? p2[1] === "X" : p2[1] === "Y";
+          p1Payoffs.every(payoff => payoff <= current[0]) &&
+          p2Payoffs.every(payoff => payoff <= current[1]);
+
+        // SPE retains the whole-game NE condition and additionally checks
+        // both proper subgames rooted after L and R.
+        const p2BestAtLeft = p2Actions.every(action => {
+          const candidate = p2[0] === "X" ? outcomes.LX[1] : outcomes.LY[1];
+          const deviation = action === "X" ? outcomes.LX[1] : outcomes.LY[1];
+          return deviation <= candidate;
+        });
+        const p2BestAtRight = p2Actions.every(action => {
+          const candidate = p2[1] === "X" ? outcomes.RX[1] : outcomes.RY[1];
+          const deviation = action === "X" ? outcomes.RX[1] : outcomes.RY[1];
+          return deviation <= candidate;
+        });
         const isSPE =
-          !canImproveAtRoot &&
+          isNE &&
           p2BestAtLeft &&
           p2BestAtRight;
         const label = `${p1},${p2[0]}${p2[1]}`;
@@ -311,6 +324,9 @@ describe("IA exam-review article consistency", () => {
     expect(bestResponse).toContain("/figures/discrete-coordination-best-response.svg");
     expect(bestResponse).toContain("选少了，共同收益下降");
     expect(bestResponse).toContain("#候选完整策略怎样逐个子博弈检查");
+    expect(
+      bestResponse.split("#候选完整策略怎样逐个子博弈检查").length - 1,
+    ).toBe(1);
 
     const mixed = await Bun.file(files[1]).text();
     expect(mixed).toContain("## 协调博弈的对角线不是整条混合均衡集合");
@@ -318,12 +334,22 @@ describe("IA exam-review article consistency", () => {
     expect(mixed).toContain("/figures/mixed-coordination-probability-space.svg");
     expect(mixed).toContain("\\left(\\frac25,\\frac25\\right)");
     expect(mixed).toContain("#给定分布比较两种支付机制的最优报价");
+    expect(mixed).toContain("任一方单独改选 $A$ 都会从 8 降到 6");
+    expect(mixed).toContain("任一方单独改选 $B$ 都会从 6 降到 3");
+    expect(mixed).not.toContain("从 8 降到 3");
 
     const extensive = await Bun.file(files[2]).text();
     expect(extensive).toContain("## 候选完整策略怎样逐个子博弈检查");
     expect(extensive).toContain("/figures/multiple-spe-equilibria.svg");
     expect(extensive).toContain("\\bigl(L,(X,X)\\bigr)");
     expect(extensive).toContain("\\bigl(R,(Y,X)\\bigr)");
+    expect(extensive).toContain(
+      "完整策略在所有子博弈（包括整个原博弈）中都构成 NE",
+    );
+    expect(extensive).toContain(
+      "The complete strategy profile must be a Nash equilibrium in every subgame",
+    );
+    expect(extensive).not.toContain("At every proper subgame");
 
     const auction = await Bun.file(files[3]).text();
     expect(auction).toContain("### 二价拍卖的独立五列速算与全部最优报价");
@@ -331,6 +357,9 @@ describe("IA exam-review article consistency", () => {
     expect(auction).toContain("| 11 | 0.85 | 7.50 | 1.00 | 8.50 |");
     expect(auction).toContain("报价 11 额外覆盖");
     expect(auction).toContain("失败分支贡献 $(1-F_1)W$");
+    expect(auction).toContain("也就是平局对自身不利，因此");
+    expect(auction).toContain("若改为平局优先自身或随机破平");
+    expect(auction).not.toContain("若平局对自身不利或平局时随机");
 
     const strategic = await Bun.file(files[4]).text();
     expect(strategic).toContain("### 先确认比较的是哪一位玩家的收益");
@@ -341,5 +370,7 @@ describe("IA exam-review article consistency", () => {
     expect(index).toContain("### 题型到第一反应");
     expect(index).toContain("| Sequential Auction |");
     expect(index).toContain("| Strategy Profile |");
+    expect(index).toContain("所有子博弈（包括整个原博弈）");
+    expect(index).not.toContain("每个适当子博弈都满足 NE");
   });
 });

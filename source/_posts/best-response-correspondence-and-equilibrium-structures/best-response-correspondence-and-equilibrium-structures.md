@@ -314,11 +314,7 @@ $$
 
 这个结论依赖上面给定的分段效用、$b,c>0$ 与离散动作集合，不能推广成“所有协调博弈的均衡都只在 $x_1=x_2$”。把它们映射到连续混合策略概率空间后，对角线只是对称候选区域；具体的混合均衡推导见[混合策略与拍卖](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/#协调博弈的对角线不是整条混合均衡集合)。
 
-把这种“固定其他人策略，再检查自己能否严格改善”的方法推进到动态树时，还要在每个
-适当子博弈内重复检查；完整流程见[候选完整策略的逐子博弈检验](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#候选完整策略怎样逐个子博弈检查)。
-
-把这种“固定其他人策略，再检查自己能否严格改善”的方法推进到动态树时，还要在每个
-适当子博弈内重复检查；完整流程见[候选完整策略的逐子博弈检验](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#候选完整策略怎样逐个子博弈检查)。
+把这种“固定其他人策略，再检查自己能否严格改善”的方法推进到动态树时，验证 SPE 要在包括整个原博弈在内的所有子博弈中重复检查；完整流程见[候选完整策略的逐子博弈检验](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#候选完整策略怎样逐个子博弈检查)。
 
 ## 参数化协调博弈：一个参数控制全部均衡结构
 

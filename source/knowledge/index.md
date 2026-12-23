@@ -37,7 +37,7 @@ date: 2026-12-06 11:20:00
 | [混合策略与拍卖基础](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/#进阶阅读与快速复习) | 无差异方程让混合者支持内的行动并列最优；一价付报价、二价付最高落败报价。 |
 | [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/#快速复习) | 先写获胜概率与期望支付，再把失败后的延续价值作为当前报价的机会成本。 |
 | [博弈树与逆向归纳基础](/posts/game-theory-extensive-form-backward-induction/game-theory-extensive-form-backward-induction/#进阶专题与快速复习) | 完整策略必须指定路径外的行动，逆向归纳从最后一步向前比较收益。 |
-| [完整策略、SPE 与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#常见误区与快速复习) | NE 可能依赖路径外的不可信威胁，SPE 要求每个适当子博弈都满足 NE。 |
+| [完整策略、SPE 与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#常见误区与快速复习) | NE 可能依赖路径外的不可信威胁，SPE 要求完整策略在所有子博弈（包括整个原博弈）中都满足 NE。 |
 | [Shapley 值与 Banzhaf 指数](/posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf/#一页计算卡) | Shapley 平均排列边际贡献，Banzhaf 等权平均前驱子集；先列联盟再判关键成员。 |
 | [联盟稳定性与投票权力](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/#快速复习) | Core 要求所有联盟都不能严格改善，swing 与 pivotal 计数回答不同权力口径。 |
 | [谈判、公平与纳什议价](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/#快速复习) | Pareto 看共同改进，无羡慕看各人自己的比较，Nash 议价最大化相对破裂点的增益乘积。 |
@@ -50,7 +50,7 @@ date: 2026-12-06 11:20:00
 | --- | --- | --- |
 | Pure NE | strategy profile | 固定其他人策略后，单个玩家能否通过偏离严格改善？ |
 | Pareto efficiency | outcome allocation | 能否在不损害任何人的前提下让至少一人严格改善？ |
-| SPE | extensive-form strategy profile | 完整策略在每个适当子博弈上的限制是否都是 NE？ |
+| SPE | extensive-form strategy profile | 完整策略在所有子博弈（包括整个原博弈）中是否都构成 NE？ |
 
 这三张表分别检查策略稳定性、结果效率和动态一致性。一个结果可以是 NE 却不帕累托有效；也可以是 SPE 却不符合某个外部公平标准。先确定被检查的对象，再选择对应判据。
 
@@ -66,7 +66,7 @@ date: 2026-12-06 11:20:00
 | Expected Payment | 用“成交价格乘以对应事件概率”逐项累加，失败时通常计 0 |
 | Expected Utility | 用“估值减实际支付”的剩余逐项加权，不把 EP 与 EU 混在一起 |
 | Sequential Auction | 写入“本轮获胜收益”与“失败后的最优延续价值”，避免重复乘概率 |
-| SPE | 把路径外行动写进完整策略，并在每个适当子博弈内重复检查最佳回应 |
+| SPE | 把路径外行动写进完整策略，并在所有子博弈（包括整个原博弈）中检查 NE，不能漏掉任何真子博弈 |
 | Strategy Profile | 每位玩家在所有信息集上的完整行动计划，不只是实际走到的路径 |
 
 ## 路径 A：人工智能基础
