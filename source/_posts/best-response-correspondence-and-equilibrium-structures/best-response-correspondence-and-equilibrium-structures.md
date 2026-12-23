@@ -269,6 +269,57 @@ $$
 
 ![上图 A 为唯一内部交点；B 保留 p=1 的整段闭区间；C 保留两个纯均衡和一个内部混合均衡。蓝橙实线、虚线和端点均表示最佳回应对应关系](/figures/best-response-correspondence-intervals.svg)
 
+## 离散协调博弈：匹配对手行动是唯一最佳回应
+
+再构造一个动作数为 $n\ge2$ 的协调博弈。玩家 1、2 分别选择
+$x_1,x_2\in\{1,\ldots,n\}$，共同参数满足 $b,c>0$。每名玩家的效用只取决于自己的动作与双方的较小值：
+
+$$
+\begin{aligned}
+u_i(x_i,x_j)&=a+b\min(x_i,x_j)\\
+&\quad-c\bigl(x_i-\min(x_i,x_j)\bigr).
+\end{aligned}
+$$
+
+固定对手选择 $x_j=k$，自己的效用分成两段：
+
+$$
+u_i(x_i,k)=
+\begin{cases}
+a+bx_i,&x_i\le k,\\
+a+bk-c(x_i-k),&x_i>k.
+\end{cases}
+$$
+
+第一段随 $x_i$ 以斜率 $b>0$ 上升；第二段从 $x_i=k$ 起以斜率 $-c<0$ 下降。两段在 $k$ 处连续，且左侧都不超过 $a+bk$，所以最大值只在 $x_i=k$ 取得：
+
+$$
+\begin{gathered}
+BR_i(k)=k,\\
+NE_{\mathrm{pure}}=\{(k,k)\mid k=1,\ldots,n\}.
+\end{gathered}
+$$
+
+![离散协调博弈的五乘五策略网格；绿色圆点在 x1=x2 上，青色和灰色区域分别标记一侧偏离，文字同时标明不等式](/figures/discrete-coordination-best-response.svg)
+
+图形判断可以压缩成三点：
+
+- 判断一个具体组合是否在均衡集合中，只需检查它是否落在 $x_1=x_2$ 的离散点上。
+- 判断条件区域是否全部属于均衡集合，要检查该区域是否每个点都满足 $x_1=x_2$；某区域与对角线有交点，不代表区域内所有点都是均衡。
+- 对“所有 $x_1<x_2$ 的情况都是均衡”这类全称说法，任取一个不在对角线上的点即可构成反例。
+
+速记：**选少了，共同收益下降；选多了，超出部分受罚；选得一致，收益最大。** 英文答题时可写：
+
+> If a player chooses a smaller action than the opponent, the common benefit decreases. If the player chooses a larger action, an additional penalty is incurred. Hence matching the opponent's action is the unique best response.
+
+这个结论依赖上面给定的分段效用、$b,c>0$ 与离散动作集合，不能推广成“所有协调博弈的均衡都只在 $x_1=x_2$”。把它们映射到连续混合策略概率空间后，对角线只是对称候选区域；具体的混合均衡推导见[混合策略与拍卖](/posts/game-theory-mixed-strategies-auctions/game-theory-mixed-strategies-auctions/#协调博弈的对角线不是整条混合均衡集合)。
+
+把这种“固定其他人策略，再检查自己能否严格改善”的方法推进到动态树时，还要在每个
+适当子博弈内重复检查；完整流程见[候选完整策略的逐子博弈检验](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#候选完整策略怎样逐个子博弈检查)。
+
+把这种“固定其他人策略，再检查自己能否严格改善”的方法推进到动态树时，还要在每个
+适当子博弈内重复检查；完整流程见[候选完整策略的逐子博弈检验](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#候选完整策略怎样逐个子博弈检查)。
+
 ## 参数化协调博弈：一个参数控制全部均衡结构
 
 再构造一个带参数 $t$ 的独立协调博弈。每格仍按“行玩家收益，列玩家收益”排列：

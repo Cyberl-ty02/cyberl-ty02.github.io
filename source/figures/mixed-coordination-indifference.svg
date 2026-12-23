@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 872" role="img" aria-labelledby="title desc">
+<title id="title">协调博弈的无差异直线</title>
+<desc id="desc">收益矩阵为 A,A=(6,6)、A,B=(6,3)、B,A=(3,6)、B,B=(8,8)。玩家 1 选 A 的收益恒为 6，选 B 的期望收益是 8−5q；玩家 2 对称。两个交点都在对手选 A 概率 2/5 处，期望收益均为 6。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="872" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">协调博弈的无差异直线</text>
+<text x="24" y="68" font-size="21" fill="#172b40" text-anchor="start">行玩家：给定列玩家选 A 的概率 q</text>
+<text x="24" y="96" font-size="18" fill="#2461a5" text-anchor="start">实线：A 得 6</text>
+<text x="224" y="96" font-size="18" fill="#9b5229" text-anchor="start">虚线：B 得 8−5q</text>
+<line x1="62" y1="320" x2="412" y2="320" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="320" x2="62" y2="136" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="320" x2="412" y2="320" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="320" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<line x1="62" y1="274" x2="412" y2="274" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="274" font-size="17" fill="#4c6074" text-anchor="end">2</text>
+<line x1="62" y1="228" x2="412" y2="228" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="228" font-size="17" fill="#4c6074" text-anchor="end">4</text>
+<line x1="62" y1="182" x2="412" y2="182" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="182" font-size="17" fill="#4c6074" text-anchor="end">6</text>
+<line x1="62" y1="136" x2="412" y2="136" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="136" font-size="17" fill="#4c6074" text-anchor="end">8</text>
+<line x1="62" y1="320" x2="62" y2="326" stroke="#4c6074" stroke-width="2"/>
+<text x="62" y="344" font-size="18" fill="#4c6074" text-anchor="middle">0</text>
+<line x1="202" y1="320" x2="202" y2="326" stroke="#4c6074" stroke-width="2"/>
+<text x="202" y="344" font-size="18" fill="#4c6074" text-anchor="middle">2/5</text>
+<line x1="412" y1="320" x2="412" y2="326" stroke="#4c6074" stroke-width="2"/>
+<text x="412" y="344" font-size="18" fill="#4c6074" text-anchor="middle">1</text>
+<text x="424" y="342" font-size="20" fill="#4c6074" text-anchor="start">q</text>
+<line x1="62" y1="182" x2="412" y2="182" stroke="#2461a5" stroke-width="2"/>
+<line x1="62" y1="136" x2="412" y2="251" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="202" y1="136" x2="202" y2="320" stroke="#29704e" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="202" cy="182" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="24" y="370" font-size="19" fill="#29704e" text-anchor="start">q=2/5 时两条期望效用都等于 6。</text>
+<text x="24" y="398" font-size="16" fill="#4c6074" text-anchor="start">交点只说明一名玩家无差异；双方同时满足才是混合 NE。</text>
+<text x="24" y="440" font-size="21" fill="#172b40" text-anchor="start">列玩家：给定行玩家选 A 的概率 p</text>
+<text x="24" y="468" font-size="18" fill="#2461a5" text-anchor="start">实线：A 得 6</text>
+<text x="224" y="468" font-size="18" fill="#9b5229" text-anchor="start">虚线：B 得 8−5p</text>
+<line x1="62" y1="692" x2="412" y2="692" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="692" x2="62" y2="508" stroke="#4c6074" stroke-width="2"/>
+<line x1="62" y1="692" x2="412" y2="692" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="692" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<line x1="62" y1="646" x2="412" y2="646" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="646" font-size="17" fill="#4c6074" text-anchor="end">2</text>
+<line x1="62" y1="600" x2="412" y2="600" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="600" font-size="17" fill="#4c6074" text-anchor="end">4</text>
+<line x1="62" y1="554" x2="412" y2="554" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="554" font-size="17" fill="#4c6074" text-anchor="end">6</text>
+<line x1="62" y1="508" x2="412" y2="508" stroke="#c9d5e1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="508" font-size="17" fill="#4c6074" text-anchor="end">8</text>
+<line x1="62" y1="692" x2="62" y2="698" stroke="#4c6074" stroke-width="2"/>
+<text x="62" y="716" font-size="18" fill="#4c6074" text-anchor="middle">0</text>
+<line x1="202" y1="692" x2="202" y2="698" stroke="#4c6074" stroke-width="2"/>
+<text x="202" y="716" font-size="18" fill="#4c6074" text-anchor="middle">2/5</text>
+<line x1="412" y1="692" x2="412" y2="698" stroke="#4c6074" stroke-width="2"/>
+<text x="412" y="716" font-size="18" fill="#4c6074" text-anchor="middle">1</text>
+<text x="424" y="714" font-size="20" fill="#4c6074" text-anchor="start">p</text>
+<line x1="62" y1="554" x2="412" y2="554" stroke="#2461a5" stroke-width="2"/>
+<line x1="62" y1="508" x2="412" y2="623" stroke="#9b5229" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="202" y1="508" x2="202" y2="692" stroke="#29704e" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="202" cy="554" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="24" y="742" font-size="19" fill="#29704e" text-anchor="start">p=2/5 时两条期望效用都等于 6。</text>
+<text x="24" y="770" font-size="16" fill="#4c6074" text-anchor="start">交点只说明一名玩家无差异；双方同时满足才是混合 NE。</text>
+<text x="24" y="818" font-size="18" fill="#4c6074" text-anchor="start">行玩家无差异解出 q=2/5。</text>
+<text x="24" y="846" font-size="18" fill="#4c6074" text-anchor="start">列玩家无差异解出 p=2/5。</text>
+</svg>

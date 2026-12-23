@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 580" role="img" aria-labelledby="title desc">
+<title id="title">协调博弈的概率空间与三个纳什均衡</title>
+<desc id="desc">单位正方形中横轴 p 是玩家 1 选 A 的概率，纵轴 q 是玩家 2 选 A 的概率。虚线 p=q 仅是候选区域，不能整条标为均衡。三个绿色点分别是纯策略 B,B 对应的 (0,0)、内部完全混合均衡 (2/5,2/5) 与纯策略 A,A 对应的 (1,1)。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="580" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">协调博弈的概率空间与三个纳什均衡</text>
+<text x="24" y="66" font-size="18" fill="#4c6074" text-anchor="start">横轴 p=P(P1 选 A)，纵轴 q=P(P2 选 A)。</text>
+<rect x="92" y="104" width="296" height="296" rx="8" fill="#f8fbfe" stroke="#2461a5"/>
+<line x1="92" y1="400" x2="388" y2="400" stroke="#4c6074" stroke-width="2"/>
+<line x1="92" y1="400" x2="92" y2="104" stroke="#4c6074" stroke-width="2"/>
+<line x1="92" y1="400" x2="388" y2="104" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="92" y1="400" x2="92" y2="406" stroke="#4c6074" stroke-width="2"/>
+<line x1="86" y1="400" x2="92" y2="400" stroke="#4c6074" stroke-width="2"/>
+<text x="92" y="424" font-size="17" fill="#4c6074" text-anchor="middle">0</text>
+<text x="80" y="400" font-size="17" fill="#4c6074" text-anchor="end">0</text>
+<line x1="210.4" y1="400" x2="210.4" y2="406" stroke="#4c6074" stroke-width="2"/>
+<line x1="86" y1="281.6" x2="92" y2="281.6" stroke="#4c6074" stroke-width="2"/>
+<text x="210.4" y="424" font-size="17" fill="#4c6074" text-anchor="middle">2/5</text>
+<text x="80" y="281.6" font-size="17" fill="#4c6074" text-anchor="end">2/5</text>
+<line x1="388" y1="400" x2="388" y2="406" stroke="#4c6074" stroke-width="2"/>
+<line x1="86" y1="104" x2="92" y2="104" stroke="#4c6074" stroke-width="2"/>
+<text x="388" y="424" font-size="17" fill="#4c6074" text-anchor="middle">1</text>
+<text x="80" y="104" font-size="17" fill="#4c6074" text-anchor="end">1</text>
+<text x="398" y="424" font-size="20" fill="#4c6074" text-anchor="start">p</text>
+<text x="36" y="104" font-size="20" fill="#4c6074" text-anchor="middle">q</text>
+<rect x="126" y="177" width="228" height="42" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="240" y="198" font-size="16" fill="#2461a5" text-anchor="middle">对角线 p=q 只是候选区域</text>
+<circle cx="92" cy="400" r="7" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="105" y="382" font-size="18" fill="#29704e" text-anchor="start">(0,0)  B,B</text>
+<circle cx="210.4" cy="281.6" r="7" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="225" y="272" font-size="18" fill="#29704e" text-anchor="start">(2/5,2/5)</text>
+<circle cx="388" cy="104" r="7" fill="#29704e" stroke="#29704e" stroke-width="2"/>
+<text x="374" y="90" font-size="18" fill="#29704e" text-anchor="end">(1,1)  A,A</text>
+<text x="24" y="458" font-size="19" fill="#29704e" text-anchor="start">三个绿点才是全部 NE；对角线其余位置仍可能偏离。</text>
+<text x="24" y="490" font-size="18" fill="#4c6074" text-anchor="start">(0,0) 与 (1,1) 是纯策略均衡，也是退化的混合策略。</text>
+<text x="24" y="522" font-size="18" fill="#4c6074" text-anchor="start">内部均衡由双方无差异条件得到，概率不必等于 1/2。</text>
+<text x="24" y="554" font-size="18" fill="#4c6074" text-anchor="start">本矩阵不存在单方混合、另一方纯策略的额外边界均衡。</text>
+</svg>

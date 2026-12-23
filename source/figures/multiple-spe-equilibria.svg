@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 680" role="img" aria-labelledby="title desc">
+<title id="title">多 SPE 示例：候选完整策略与逐节点检验</title>
+<desc id="desc">玩家 1 先选 L 或 R；到达任一节点后，玩家 2 选 X 或 Y。收益为 L,X=(4,2)、L,Y=(1,2)、R,X=(2,3)、R,Y=(5,0)。在 L 子树中 X 与 Y 并列最佳，在 R 子树中 X 严格最佳。完整策略 (L,(X,X)) 与 (R,(Y,X)) 都满足 SPE，括号内行动顺序为 L 后、R 后。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="680" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">多 SPE 示例：候选完整策略与逐节点检验</text>
+<text x="24" y="67" font-size="16" fill="#4c6074" text-anchor="start">蓝框：玩家 1 收益；红框：玩家 2 收益。</text>
+<rect x="198" y="112" width="84" height="44" rx="8" fill="#fff" stroke="#2461a5"/>
+<text x="240" y="134" font-size="19" fill="#2461a5" text-anchor="middle">玩家 1</text>
+<line x1="220" y1="156" x2="110" y2="205" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="260" y1="156" x2="350" y2="205" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="142" y="180" font-size="19" fill="#172b40" text-anchor="middle">L</text>
+<text x="337" y="180" font-size="19" fill="#172b40" text-anchor="middle">R</text>
+<rect x="62" y="205" width="96" height="44" rx="8" fill="#fff" stroke="#2461a5"/>
+<text x="110" y="227" font-size="18" fill="#2461a5" text-anchor="middle">玩家 2</text>
+<rect x="294" y="205" width="96" height="44" rx="8" fill="#fff" stroke="#2461a5"/>
+<text x="342" y="227" font-size="18" fill="#2461a5" text-anchor="middle">玩家 2</text>
+<line x1="90" y1="249" x2="68" y2="320" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="130" y1="249" x2="180" y2="320" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="320" y1="249" x2="318" y2="320" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="370" y1="249" x2="422" y2="320" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="60" y="286" font-size="17" fill="#29704e" text-anchor="middle">X ✓</text>
+<text x="176" y="286" font-size="17" fill="#29704e" text-anchor="middle">Y ✓</text>
+<text x="304" y="286" font-size="17" fill="#29704e" text-anchor="middle">X ✓</text>
+<text x="430" y="286" font-size="17" fill="#9b5229" text-anchor="middle">Y</text>
+<rect x="24" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#2461a5"/><text x="45" y="341" font-size="19" fill="#2461a5" text-anchor="middle">4</text><rect x="68" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#b42318"/><text x="89" y="341" font-size="19" fill="#b42318" text-anchor="middle">2</text>
+<rect x="136" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#2461a5"/><text x="157" y="341" font-size="19" fill="#2461a5" text-anchor="middle">1</text><rect x="180" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#b42318"/><text x="201" y="341" font-size="19" fill="#b42318" text-anchor="middle">2</text>
+<rect x="272" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#2461a5"/><text x="293" y="341" font-size="19" fill="#2461a5" text-anchor="middle">2</text><rect x="316" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#b42318"/><text x="337" y="341" font-size="19" fill="#b42318" text-anchor="middle">3</text>
+<rect x="376" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#2461a5"/><text x="397" y="341" font-size="19" fill="#2461a5" text-anchor="middle">5</text><rect x="420" y="322" width="42" height="38" rx="8" fill="#fff" stroke="#b42318"/><text x="441" y="341" font-size="19" fill="#b42318" text-anchor="middle">0</text>
+<text x="68" y="382" font-size="17" fill="#4c6074" text-anchor="middle">(L,X)</text>
+<text x="180" y="382" font-size="17" fill="#4c6074" text-anchor="middle">(L,Y)</text>
+<text x="316" y="382" font-size="17" fill="#4c6074" text-anchor="middle">(R,X)</text>
+<text x="420" y="382" font-size="17" fill="#4c6074" text-anchor="middle">(R,Y)</text>
+<rect x="24" y="420" width="432" height="90" rx="8" fill="#fff" stroke="#a87516"/>
+<text x="38" y="446" font-size="19" fill="#29704e" text-anchor="start">候选 1：(L,(X,X))  ✓ SPE</text>
+<text x="38" y="472" font-size="17" fill="#4c6074" text-anchor="start">L 子树：X=Y=2；R 子树：X=3&gt;Y=0。</text>
+<text x="38" y="496" font-size="17" fill="#4c6074" text-anchor="start">玩家 1：L 得 4 &gt; 改走 R（按 X）得 2。</text>
+<rect x="24" y="526" width="432" height="90" rx="8" fill="#fff" stroke="#a87516"/>
+<text x="38" y="552" font-size="19" fill="#29704e" text-anchor="start">候选 2：(R,(Y,X))  ✓ SPE</text>
+<text x="38" y="578" font-size="17" fill="#4c6074" text-anchor="start">L 子树：X=Y=2；R 子树：X=3&gt;Y=0。</text>
+<text x="38" y="602" font-size="17" fill="#4c6074" text-anchor="start">玩家 1：R 得 2 &gt; 改走 L（按 Y）得 1。</text>
+<text x="24" y="654" font-size="16" fill="#29704e" text-anchor="start">两个 SPE 都检查了未到达子博弈；并列行动不能删除。</text>
+</svg>
