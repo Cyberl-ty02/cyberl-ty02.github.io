@@ -365,9 +365,20 @@ passwd
 
 保留目标 stage3 的主树配置和下载器，先安装 Git，再登记 Gentoo-Zh、GURU、SonicDE、XLibre。每次 `--apply` 写入前都会打印一份 `/root/portage-before-…/portage` 备份的路径：
 
+2026-12-25 使用官方 musl LLVM stage3 的隔离预演发现，Git 的默认 `rust` USE 会提前引入 Rust-bin 和 GCC。引导阶段先暂时关闭该功能，待完整 PC 配置部署后再恢复依赖解析：
+
+```bash
+install -d /etc/portage/package.use
+printf '%s\n' 'dev-vcs/git -rust' > /etc/portage/package.use/newroot-bootstrap
+emerge --pretend --verbose --autounmask=n \
+  dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils
+```
+
+核对预演未引入 GCC、Rust-bin 或 systemd，再安装：
+
 ```bash
 cd /root/dotfiles &&
-  emerge --ask dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils &&
+  emerge --ask --oneshot --autounmask=n dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils &&
   python3 gentoo_setting/scripts/deploy-portage.py musl repos
 ```
 
@@ -395,12 +406,20 @@ cd /root/dotfiles/gentoo_setting/pc &&
 
 ```bash
 cd /root/dotfiles/gentoo_setting/pc &&
-  python3 scripts/restore-repository-patches.py --apply &&
-  emerge --ask --autounmask=n net-misc/curl sys-devel/mold llvm-core/llvmgold &&
-  mold --version
+  python3 scripts/restore-repository-patches.py --apply
+printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
+clang_major=$(clang -dumpversion | cut -d. -f1)
+emerge --pretend --verbose --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
 ```
 
-LLVMgold 应与实际使用的 LLVM 槽相符。Portage 若要顺带换整套 LLVM，先审阅预演结果。
+LLVMgold 应与实际使用的 LLVM 槽相符。此次新机验证使用 Clang 22 对应的 LLVMgold 22；Portage 若要顺带换整套 LLVM 或引入其他工具链，先审阅预演结果。确认后完成安装：
+
+```bash
+emerge --ask --oneshot --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}" &&
+  mold --version
+```
 
 #### 第三步：应用构建配置和源码补丁
 
@@ -418,13 +437,20 @@ cd /root/dotfiles &&
 ```bash
 cd /root/dotfiles &&
   python3 gentoo_setting/scripts/deploy-portage.py musl config --apply &&
+  rm -f /etc/portage/package.use/newroot-bootstrap &&
   portageq envvar CHOST ELIBC LD FEATURES &&
   emerge --pretend --verbose --autounmask=n sys-kernel/installkernel
 ```
 
-这一步会检查 curl 与工具链，试链接一个 Clang ThinLTO 程序，然后部署包级设置、make.conf、binhost 及登记的源码补丁。源码补丁由 Portage 在解包后读取 `/etc/portage/patches/`；对应版本的补丁目录会随上游升级自然失效。CUDA 等由配方处理的补丁仍走上一步。已有同名配置内容不同，先比较再合并，保留现有备份供核对。
+这一步会检查 curl 与工具链，编译运行一个 Clang ThinLTO 程序，然后部署包级设置、make.conf、binhost 及登记的源码补丁。PC 路线优先使用通过验证的 mold 与同槽 LLVMgold；两者缺失或链接失败时，部署器会验证 LLD 并在目标 make.conf 中选择 LLD。装齐工具后重新预览和应用即可恢复 mold。源码补丁由 Portage 在解包后读取 `/etc/portage/patches/`；对应版本的补丁目录会随上游升级自然失效。CUDA 等由配方处理的补丁仍走上一步。已有同名配置内容不同，先比较再合并，保留现有备份供核对。
 
-首次安装如果确实遇到 GLib、Pillow 和 HarfBuzz 的依赖环，才在目标的 `/etc/portage/package.use/` 新建一个临时条目 `dev-python/pillow -truetype`。先预演并安装 GLib、HarfBuzz、Pillow，再删掉该临时条目，重新预演并按最终 USE 重建 Pillow。过程见[Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)。第一次编译要验证用户补丁时，在相应 emerge 命令加 `--usepkg=n --getbinpkg=n`。
+2026-12-25 使用官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 验签解包，在隔离 chroot 和五仓的只读核验基线中完成 39 项引导安装和正式 PC 配置部署，Git、LLVMgold、mold 入口与 musl CHOST 均通过。初次基础 world 与桌面预演确实出现 GLib、Pillow 和 HarfBuzz 的依赖环。遇到同样情况时，在目标的 `/etc/portage/package.use/` 新建独立临时条目：
+
+```bash
+printf '%s\n' 'dev-python/pillow -truetype' > /etc/portage/package.use/newroot-pillow
+```
+
+先预演并安装 GLib、HarfBuzz、Pillow，再删掉该临时文件，重新预演并按最终 USE 重建 Pillow。过程见[Gentoo musl 迁移复盘](/posts/gentoo-musl-llvm-pc-migration/gentoo-musl-llvm-pc-migration/)。第一次编译要验证用户补丁时，在相应 emerge 命令加 `--usepkg=n --getbinpkg=n`。
 
 #### 可选：Portage 的 xmake 优先入口
 
@@ -674,11 +700,11 @@ emerge --pretend --verbose @preserved-rebuild
 
 ### 更新 stage3 的 @world
 
-先预览，再按我习惯使用的参数更新基础 world：
+先预览，再按同样的依赖选择更新基础 world：
 
 ```bash
-emerge -pajvuDN @world
-emerge -ajvuDN @world
+emerge --pretend --verbose --update --deep --newuse --backtrack=100 --autounmask=n @world
+emerge --ask --verbose --update --deep --newuse --backtrack=100 --autounmask=n @world
 emerge --ask @preserved-rebuild
 ```
 
@@ -711,15 +737,24 @@ bash scripts/install-flatpak-apps.sh --system
 
 执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium、LocalSend 和 Thunderbird ESR。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
 
-原生 world 位于当前 PC 根，先逐项筛选、预演，再分批安装。CUDA、数据库及私有运行库并非每台机器都需要，不把历史 glibc manifests 当作 musl 的安装输入：
+原生 world 位于当前 PC 根，先逐项筛选、预演，再分批安装。CUDA、数据库及私有运行库并非每台机器都需要，不把历史 glibc manifests 当作 musl 的安装输入。预演采用更新模式，使 LLVMgold 能从引导时的 22 更新到最终 LLVM 23；初次发现 KPlotting 6.32.0 要求尚受 SonicDE 兼容策略限制的 ECM 时，可暂时关闭 KTorrent 的可选统计插件：
+
+```bash
+printf '%s\n' 'net-p2p/ktorrent -stats' > /etc/portage/package.use/newroot-ktorrent
+```
+
+该规则只用于遇到此阻塞的新机，协调版本可用后删除并恢复统计插件。已有 KPlotting 6.31.0 的机器可以继续保留现有功能。
 
 ```bash
 cd /root/dotfiles
-xargs -r emerge --pretend --verbose --autounmask=n --noreplace \
-  < gentoo_setting/pc/world_packages.txt
+mapfile -t atoms < gentoo_setting/pc/world_packages.txt
+emerge --pretend --verbose --update --deep --newuse --backtrack=100 --autounmask=n \
+  "${atoms[@]}"
 ```
 
 审核依赖图及目标清单后，将选定 atom 交给 `emerge --ask` 分批安装。
+
+为校准这些步骤，上述隔离 chroot 的 VDB 与配置复制到普通用户的临时分析根，使用 Portage 替代根预演复现原始依赖环。加入两条临时 USE 并以更新模式解析后，基础 world、SonicDE/XLibre 桌面、完整清单均返回成功；目标根分别计划 365、891、1241 项，未选择原生 GCC 或 systemd。libgcc 仍选择 23.1.6、Telegram 仍选择 7.4.7，Dragonwell 保持 21，较新版本的依赖门槛继续保留。替代根预演会额外列出宿主构建依赖；完整桌面实际安装、启动和硬件验收仍须在新机执行。
 
 ### 核对直接选择与用户配置
 
@@ -1396,6 +1431,8 @@ sudo mkdir -p "$CONFIG_BACKUP_DIR"
 ## 维护系统
 
 日常桌面维护可按 [PC 维护说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc) 使用 `upgrade-sonicde.sh desktop`。先检查快照布局、空间和脚本排除项。该入口会执行维护操作，不能当作只读预演。
+
+若需要在安装前单独审核更新，可先使用 `upgrade-sonicde.sh sync`，由该入口保存快照及仓库备份、同步软件源和恢复补丁，再独立审核依赖图。同步完成后，实际更新仍按核心组件和桌面软件的各自门控分批执行。
 
 手动维护时，在 root 管理的配置仓库中先保存现有软件源的本地改动。确认可恢复后同步，再检查配方补丁：
 

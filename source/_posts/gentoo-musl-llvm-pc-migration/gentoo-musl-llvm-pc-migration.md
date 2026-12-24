@@ -125,7 +125,11 @@ portageq envvar LD
 
 脚本自动识别 Clang 主版本，支持显式 `--clang-major`，备份后修改；撤回时使用 `--linker lld`。LLVM 升级与 CONFIG_PROTECT 合并后，应复核新主版本的配置。
 
-普通构建使用 `LD="ld.mold"`，Clang 使用 `-fuse-ld=mold`。内核保留 LLD，GNU-EFI／rEFInd 保留 BFD。这不会替换 `/usr/bin/ld`，也不会把已安装软件全部重新链接。C/C++ 与 Cargo release 的 ThinLTO 由当前配置管理，Flatpak SDK 内的工具链独立维护。
+普通 Portage 构建使用 `LD="ld.mold"` 和 `-fuse-ld=mold`，内核保留 LLD，GNU-EFI／rEFInd 保留 BFD。C/C++ 与 Cargo release 的 ThinLTO 由当前配置管理，Flatpak SDK 内的工具链独立维护。2026-12-25 的实机复查中，直接调用 Clang 的默认链接器是 LLD，Portage 仍由 make.conf 明确选择 mold。
+
+新机的 PC 部署器已增加链接器探测。mold 和同槽 LLVMgold 无法使用时，实际编译运行 LLD ThinLTO 程序后才启用 LLD；工具备齐后重新预览并应用即可恢复 mold。部署器不会替换 `/usr/bin/ld` 或重新链接现有软件。
+
+同日隔离测试了 mimalloc 3.4.5 和启用该分配器的 mold 2.42.1。通用 x86-64、Clang/musl 构建通过六项分配器测试及八项链接器测试，C/C++ ThinLTO 在现用 mold、mimalloc mold 和 LLD 上均可运行。三轮相同输入的链接比较尚不足以证明广泛性能收益；现行配置继续使用默认分配器，按包验收可选的 `sys-devel/mold mimalloc`，避免全局预加载分配器影响独立运行库。
 
 #### musl 线程栈与包级例外
 
