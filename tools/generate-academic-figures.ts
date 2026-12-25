@@ -1381,7 +1381,7 @@ if (import.meta.main) {
   for (const [name, content] of Object.entries(figures())) {
     const output = path.join(root, "source/figures", name);
     if (check) {
-      if (!fs.existsSync(output) || fs.readFileSync(output, "utf8") !== content) throw Error(`${name} differs: run bun run tools/generate-academic-figures.ts`);
+      if (!fs.existsSync(output) || fs.readFileSync(output, "utf8") !== content) throw Error(`${name} differs: run node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/generate-academic-figures.ts`);
     } else {
       fs.mkdirSync(path.dirname(output), { recursive: true });
       fs.writeFileSync(output, content);

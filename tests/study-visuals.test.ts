@@ -1,17 +1,21 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 
 import { enhanceStudy } from "../frontend/study-explorers.ts";
 import { alphaBetaTrace, bayes, classifyNeighbours, forwardPass, impurity, logicTruthRow } from "../frontend/study-models.ts";
 
+import { globFiles, readText } from "../tools/runtime-io.ts";
 const { JSDOM } = require("jsdom") as {
   JSDOM: new (html: string) => { window: Window & typeof globalThis };
 };
 
 describe("article visualisation models", () => {
   test("the public archive samples produce the illustrated ID3 feature order", async () => {
-    const source = await Bun.file(new URL(
+    const source = await readText(new URL(
       "../source/_posts/decision-tree-entropy-gini/decision-tree-entropy-gini.md", import.meta.url,
-    )).text();
+    ));
     type Feature = "era" | "carrier" | "content";
     type Sample = Record<Feature | "label", string>;
     const samples: Sample[] = Array.from(source.matchAll(
@@ -143,8 +147,8 @@ describe("article visualisation controls", () => {
 
   test("every public interactive panel exposes a prominent native disclosure affordance", async () => {
     let panels = 0;
-    for await (const path of new Bun.Glob("source/_posts/**/*.md").scan(".")) {
-      const source = await Bun.file(path).text();
+    for (const path of await globFiles("source/_posts/**/*.md")) {
+      const source = await readText(path);
       for (const block of source.match(/<details\s+data-study-visual="[^"]+"[\s\S]*?<\/details>/g) ?? []) {
         panels += 1;
         expect(block).toContain('class="study-summary-icon"');
@@ -159,8 +163,8 @@ describe("article visualisation controls", () => {
 
   test("ordinary quick-review summaries use readable text instead of raw LaTeX delimiters", async () => {
     let summaries = 0;
-    for await (const path of new Bun.Glob("source/_posts/**/*.md").scan(".")) {
-      const source = await Bun.file(path).text();
+    for (const path of await globFiles("source/_posts/**/*.md")) {
+      const source = await readText(path);
       for (const match of source.matchAll(
         /<details(?<attrs>[^>]*)>\s*<summary>(?<body>[\s\S]*?)<\/summary>/gu,
       )) {

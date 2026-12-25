@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -5,6 +6,7 @@ import path from "node:path";
 import { inspectGitLayout } from "../plugins/date-from-git.ts";
 import { runtimeArtifacts } from "./runtime-artifacts.ts";
 import { redirect, verifyRedirect } from "./search-contract.ts";
+import { globFiles, isMainModule, readText, sha256File } from "./runtime-io.ts";
 
 export interface ArticleSnapshot {
   path: string;
@@ -21,12 +23,18 @@ interface RunOptions {
   quiet?: boolean;
 }
 
+export interface CommandResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
 export type CommandRunner = (
   command: string,
   args: string[],
   cwd: string,
   options?: RunOptions,
-) => ReturnType<typeof Bun.spawnSync>;
+) => CommandResult;
 
 export const runCommand: CommandRunner = (
   command,
@@ -34,16 +42,23 @@ export const runCommand: CommandRunner = (
   cwd,
   options = {},
 ) => {
-  const result = Bun.spawnSync([command, ...args], {
+  const result = spawnSync(command, args, {
     cwd,
     env: process.env,
-    stderr: options.quiet ? "pipe" : "inherit",
-    stdout: options.quiet ? "pipe" : "inherit",
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
   });
-  if (!options.allowFailure && result.exitCode !== 0) {
-    throw new Error(`${command} ${args[0] ?? ""} failed with exit code ${result.exitCode}`);
+  const stdout = result.stdout ?? "";
+  const stderr = result.stderr ?? "";
+  if (!options.quiet) {
+    if (stdout) process.stdout.write(stdout);
+    if (stderr) process.stderr.write(stderr);
   }
-  return result;
+  const exitCode = result.status ?? 1;
+  if (!options.allowFailure && exitCode !== 0) {
+    throw new Error(`${command} ${args[0] ?? ""} failed with exit code ${exitCode}`);
+  }
+  return { exitCode, stdout, stderr };
 };
 
 function captureGit(
@@ -273,8 +288,7 @@ export async function withManagedWorktree<T>(
 }
 
 async function sha256(filePath: string): Promise<string> {
-  const contents = await Bun.file(filePath).arrayBuffer();
-  return new Bun.CryptoHasher("sha256").update(contents).digest("hex");
+  return sha256File(filePath);
 }
 
 function validateArticles(articles: ArticleSnapshot[], label: string): void {
@@ -314,13 +328,10 @@ export function compareSnapshots(normal: BuildSnapshot, linked: BuildSnapshot): 
 async function snapshotBuild(root: string): Promise<BuildSnapshot> {
   await verifyRedirect(root);
   const articles: ArticleSnapshot[] = [];
-  for await (const relativePath of new Bun.Glob("posts/**/index.html").scan({
-    cwd: path.join(root, "public"),
-    onlyFiles: true,
-  })) {
+  for (const relativePath of await globFiles("posts/**/index.html", path.join(root, "public"))) {
     const normalizedPath = normalizePath(relativePath);
     if (normalizedPath === redirect) continue;
-    const html = await Bun.file(path.join(root, "public", relativePath)).text();
+    const html = await readText(path.join(root, "public", relativePath));
     const dates = [...html.matchAll(/<time[^>]+datetime="([^"]+)"/gu)].map(
       (match) => match[1]!,
     );
@@ -405,12 +416,8 @@ async function main(): Promise<void> {
           throw new Error("The linked worktree must use detached HEAD");
         }
 
-        runCommand(
-          process.execPath,
-          ["install", "--frozen-lockfile", "--backend=copyfile"],
-          worktreePath,
-        );
-        runCommand(process.execPath, ["run", "build"], worktreePath);
+        runCommand("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts"], worktreePath);
+        runCommand("pnpm", ["run", "build"], worktreePath);
 
         const linkedSnapshot = await snapshotBuild(worktreePath);
         compareSnapshots(normalSnapshot, linkedSnapshot);
@@ -455,4 +462,4 @@ async function main(): Promise<void> {
   }
 }
 
-if (import.meta.main) await main();
+if (isMainModule(import.meta.url)) await main();

@@ -1,51 +1,45 @@
 {
   "name": "cyberl-ty02-blog",
-  "description": "Cyberl-ty02 的 Bun、TypeScript 与 Hexo 博客",
+  "description": "Cyberl-ty02 的 Node.js、TypeScript 与 Hexo 博客",
   "version": "0.0.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Cyberl-ty02/cyberl-ty02.github.io.git"
   },
   "scripts": {
-    "build": "bun run check && bun run build:runtime && bun run build:site && bun run check:generated",
-    "build:runtime": "bun run tools/build-runtime.ts",
-    "build:site": "bun x hexo generate",
-    "check": "bun run check:types && bun run test:contracts && bun run check:content",
-    "check:content": "bun run tools/check-content.ts",
-    "check:generated": "bun run tools/check-generated.ts",
-    "check:proofs": "bun run tools/check-proofs.ts",
-    "check:svg-layout": "bun run tools/check-svg-layout.ts",
-    "check:types": "bun x tsc --noEmit",
-    "check:types:fast": "bun check --no-script --no-pretty",
-    "clean": "bun x hexo clean",
-    "server": "bun run build:runtime && bun x hexo server",
-    "server:disabled": "bun run build:runtime --comments=disabled && bun x hexo server",
-    "server:twikoo": "bun run build:runtime --comments=twikoo && bun x hexo server",
-    "test:contracts": "bun test tests",
-    "test:typecheck-parity": "bun test tools/typecheck-parity.test.ts"
+    "build": "pnpm run check && pnpm run build:runtime && pnpm run build:site && pnpm run check:generated",
+    "build:runtime": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/build-runtime.ts",
+    "build:site": "hexo generate",
+    "check": "pnpm run check:types && pnpm run test:contracts && pnpm run check:content",
+    "check:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-content.ts",
+    "check:generated": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-generated.ts",
+    "check:proofs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts",
+    "check:svg-layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-svg-layout.ts",
+    "check:types": "tsc --noEmit",
+    "check:types:fast": "tsc --noEmit",
+    "clean": "hexo clean",
+    "server": "pnpm run build:runtime && hexo server",
+    "server:disabled": "pnpm run build:runtime --comments=disabled && hexo server",
+    "server:twikoo": "pnpm run build:runtime --comments=twikoo && hexo server",
+    "test:contracts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests",
+    "test:typecheck-parity": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/typecheck-parity.test.ts"
   },
   "hexo": {
     "version": "8.1.2"
   },
-  "overrides": {
-    "brace-expansion": "5.1.6",
-    "cross-spawn": "7.1.2",
-    "dompurify": "3.5.1",
-    "fast-xml-parser": "5.12.1",
-    "form-data": "4.0.7",
-    "glob": "15.0.8",
-    "js-yaml": "4.3.2",
-    "minimatch": "11.0.18",
-    "morgan": "1.12.1",
-    "ws": "8.23.3"
-  },
   "devDependencies": {
-    "@types/bun": "1.4.5",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
     "twikoo": "2.0.20",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "jsdom": "25.0.1",
+    "js-yaml": "4.3.2"
   },
   "dependencies": {
     "hexo": "^8.1.2",
@@ -64,6 +58,7 @@
     "hexo-theme-kratos-rebirth": "3.0.1",
     "isomorphic-git": "1.45.14",
     "katex": "0.19.1",
-    "moment": "2.31.0"
+    "moment": "2.31.0",
+    "marked": "15.0.12"
   }
 }

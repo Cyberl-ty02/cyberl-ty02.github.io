@@ -1,7 +1,9 @@
 import { createRequire } from "node:module";
 
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
 import { createMarkedKatexExtensions } from "../plugins/marked-katex.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 const require = createRequire(import.meta.url);
 const renderMarkdown = require("hexo-renderer-marked/lib/renderer") as (
@@ -44,7 +46,7 @@ const defaultMarkedConfig = {
   smartLists: true,
   smartypants: true,
 };
-const siteMarkedConfig = load(await Bun.file("_config.yml").text()).marked;
+const siteMarkedConfig = load(await readText("_config.yml")).marked;
 if (!siteMarkedConfig) throw new Error("_config.yml: 缺少 marked 配置");
 
 const renderWithConfig = (
@@ -98,7 +100,7 @@ render("");
 renderWithSiteConfig("");
 
 describe("hexo-renderer-marked DOMPurify integration", () => {
-  test("preserves Markdown structures without double escaping", () => {
+  test("preserves Markdown structures without double escaping", { timeout: 20_000 }, () => {
     const html = render(`
 | name | value |
 | --- | --- |
@@ -116,7 +118,7 @@ describe("hexo-renderer-marked DOMPurify integration", () => {
     expect(html).toContain("&lt;strong&gt;safe&lt;/strong&gt;");
     expect(html).toContain('href="https://example.com/?a=1&amp;b=2"');
     expect(html).not.toContain("&amp;lt;");
-  }, 20_000);
+  });
 
   test("removes executable HTML and unsafe URL attributes", () => {
     const html = render(`
@@ -188,9 +190,9 @@ describe("production Markdown sanitization policy", () => {
   });
 
   test("preserves the bargaining objective and its constraints in accessible MathML", async () => {
-    const post = await Bun.file(
+    const post = await readText(
       "source/_posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining.md",
-    ).text();
+    );
     const formula = post.split("$$").find(part => part.includes("arg\\,max"));
     if (!formula) throw new Error("Missing bargaining objective");
     const html = renderWithSiteConfig(`$$${formula}$$`);

@@ -1,11 +1,13 @@
+import { spawn as spawnChild } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 import { computeSearchComplexity } from "../frontend/search-study-models.ts";
 import type { ComplexityModel } from "../frontend/search-study-models.ts";
 import { logicTruthRow } from "../frontend/study-models.ts";
+import { fileExists, globFiles, isMainModule, readText, which, writeText } from "./runtime-io.ts";
 
-const repositoryRoot = path.resolve(import.meta.dir, "..");
+const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const proofsRoot = path.join(repositoryRoot, "proofs");
 const referencePath = path.join(proofsRoot, "reference.json");
 
@@ -474,45 +476,37 @@ async function runProcess(
   cwd: string,
   timeoutMs: number,
 ): Promise<ProcessResult> {
-  const child = Bun.spawn([command, ...args], {
+  const child = spawnChild(command, [...args], {
     cwd,
-    stdout: "pipe",
-    stderr: "pipe",
+    stdio: ["ignore", "pipe", "pipe"],
   });
-  const stdoutPromise = new Response(child.stdout).text();
-  const stderrPromise = new Response(child.stderr).text();
+  const stdout: Buffer[] = [];
+  const stderr: Buffer[] = [];
+  child.stdout?.on("data", (chunk: Buffer) => stdout.push(chunk));
+  child.stderr?.on("data", (chunk: Buffer) => stderr.push(chunk));
+  let timedOut = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeoutPromise = new Promise<"timeout">(resolve => {
-    timer = setTimeout(() => {
-      try {
-        if (child.exitCode === null) child.kill("SIGKILL");
-      } catch {
-        // The process may have exited between the check and the kill request.
-      }
-      resolve("timeout");
-    }, timeoutMs);
+  const exitPromise = new Promise<number>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", (code) => resolve(code ?? -1));
   });
+  timer = setTimeout(() => {
+    timedOut = true;
+    child.kill("SIGKILL");
+  }, timeoutMs);
   try {
-    const winner: number | "timeout" = await Promise.race([
-      child.exited,
-      timeoutPromise,
-    ]);
-    if (winner === "timeout") {
-      await child.exited;
-      const [stdout, stderr] = await Promise.all([stdoutPromise, stderrPromise]);
-      return { exitCode: child.exitCode ?? -1, timedOut: true, stdout, stderr };
-    }
-    const [stdout, stderr] = await Promise.all([stdoutPromise, stderrPromise]);
-    return { exitCode: winner, timedOut: false, stdout, stderr };
+    const exitCode = await exitPromise;
+    return {
+      exitCode,
+      timedOut,
+      stdout: Buffer.concat(stdout).toString("utf8"),
+      stderr: Buffer.concat(stderr).toString("utf8"),
+    };
   } finally {
     if (timer !== undefined) clearTimeout(timer);
-    if (child.exitCode === null) {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Preserve the original command result if termination races with exit.
-      }
-      await child.exited;
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill("SIGKILL");
+      await exitPromise.catch(() => undefined);
     }
   }
 }
@@ -550,10 +544,10 @@ function resolveToolchainVersion(contents: string): string {
 }
 
 async function requireLeanToolchain(): Promise<{ lake: string; version: string }> {
-  const toolchainContents = await Bun.file(path.join(proofsRoot, "lean-toolchain")).text();
+  const toolchainContents = await readText(path.join(proofsRoot, "lean-toolchain"));
   const version = resolveToolchainVersion(toolchainContents);
-  const lake = Bun.which("lake");
-  const lean = Bun.which("lean");
+  const lake = which("lake");
+  const lean = which("lean");
   if (lake === null || lean === null) {
     throw new Error(
       `Lean ${version} with Lake is required for check:proofs. ` +
@@ -592,9 +586,8 @@ async function main(): Promise<void> {
   const refreshReference = process.argv.includes("--refresh-reference");
   const { lake, version } = await requireLeanToolchain();
   const leanSources: { relative: string; source: string }[] = [];
-  const leanGlob = new Bun.Glob("**/*.lean");
-  for await (const relative of leanGlob.scan({ cwd: proofsRoot, onlyFiles: true })) {
-    leanSources.push({ relative, source: await Bun.file(path.join(proofsRoot, relative)).text() });
+  for (const relative of await globFiles("**/*.lean", proofsRoot)) {
+    leanSources.push({ relative, source: await readText(path.join(proofsRoot, relative)) });
   }
   leanSources.sort((left, right) => left.relative.localeCompare(right.relative));
   if (leanSources.length === 0) throw new Error("No Lean proof sources found.");
@@ -605,15 +598,15 @@ async function main(): Promise<void> {
     throw new Error(`Forbidden Lean constructs found:\n${sourceProblems.join("\n")}`);
   }
 
-  const lakefile = await Bun.file(path.join(proofsRoot, "lakefile.toml")).text();
+  const lakefile = await readText(path.join(proofsRoot, "lakefile.toml"));
   if (/^\s*\[\[?require\]\]?/mu.test(lakefile) || /\bmathlib\b/iu.test(lakefile)) {
     throw new Error("LFVP 1.0 keeps proofs on Lean Core/Std without Lake or mathlib dependencies.");
   }
   const manifestPath = path.join(proofsRoot, "lake-manifest.json");
-  if (await Bun.file(manifestPath).exists()) {
+  if (await fileExists(manifestPath)) {
     let manifestValue: unknown;
     try {
-      manifestValue = JSON.parse(await Bun.file(manifestPath).text()) as unknown;
+      manifestValue = JSON.parse(await readText(manifestPath)) as unknown;
     } catch (error) {
       throw new Error(`proofs/lake-manifest.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -643,7 +636,7 @@ async function main(): Promise<void> {
     "Lean root-module check",
   );
 
-  const auditSource = await Bun.file(path.join(proofsRoot, "ProofAudit.lean")).text();
+  const auditSource = await readText(path.join(proofsRoot, "ProofAudit.lean"));
   const auditedTheorems = extractAuditedTheorems(auditSource);
   if (auditedTheorems.length === 0) throw new Error("ProofAudit.lean does not audit any theorems.");
   const auditResult = await runRequired(
@@ -666,13 +659,13 @@ async function main(): Promise<void> {
   const reference = parseReferenceJson(output);
   if (refreshReference) {
     assertReferenceWriteTarget();
-    await Bun.write(referencePath, `${output}\n`);
+    await writeText(referencePath, `${output}\n`);
   }
-  const committed = (await Bun.file(referencePath).text()).trim();
+  const committed = (await readText(referencePath)).trim();
   if (committed !== output) {
     throw new Error(
       "Lean reference output differs from proofs/reference.json. " +
-      "Review the change, then run `bun run tools/check-proofs.ts --refresh-reference`.",
+      "Review the change, then run `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts --refresh-reference`.",
     );
   }
 
@@ -693,7 +686,7 @@ async function main(): Promise<void> {
   );
 }
 
-if (import.meta.main) {
+if (isMainModule(import.meta.url)) {
   try {
     await main();
   } catch (error) {

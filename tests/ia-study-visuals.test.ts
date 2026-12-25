@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 
 import { enhanceStudy } from "../frontend/study-explorers.ts";
 import {
@@ -7,16 +10,17 @@ import {
 } from "../frontend/ia-study-models.ts";
 import type { VotingProfile } from "../frontend/ia-study-models.ts";
 import { figures } from "../tools/generate-academic-figures.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 const { JSDOM } = require("jsdom") as {
   JSDOM: new (html: string) => { window: Window & typeof globalThis };
 };
-const auctionPost = await Bun.file(new URL(
+const auctionPost = await readText(new URL(
   "../source/_posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions.md", import.meta.url,
-)).text();
-const votingPost = await Bun.file(new URL(
+));
+const votingPost = await readText(new URL(
   "../source/_posts/voting-social-choice-theory/voting-social-choice-theory.md", import.meta.url,
-)).text();
+));
 
 function tables(source: string) {
   return [...source.matchAll(/(?:^\|.*\|\n)+/gm)].map(match =>

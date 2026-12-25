@@ -1,4 +1,4 @@
-const assetVersion = "20261213-1";
+const assetVersion = "20261226-1";
 const explorerUrl = new URL(`study-explorers.js?v=${assetVersion}`, import.meta.url).href;
 const selector = "details[data-study-visual][open]";
 

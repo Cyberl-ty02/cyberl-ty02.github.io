@@ -1,78 +1,43 @@
+"use strict";
 var __create = Object.create;
-var __getProtoOf = Object.getPrototypeOf;
 var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-function __accessProp(key) {
-  return this[key];
-}
-var __toESMCache_node;
-var __toESMCache_esm;
-var __toESM = (mod, isNodeMode, target) => {
-  var canCache = mod != null && typeof mod === "object";
-  if (canCache) {
-    var cache = isNodeMode ? __toESMCache_node ??= new WeakMap : __toESMCache_esm ??= new WeakMap;
-    var cached = cache.get(mod);
-    if (cached)
-      return cached;
-  }
-  target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  if (mod && typeof mod === "object" || typeof mod === "function") {
-    for (let key of __getOwnPropNames(mod))
-      if (!__hasOwnProp.call(to, key))
-        __defProp(to, key, {
-          get: __accessProp.bind(mod, key),
-          enumerable: true
-        });
-  }
-  if (canCache)
-    cache.set(mod, to);
-  return to;
-};
-var __toCommonJS = (from) => {
-  var entry = (__moduleCache ??= new WeakMap).get(from), desc;
-  if (entry)
-    return entry;
-  entry = __defProp({}, "__esModule", { value: true });
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (var key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(entry, key))
-        __defProp(entry, key, {
-          get: __accessProp.bind(from, key),
-          enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-        });
-  }
-  __moduleCache.set(from, entry);
-  return entry;
-};
-var __moduleCache;
-var __returnValue = (v) => v;
-function __exportSetter(name, newValue) {
-  this[name] = __returnValue.bind(null, newValue);
-}
 var __export = (target, all) => {
   for (var name in all)
-    __defProp(target, name, {
-      get: all[name],
-      enumerable: true,
-      configurable: true,
-      set: __exportSetter.bind(all, name)
-    });
+    __defProp(target, name, { get: all[name], enumerable: true });
 };
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // plugins/marked-katex.ts
-var exports_marked_katex = {};
-__export(exports_marked_katex, {
+var marked_katex_exports = {};
+__export(marked_katex_exports, {
   POST_KATEX_OPTIONS: () => POST_KATEX_OPTIONS,
   createMarkedKatexExtensions: () => createMarkedKatexExtensions,
   registerMarkedKatex: () => registerMarkedKatex
 });
-module.exports = __toCommonJS(exports_marked_katex);
+module.exports = __toCommonJS(marked_katex_exports);
 var import_katex = __toESM(require("katex"));
 var POST_KATEX_OPTIONS = {
-  maxExpand: 1000,
+  maxExpand: 1e3,
   maxSize: 20,
   output: "htmlAndMathml",
   strict: "warn",
@@ -93,23 +58,18 @@ function renderMath(math, displayMode) {
   }
 }
 function findClosingDollar(source) {
-  for (let index = 1;index < source.length; index += 1) {
-    if (source[index] !== "$" || source[index - 1] === "\\")
-      continue;
-    if (/\s/u.test(source[index - 1] ?? "") || /\d/u.test(source[index + 1] ?? ""))
-      return -1;
+  for (let index = 1; index < source.length; index += 1) {
+    if (source[index] !== "$" || source[index - 1] === "\\") continue;
+    if (/\s/u.test(source[index - 1] ?? "") || /\d/u.test(source[index + 1] ?? "")) return -1;
     return index;
   }
   return -1;
 }
 function inlineDollarToken(source) {
-  if (!source.startsWith("$") || source.startsWith("$$"))
-    return;
-  if (/\s/u.test(source[1] ?? "") || source[1] === "$" || source[1] === "")
-    return;
+  if (!source.startsWith("$") || source.startsWith("$$")) return void 0;
+  if (/\s/u.test(source[1] ?? "") || source[1] === "$" || source[1] === "") return void 0;
   const closing = findClosingDollar(source);
-  if (closing < 2)
-    return;
+  if (closing < 2) return void 0;
   return {
     type: "inlineKatex",
     raw: source.slice(0, closing + 1),
@@ -118,12 +78,9 @@ function inlineDollarToken(source) {
   };
 }
 function inlineBracketToken(source) {
-  if (!source.startsWith("\\("))
-    return;
+  if (!source.startsWith("\\(")) return void 0;
   const closing = source.indexOf("\\)", 2);
-  if (closing < 3 || source.slice(2, closing).includes(`
-`))
-    return;
+  if (closing < 3 || source.slice(2, closing).includes("\n")) return void 0;
   return {
     type: "inlineKatex",
     raw: source.slice(0, closing + 2),
@@ -135,18 +92,16 @@ function blockToken(source) {
   const dollar = /^(?: {0,3})\$\$[ \t]*(?:\n([\s\S]*?)\n[ \t]*\$\$|([^\n]*?)\$\$)[ \t]*(?:\n|$)/u.exec(source);
   if (dollar) {
     const math = dollar[1] ?? dollar[2] ?? "";
-    if (!math.trim())
-      return;
+    if (!math.trim()) return void 0;
     return { type: "blockKatex", raw: dollar[0], math, display: true };
   }
   const bracket = /^(?: {0,3})\\\[[ \t]*(?:\n([\s\S]*?)\n[ \t]*\\\]|([^\n]*?)\\\])[ \t]*(?:\n|$)/u.exec(source);
   if (bracket) {
     const math = bracket[1] ?? bracket[2] ?? "";
-    if (!math.trim())
-      return;
+    if (!math.trim()) return void 0;
     return { type: "blockKatex", raw: bracket[0], math, display: true };
   }
-  return;
+  return void 0;
 }
 function createMarkedKatexExtensions() {
   return [
@@ -155,7 +110,7 @@ function createMarkedKatexExtensions() {
       level: "block",
       start(source) {
         const candidates = [source.search(/^ {0,3}\$\$/mu), source.search(/^ {0,3}\\\[/mu)].filter((index) => index >= 0);
-        return candidates.length > 0 ? Math.min(...candidates) : undefined;
+        return candidates.length > 0 ? Math.min(...candidates) : void 0;
       },
       tokenizer(source) {
         return blockToken(source);
@@ -173,7 +128,7 @@ function createMarkedKatexExtensions() {
         const dollars = source.indexOf("$");
         const brackets = source.indexOf("\\(");
         const candidates = [dollars, brackets].filter((index) => index >= 0);
-        return candidates.length > 0 ? Math.min(...candidates) : undefined;
+        return candidates.length > 0 ? Math.min(...candidates) : void 0;
       },
       tokenizer(source) {
         return inlineDollarToken(source) ?? inlineBracketToken(source);
@@ -190,5 +145,10 @@ function registerMarkedKatex(runtime) {
     extensions.push(...createMarkedKatexExtensions());
   });
 }
-if (typeof hexo !== "undefined")
-  registerMarkedKatex(hexo);
+if (typeof hexo !== "undefined") registerMarkedKatex(hexo);
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  POST_KATEX_OPTIONS,
+  createMarkedKatexExtensions,
+  registerMarkedKatex
+});

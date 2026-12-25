@@ -1,6 +1,8 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
 
 import { logicTruthRow } from "../frontend/study-models.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 const implication = (p: boolean, q: boolean) => !p || q;
 
@@ -11,9 +13,9 @@ function resolve(left: readonly number[], right: readonly number[], literal: num
 
 describe("propositional logic article calculations", () => {
   test("keeps the static four-row truth tables aligned with the interactive model", async () => {
-    const source = await Bun.file(new URL(
+    const source = await readText(new URL(
       "../source/_posts/propositional-logic-resolution/propositional-logic-resolution.md", import.meta.url,
-    )).text();
+    ));
     const rowsAfter = (header: string, columns: number) => {
       const start = source.indexOf(header);
       expect(start).toBeGreaterThanOrEqual(0);

@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 type TenthsProfile = readonly [number, number];
 type Shares = readonly [number, number];
@@ -179,9 +181,9 @@ describe("voting revision cases", () => {
 
 describe("revision article and index contracts", () => {
   test("keeps published examples, quick-review links, and Lean references aligned", async () => {
-    const negotiation = await Bun.file(
+    const negotiation = await readText(
       "source/_posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining.md",
-    ).text();
+    );
     expect(negotiation).toContain("| $(0.4,0.6)$ | $(0.4,0.4)$ | 否 | 否 | 是 |");
     expect(negotiation).toContain("T_B^{\\mathrm{next}}=6-1=5");
     expect(negotiation).toContain("proofs/CyberlProofs/SocialChoice.lean");
@@ -199,28 +201,28 @@ describe("revision article and index contracts", () => {
     }
     expect(wrappedTables).toBe(5);
 
-    const voting = await Bun.file(
+    const voting = await readText(
       "source/_posts/voting-social-choice-theory/voting-social-choice-theory.md",
-    ).text();
+    );
     expect(voting).toContain("(B_A,B_B,B_C,B_D)=(15,17,15,13)");
     expect(voting).toContain("### Condorcet winner 快速判断");
     expect(voting).toContain("### 投票操纵的选票剥离法");
     expect(voting).toContain("noCondorcetWinner");
 
-    const cooperative = await Bun.file(
+    const cooperative = await readText(
       "source/_posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf.md",
-    ).text();
+    );
     expect(cooperative).toContain("## 一页计算卡");
     expect(cooperative).toContain("proofs/CyberlProofs/SocialChoice.lean");
 
-    const index = await Bun.file("source/knowledge/index.md").text();
+    const index = await readText("source/knowledge/index.md");
     expect(index).toContain("## 考试速览 / Quick Review");
     expect(index).toContain("| Pure NE | strategy profile |");
     expect(index).toContain("/posts/from-turing-test-to-agent-architectures/");
 
-    const concepts = await Bun.file(
+    const concepts = await readText(
       "source/_posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures.md",
-    ).text();
+    );
     expect(concepts).toContain("## Turing Test：行为证据能说明什么");
     expect(concepts).toContain("## Chinese Room：符号操作与语义");
     expect(concepts).toContain("## SOAR 与 CYC：认知架构和常识知识库");

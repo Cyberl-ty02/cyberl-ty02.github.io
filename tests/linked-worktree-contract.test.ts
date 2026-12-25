@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, test } from "node:test";
+import { expect } from "./expect.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -13,18 +14,18 @@ import {
   type CommandRunner,
 } from "../tools/check-linked-worktree.ts";
 
+import { spawnSync } from "node:child_process";
 const temporaryRoots = new Set<string>();
 
 function git(cwd: string, args: string[]): string {
-  const result = Bun.spawnSync(["git", ...args], {
+  const result = spawnSync("git", args, {
     cwd,
-    stderr: "pipe",
-    stdout: "pipe",
+    encoding: "utf8",
   });
-  if (result.exitCode !== 0) {
-    throw new Error(`git ${args[0] ?? ""} failed with exit code ${result.exitCode}`);
+  if (result.status !== 0) {
+    throw new Error(`git ${args[0] ?? ""} failed with exit code ${result.status ?? 1}`);
   }
-  return (result.stdout?.toString() ?? "").trim();
+  return (result.stdout ?? "").trim();
 }
 
 function normalized(value: string): string {

@@ -1,8 +1,12 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import {
   expandShareUrl, installShareRuntime, misskeyShareUrl, readSharePayload,
   shareText, type SharePayload,
 } from "../frontend/share.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 const { JSDOM } = require("jsdom") as {
   JSDOM: new (html: string, options: { url: string }) => { window: Window; };
@@ -10,7 +14,7 @@ const { JSDOM } = require("jsdom") as {
 const { load } = require("js-yaml") as {
   load: (text: string) => { share: { platforms: { name: string; link: string; icon: string }[] }; donate: { enable: boolean; platforms: unknown[] } };
 };
-const config = load(await Bun.file("_config.kratos-rebirth.yml").text());
+const config = load(await readText("_config.kratos-rebirth.yml"));
 const data: SharePayload = {
   title: "中文 & quotes ' \" #? / 🦋 $URL",
   url: "https://kagaranakaki.top/posts/%E4%B8%AD%E6%96%87/?a=1&b=two",
@@ -269,9 +273,9 @@ describe("donation defaults", () => {
   test("theme and new-content scaffolds keep donations disabled without example payment codes", async () => {
     expect(config.donate.enable).toBeFalse(); expect(config.donate.platforms).toEqual([]);
     for (const name of ["post", "draft", "page"]) {
-      const scaffold = await Bun.file(`scaffolds/${name}.md`).text();
+      const scaffold = await readText(`scaffolds/${name}.md`);
       expect(scaffold).toMatch(/^donate: false$/m);
     }
-    expect(await Bun.file("_config.kratos-rebirth.yml").text()).not.toContain("example_payment");
+    expect(await readText("_config.kratos-rebirth.yml")).not.toContain("example_payment");
   });
 });

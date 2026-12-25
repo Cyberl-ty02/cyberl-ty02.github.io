@@ -1,5 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
 import { auctionUtilities, bargainingScores, bestResponses, coalitionValues, condorcetProfile, cycleProfile, figures, marginalRows, permutations, strategicPayoffs, votingScores } from "../tools/generate-academic-figures.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 describe("academic teaching figures", () => {
   test("preserves every tied best response and both pure Nash equilibria", () => {
@@ -107,7 +109,7 @@ describe("academic teaching figures", () => {
     expect(shapleySums).toEqual(permutationSums);
     expect(shapleySums.reduce((sum, value) => sum + value, 0)).toBe(18 * 6);
     expect(subsetSums.reduce((sum, value) => sum + value, 0)).toBe(73);
-    const article = await Bun.file("source/_posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf.md").text();
+    const article = await readText("source/_posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf.md");
     for (const [player, row] of contributions.entries()) {
       expect(article).toContain(`${row.map(value => `$${value}$`).join("、")} | ${shapleySums[player]} | ${subsetSums[player]} |`);
     }
@@ -131,7 +133,7 @@ describe("academic teaching figures", () => {
 
   test("generated SVGs are reproducible and contain accessible, local-only content", async () => {
     for (const [name, source] of Object.entries(figures())) {
-      expect(await Bun.file(`source/figures/${name}`).text()).toBe(source);
+      expect(await readText(`source/figures/${name}`)).toBe(source);
       expect(source).toContain('viewBox="0 0 480 ');
       expect(source).toContain("<title");
       expect(source).toContain("<desc");
@@ -243,7 +245,7 @@ describe("academic teaching figures", () => {
         expect(ssNumerators).toEqual([7, 3, 1, 1]);
         expect(ssNumerators.map(value => value * 2)).toEqual(pivots);
         expect(swings.reduce((sum, value) => sum + value, 0)).toBe(10);
-        const article = await Bun.file("source/_posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power.md").text();
+        const article = await readText("source/_posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power.md");
         const normalized = ["1/2", "3/10", "1/10", "1/10"];
         const ss = ["7/12", "1/4", "1/12", "1/12"];
         for (const [index, name] of ["A", "B", "C", "D"].entries()) {

@@ -1,5 +1,7 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { after, describe, test } from "node:test";
+import { expect } from "./expect.ts";
 import { mkdtemp, rm } from "node:fs/promises";
+import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -7,10 +9,11 @@ import { pathToFileURL } from "node:url";
 import { DEFAULT_COMMENT_PROVIDER } from "../frontend/comments/config.ts";
 import type { CommentProviderName } from "../frontend/comments/types.ts";
 import { resolveCommentBuildSelection } from "../tools/comment-provider-build.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 const temporaryDirectories: string[] = [];
 
-afterAll(async () => {
+after(async () => {
   await Promise.all(
     temporaryDirectories.map((directory) => rm(directory, { recursive: true, force: true })),
   );
@@ -28,22 +31,19 @@ async function buildAndReadProvider(
   const outdir = await mkdtemp(join(tmpdir(), "cyberl-comments-provider-"));
   temporaryDirectories.push(outdir);
 
-  const result = await Bun.build({
-    entrypoints: ["frontend/comments.ts"],
+  await build({
+    entryPoints: ["frontend/comments.ts"],
     outdir,
-    target: "browser",
+    bundle: true,
+    platform: "browser",
     format: "esm",
     minify: true,
-    banner: `/* comments-provider:${selection.effectiveProvider} */`,
-    naming: "[name].[ext]",
+    banner: { js: `/* comments-provider:${selection.effectiveProvider} */` },
     ...(selection.define === undefined ? {} : { define: selection.define }),
   });
-  expect(result.success).toBeTrue();
-
-  const output = result.outputs[0];
-  if (!output) throw new Error("评论调度器没有生成输出文件");
-  const source = await output.text();
-  const moduleUrl = `${pathToFileURL(output.path).href}?case=${override ?? "default"}-${Date.now()}`;
+  const outputPath = join(outdir, "comments.js");
+  const source = await readText(outputPath);
+  const moduleUrl = `${pathToFileURL(outputPath).href}?case=${override ?? "default"}-${Date.now()}`;
   const generated = await import(moduleUrl) as {
     ACTIVE_COMMENT_PROVIDER: CommentProviderName;
     ACTIVE_TWIKOO_ENDPOINT: string | null;

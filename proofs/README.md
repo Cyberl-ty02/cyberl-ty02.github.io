@@ -1,9 +1,9 @@
 # LFVP 1.0 Lean proofs
 
 `proofs/` is an offline mathematical assurance layer for selected logic,
-uniform search-tree, and social-choice statements. TypeScript and Bun remain responsible for the
+uniform search-tree, and social-choice statements. TypeScript and Node.js remain responsible for the
 website runtime, teaching models, Hexo plugins, tests, and builds. Lean 4 is
-not a browser dependency, and ordinary `bun run check` and `bun run build` do
+not a browser dependency, and ordinary `pnpm run check` and `pnpm run build` do
 not invoke Lean.
 
 LFVP 1.0 uses Lean Core/Std only. It does not include mathlib, Rust, WebAssembly,
@@ -16,7 +16,7 @@ release (for example with Elan) so `lean` and `lake` are available on `PATH`,
 then run:
 
 ```bash
-bun run check:proofs
+pnpm run check:proofs
 ```
 
 The check fails explicitly when the official toolchain is missing; it never
@@ -75,7 +75,7 @@ control that does have one. It checks the winning-coalition and swing counts for
 not proofs of every possible preference profile, every negotiation strategy
 space, or every TypeScript implementation path.
 
-`bun run check:proofs` also compares the Lean-generated reference JSON with the
+`pnpm run check:proofs` also compares the Lean-generated reference JSON with the
 TypeScript teaching models. That is a finite independent reference comparison,
 not a proof that the TypeScript functions are equivalent for every input.
 
@@ -89,8 +89,8 @@ not a proof that the TypeScript functions are equivalent for every input.
 - Keep general theorems separate from finite calculations and from claims about
   the TypeScript implementation.
 - After an intentional Lean reference change, run
-  `bun run tools/check-proofs.ts --refresh-reference`, review
-  `reference.json`, and run `bun run check:proofs` again.
+  `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts --refresh-reference`, review
+  `reference.json`, and run `pnpm run check:proofs` again.
 - Articles that use this layer name the exact proved proposition, link to its
   Lean source, and state the model boundary. They do not label an entire article
   as formally verified.
@@ -108,7 +108,7 @@ lake env lean --run ProofsReference.lean
 ```
 
 On a clean Ubuntu runner, the independent `Proofs` workflow builds the Lake
-package, runs its axiom audit, and executes `bun run check:proofs`.
+package, runs its axiom audit, and executes `pnpm run check:proofs`.
 
 ## Rollback
 

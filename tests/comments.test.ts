@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 import {
   commentRuntimeConfig,
@@ -163,7 +165,7 @@ describe("comment provider configuration", () => {
     expect(fakeWindow.listeners.get("pjax:complete")?.size).toBe(1);
     await Promise.resolve();
     await Promise.resolve();
-    expect(imports).toEqual(["/comments/twikoo.js?v=20261218-1"]);
+    expect(imports).toEqual(["/comments/twikoo.js?v=20261226-1"]);
     expect(loads).toBe(1);
 
     fakeWindow.dispatch("pjax:complete");
@@ -244,7 +246,7 @@ describe("comment paths", () => {
 describe("Twikoo PJAX initialization", () => {
   test("pins the client cache key to the vendored package version", async () => {
     const packageJson = JSON.parse(
-      await Bun.file(new URL("../package.json", import.meta.url)).text(),
+      await readText(new URL("../package.json", import.meta.url)),
     ) as { devDependencies: { twikoo: string } };
 
     expect(packageJson.devDependencies.twikoo).toBe("2.0.20");
@@ -854,27 +856,27 @@ describe("Twikoo article page views", () => {
 
 describe("rendered comment contract", () => {
   test("keeps a lazy provider-neutral container and theme-aware styles", async () => {
-    const themeConfig = await Bun.file("_config.kratos-rebirth.yml").text();
-    const css = await Bun.file("frontend/comments.css").text();
+    const themeConfig = await readText("_config.kratos-rebirth.yml");
+    const css = await readText("frontend/comments.css");
     expect(themeConfig).toContain("data-comments-container");
     expect(themeConfig).toContain('class="kr-comments lazy-load"');
     expect(css).toContain('html[data-theme="dark"] #comments-root');
   });
 
   test("keeps the upstream count class only as a template compatibility marker", async () => {
-    const themeConfig = await Bun.file("_config.kratos-rebirth.yml").text();
+    const themeConfig = await readText("_config.kratos-rebirth.yml");
     expect(themeConfig).toContain("comment-count waline-comment-count");
     expect(themeConfig).not.toContain('/comments/waline.css?v=');
     expect(themeConfig).not.toContain('/comments/waline-overrides.css?v=');
   });
 
   test("renders page views only on posts without Twikoo's implicit counter id", async () => {
-    const themeConfig = await Bun.file("_config.kratos-rebirth.yml").text();
+    const themeConfig = await readText("_config.kratos-rebirth.yml");
     expect(themeConfig).toContain("pageview-count waline-pageview-count");
     expect(themeConfig).not.toContain('id="twikoo_visitors"');
     const visitSection = themeConfig.split("visit_count:")[1]?.split("additional_injections:")[0];
     expect(visitSection).toContain("- post");
     expect(visitSection).not.toContain("- index");
-    expect(themeConfig).toContain("/comments/comments.js?v=20261218-1");
+    expect(themeConfig).toContain("/comments/comments.js?v=20261226-1");
   });
 });

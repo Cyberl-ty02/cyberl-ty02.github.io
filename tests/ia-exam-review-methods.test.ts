@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 import {
   discreteCoordinationBestResponse,
@@ -301,7 +303,7 @@ describe("IA exam-review article consistency", () => {
 
   test("wrapped teaching tables are balanced and never capture later headings", async () => {
     for (const path of files) {
-      const text = await Bun.file(path).text();
+      const text = await readText(path);
       let wrapperOpen = false;
       for (const line of text.split(/\r?\n/u)) {
         if (line.startsWith('<div class="study-table-scroll"')) {
@@ -319,7 +321,7 @@ describe("IA exam-review article consistency", () => {
   });
 
   test("all five articles contain their new methods and figures", async () => {
-    const bestResponse = await Bun.file(files[0]).text();
+    const bestResponse = await readText(files[0]);
     expect(bestResponse).toContain("## 离散协调博弈：匹配对手行动是唯一最佳回应");
     expect(bestResponse).toContain("/figures/discrete-coordination-best-response.svg");
     expect(bestResponse).toContain("选少了，共同收益下降");
@@ -328,7 +330,7 @@ describe("IA exam-review article consistency", () => {
       bestResponse.split("#候选完整策略怎样逐个子博弈检查").length - 1,
     ).toBe(1);
 
-    const mixed = await Bun.file(files[1]).text();
+    const mixed = await readText(files[1]);
     expect(mixed).toContain("## 协调博弈的对角线不是整条混合均衡集合");
     expect(mixed).toContain("/figures/mixed-coordination-indifference.svg");
     expect(mixed).toContain("/figures/mixed-coordination-probability-space.svg");
@@ -338,7 +340,7 @@ describe("IA exam-review article consistency", () => {
     expect(mixed).toContain("任一方单独改选 $B$ 都会从 6 降到 3");
     expect(mixed).not.toContain("从 8 降到 3");
 
-    const extensive = await Bun.file(files[2]).text();
+    const extensive = await readText(files[2]);
     expect(extensive).toContain("## 候选完整策略怎样逐个子博弈检查");
     expect(extensive).toContain("/figures/multiple-spe-equilibria.svg");
     expect(extensive).toContain("\\bigl(L,(X,X)\\bigr)");
@@ -351,7 +353,7 @@ describe("IA exam-review article consistency", () => {
     );
     expect(extensive).not.toContain("At every proper subgame");
 
-    const auction = await Bun.file(files[3]).text();
+    const auction = await readText(files[3]);
     expect(auction).toContain("### 二价拍卖的独立五列速算与全部最优报价");
     expect(auction).toContain("| 10 | 0.60 | 5.00 | 1.00 | 6.00 |");
     expect(auction).toContain("| 11 | 0.85 | 7.50 | 1.00 | 8.50 |");
@@ -361,12 +363,12 @@ describe("IA exam-review article consistency", () => {
     expect(auction).toContain("若改为平局优先自身或随机破平");
     expect(auction).not.toContain("若平局对自身不利或平局时随机");
 
-    const strategic = await Bun.file(files[4]).text();
+    const strategic = await readText(files[4]);
     expect(strategic).toContain("### 先确认比较的是哪一位玩家的收益");
     expect(strategic).toContain("| $U$ | $(5,1)$ | $(4,1)$ |");
     expect(strategic).toContain("## 考场书写：精确值、舍入与多解");
 
-    const index = await Bun.file("source/knowledge/index.md").text();
+    const index = await readText("source/knowledge/index.md");
     expect(index).toContain("### 题型到第一反应");
     expect(index).toContain("| Sequential Auction |");
     expect(index).toContain("| Strategy Profile |");

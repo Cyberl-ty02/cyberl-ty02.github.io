@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { enhanceStudy } from "../frontend/study-explorers.ts";
 import { negotiationUtilities, offerVertices, rationalOffers, targetNegotiation } from "../frontend/negotiation-study-models.ts";
 

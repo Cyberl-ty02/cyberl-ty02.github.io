@@ -42,7 +42,7 @@ function register(runtime: HexoRuntime) {
   // #main, so use one dynamic import here rather than a site-wide module.
   runtime.extend.filter.register("before_generate", () => {
     runtime.theme.setView("_pages/search.ejs", `
-<link rel="stylesheet" href="/search/search.css?v=20261215-1">
+<link rel="stylesheet" href="/search/search.css?v=20261226-1">
 <section class="kratos-hentry kratos-page-inner kr-search-input">
   <h1 class="kratos-page-title">站内搜索</h1>
   <form role="search" action="/search/" method="get">
@@ -55,7 +55,7 @@ function register(runtime: HexoRuntime) {
 </section>
 <section id="kr-search-results" aria-label="搜索结果"></section>
 <script>
-  import("/search/search.js?v=20261215-1").then(module => module.mountSearch()).catch(() => {
+  import("/search/search.js?v=20261226-1").then(module => module.mountSearch()).catch(() => {
     const status = document.getElementById("kr-search-notice");
     if (status) status.textContent = "搜索组件加载失败，请刷新页面重试。";
   });

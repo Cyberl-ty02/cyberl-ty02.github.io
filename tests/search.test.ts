@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { expect } from "./expect.ts";
 import {
   cleanQuery, highlightParts, prepareSearch, readSearchQuery, search, searchUrl,
 } from "../frontend/search-model.ts";

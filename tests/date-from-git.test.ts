@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { after, describe, test } from "node:test";
+import { expect } from "./expect.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +13,7 @@ import {
   registerDateFromGit,
 } from "../plugins/date-from-git.ts";
 
+import { spawnSync } from "node:child_process";
 const temporaryDirectories = new Set<string>();
 const createdAt = 1_700_000_000;
 const updatedAt = 1_710_000_000;
@@ -51,20 +53,19 @@ function runGit(
   cwd: string,
   args: string[],
   timestamp?: number,
-): ReturnType<typeof Bun.spawnSync> {
+): ReturnType<typeof spawnSync> {
   const dateEnvironment = timestamp
     ? {
         GIT_AUTHOR_DATE: `@${timestamp} +0000`,
         GIT_COMMITTER_DATE: `@${timestamp} +0000`,
       }
     : {};
-  const result = Bun.spawnSync(["git", ...args], {
+  const result = spawnSync("git", args, {
     cwd,
     env: { ...process.env, ...dateEnvironment, GIT_OPTIONAL_LOCKS: "0" },
-    stderr: "pipe",
-    stdout: "pipe",
+    encoding: "utf8",
   });
-  if (result.exitCode !== 0) {
+  if (result.status !== 0) {
     throw new Error(
       `git ${args[0] ?? ""} failed: ${result.stderr.toString().trim()}`,
     );
@@ -340,7 +341,7 @@ describe("date-from-git compatibility layer", () => {
   });
 });
 
-afterAll(() => {
+after(() => {
   for (const directory of temporaryDirectories) {
     fs.rmSync(directory, { recursive: true, force: true });
   }

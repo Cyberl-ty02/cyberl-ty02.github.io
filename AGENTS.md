@@ -7,9 +7,9 @@ build and maintenance workflow small, reviewable, and reproducible.
 
 The CSTP 1.0 baseline for this repository is:
 
-- Bun-first
+- Node.js-LTS-first
 - TypeScript-standard
-- Node-compatible
+- Standard Node.js APIs
 - Upstream-friendly
 - Reproducible builds
 - Secure-by-default
@@ -21,8 +21,10 @@ compatibility layer with a private framework fork or unnecessary abstraction.
 ## Sources of truth
 
 - `package.json` defines the supported project commands and direct dependencies.
-- `bun.lock` pins the dependency graph; `bunfig.toml` defines the repository
-  registry policy.
+- `package.json#packageManager`, `.node-version`, and `pnpm-lock.yaml` pin the
+  Node.js/pnpm toolchain and dependency graph. `.npmrc` fixes the public registry;
+  `pnpm-workspace.yaml` disables package install scripts and carries the
+  reviewed dependency overrides.
 - `frontend/` contains browser runtime source, including the comment dispatcher
   and providers.
 - `plugins/` contains TypeScript source for local Hexo plugins.
@@ -73,7 +75,7 @@ existing contracts.
   reject symlink escapes, and release child processes, servers, and temporary
   directories in `finally` paths.
 - Never commit secrets, credentials, local user paths, retired endpoints, or
-  private data. `bun run check:generated` scans first-party generated public
+  private data. `pnpm run check:generated` scans first-party generated public
   text and excludes vendored resources by manifest ownership.
 
 ## Licensing and public notices
@@ -113,28 +115,29 @@ existing contracts.
 Use the commands defined in `package.json`:
 
 ```bash
-bun install --frozen-lockfile
-bun run check
-bun run check:types:fast
-bun run test:typecheck-parity
-bun run build
-bun run tools/check-linked-worktree.ts
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run check
+pnpm run check:types:fast
+pnpm run test:typecheck-parity
+pnpm run build
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts
 ```
 
 Formal proof verification is independent and requires official Lean 4.37.1:
-`bun run check:proofs`. It is intentionally not part of `bun run check` or
-`bun run build`.
+`pnpm run check:proofs`. It is intentionally not part of `pnpm run check` or
+`pnpm run build`.
 
-- `bun run check` runs the TypeScript CLI check, the main tests, and content
-  validation.
-- `bun run check:types:fast` is the independent Bun-native fast type check.
-- `bun run test:typecheck-parity` compares selected Bun and TypeScript
-  diagnostics.
+- `pnpm run check` runs the TypeScript CLI check, the main Node test suite, and
+  content validation.
+- `pnpm run check:types:fast` is a compatibility alias for the same pinned
+  official TypeScript strict check; it does not claim an independent compiler.
+- `pnpm run test:typecheck-parity` exercises reviewed strict TypeScript
+  diagnostic cases against the pinned compiler.
 - The fast check and diagnostic parity contract are not part of the default
   `check` command or the current pull-request workflow. Run them explicitly for
   type-system or toolchain changes.
-- `bun run build` builds tracked runtime resources, generates the Hexo site, and
-  validates generated output. CI explicitly runs `bun run clean` before its site
+- `pnpm run build` builds tracked runtime resources, generates the Hexo site, and
+  validates generated output. CI explicitly runs `pnpm run clean` before its site
   build.
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
@@ -148,7 +151,8 @@ IDs as permanent requirements. The executable contracts are authoritative.
 - Browser assets are built as ESM.
 - Hexo loads `scripts/date-from-git.js` as Node-compatible CommonJS.
 - TypeScript is the source and static-checking baseline for blog-owned code.
-- Bun runs project tools and builds owned runtime assets.
+- Node.js runs project tools and tests through native type stripping; esbuild
+  builds owned runtime assets.
 - Hexo and Kratos-Rebirth remain upstream JavaScript/EJS dependencies.
 - The Git date plugin must work in a normal checkout and a detached linked
   worktree. The latter has a `.git` file and shared `commondir`, so its read-only
@@ -185,15 +189,15 @@ offline, while accurate visual output requires a Markdown/KaTeX renderer.
 
 `proofs/` is an optional offline mathematical assurance layer. Lean 4 proves
 general mathematical statements and emits exact reference data; TypeScript and
-Bun remain the source of truth for the website runtime, teaching models, Hexo
+Node.js remain the source of truth for the website runtime, teaching models, Hexo
 plugins, tools, and builds. LFVP 1.0 does not add mathlib, Rust, Wasm, Node-API,
 FFI, a browser Lean runtime, or a remote proof service.
 
-- `proofs/lean-toolchain` pins Lean 4.37.1. `bun run check:proofs` requires the
+- `proofs/lean-toolchain` pins Lean 4.37.1. `pnpm run check:proofs` requires the
   official `lean` and `lake` executables on `PATH` and fails explicitly when
   they are missing; never skip it silently. Scoop `lean-cli` is LeanCloud's
   deployment CLI and is unrelated to Lean 4.
-- Normal `bun run check`, `bun run build`, Hexo generation, and deployment must
+- Normal `pnpm run check`, `pnpm run build`, Hexo generation, and deployment must
   not depend on Lean. Keep `proofs/`, `.lake/`, compiled artifacts, and proof
   executables outside `source/` and the published `public/` tree.
 - Formal sources use Lean Core/Std and no external Lake packages. The standard
@@ -208,8 +212,8 @@ FFI, a browser Lean runtime, or a remote proof service.
   check, link to its Lean source under `proofs/`, and leave unrelated claims
   unmarked. Do not add a site-wide verification badge or runtime proof viewer.
 - Intentional reference changes are regenerated with
-  `bun run tools/check-proofs.ts --refresh-reference`, followed by review of
-  `proofs/reference.json` and a passing `bun run check:proofs`.
+  `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts --refresh-reference`, followed by review of
+  `proofs/reference.json` and a passing `pnpm run check:proofs`.
 - Advanced game-theory or graph-search proofs may remain deferred. Do not
   weaken a definition merely to finish a proof.
 - Rollback removes `proofs/`, `tools/check-proofs.ts`, the independent proof
@@ -222,12 +226,12 @@ The production comment provider is Twikoo. The `disabled` provider is a local
 no-backend preview mode. Provider selection and endpoint validation live in
 `frontend/comments/config.ts` and `tools/comment-provider-build.ts`.
 
-`bun run server:disabled` previews without a comment backend. `bun run
+`pnpm run server:disabled` previews without a comment backend. `pnpm run
 server:twikoo` explicitly selects Twikoo but still uses the public production
 Netlify endpoint, so it is not an isolated backend mode. Only a runtime build
 with both `--comments=twikoo` and
 `--twikoo-endpoint=http://127.0.0.1:8081` points the generated client at the
-validated loopback test backend. This is a build-time override: a later `bun run
+validated loopback test backend. This is a build-time override: a later `pnpm run
 server` rebuilds the default runtime and must not be assumed to retain it. Do not
 add an automatic local database or comment-backend launcher without a separate
 demonstrated need.
@@ -322,7 +326,7 @@ Keep the Kratos search provider `local` so the theme generates the index.
 After upstream changes, verify that `plugins/search-index.ts` still sets
 `_pages/search.ejs` before generation, filters the native route after generation
 and loads only the blog client on direct visits and PJAX navigation.
-`bun run check:generated` runs `tools/search-contract.ts` to check the form,
+`pnpm run check:generated` runs `tools/search-contract.ts` to check the form,
 index schema, public URL coverage, privacy rules and redirect destination.
 It checks the guide URLs in the sitemap without parsing the full XML. Compare
 normalized index records across builds instead of relying on raw file hashes.

@@ -1,4 +1,6 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { after, describe, test } from "node:test";
+import { spawnSync } from "node:child_process";
+import { expect } from "../tests/expect.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +28,7 @@ interface CheckResult {
   exitCode: number;
 }
 
-const repositoryRoot = path.resolve(import.meta.dir, "..");
+const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const tscEntrypoint = path.join(repositoryRoot, "node_modules", "typescript", "bin", "tsc");
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-typecheck-parity-"));
 
@@ -224,18 +226,19 @@ function parseDiagnostics(output: string): Diagnostic[] {
 }
 
 function run(command: string[], cwd: string): CheckResult {
-  const result = Bun.spawnSync(command, {
+  const [program, ...args] = command;
+  if (!program) throw new Error("Missing diagnostic command");
+  const result = spawnSync(program, args, {
     cwd,
-    stderr: "pipe",
-    stdout: "pipe",
+    encoding: "utf8",
   });
-  const output = `${result.stdout.toString()}\n${result.stderr.toString()}`;
+  const output = `${result.stdout ?? ""}
+${result.stderr ?? ""}`;
   return {
     diagnostics: parseDiagnostics(output),
-    exitCode: result.exitCode,
+    exitCode: result.status ?? 1,
   };
 }
-
 function writeScenario(scenario: Scenario): string {
   const directory = path.join(temporaryRoot, scenario.name);
   fs.mkdirSync(directory, { recursive: true });
@@ -250,35 +253,29 @@ function writeScenario(scenario: Scenario): string {
   return directory;
 }
 
-describe("Bun and TypeScript diagnostic parity", () => {
+describe("TypeScript strict diagnostic contract", () => {
   for (const scenario of scenarios) {
     test(`matches ${scenario.name} diagnostics`, () => {
       const directory = writeScenario(scenario);
       const config = path.join(directory, "tsconfig.json");
-      const bun = run(
-        [process.execPath, "check", "--no-script", "-p", config, "--no-pretty"],
-        repositoryRoot,
-      );
       const typescript = run(
         [process.execPath, tscEntrypoint, "--noEmit", "-p", config, "--pretty", "false"],
         repositoryRoot,
       );
 
-      expect(bun.exitCode).toBe(1);
-      // TypeScript 7.1's native CLI uses exit status 2 for compilation errors.
+      // TypeScript 7.1's native CLI uses a nonzero status for compilation errors.
       expect(typescript.exitCode).toBeGreaterThan(0);
-      expect([...new Set(bun.diagnostics.map(({ code }) => code))].sort()).toEqual(
+      expect([...new Set(typescript.diagnostics.map(({ code }) => code))].sort()).toEqual(
         scenario.expectedCodes,
       );
-      expect(bun.diagnostics).toEqual(typescript.diagnostics);
 
       if (scenario.name === "declaration-file") {
-        expect(bun.diagnostics.some(({ code }) => code === "TS2304")).toBeFalse();
+        expect(typescript.diagnostics.some(({ code }) => code === "TS2304")).toBeFalse();
       }
     });
   }
 });
 
-afterAll(() => {
+after(() => {
   fs.rmSync(temporaryRoot, { force: true, recursive: true });
 });

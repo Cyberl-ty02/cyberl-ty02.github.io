@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 import {
   auctionMass,
@@ -263,9 +265,9 @@ describe("voting calculation, manipulation, and axiom regressions", () => {
   });
 
   test("keeps the published manipulation vectors and table wrappers aligned", async () => {
-    const article = await Bun.file(
+    const article = await readText(
       "source/_posts/voting-social-choice-theory/voting-social-choice-theory.md",
-    ).text();
+    );
     const scoreValues = (scores: Record<Candidate, number>) =>
       CANDIDATES.map(candidate => scores[candidate]).join(",");
 

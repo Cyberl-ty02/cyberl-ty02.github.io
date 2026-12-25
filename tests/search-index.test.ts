@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { expect } from "./expect.ts";
 import { parseSearchIndex } from "../frontend/search-index.ts";
 import { filterSearchIndex } from "../plugins/search-index.ts";
 

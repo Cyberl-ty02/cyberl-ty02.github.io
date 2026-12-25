@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 import {
   bundledRuntimeArtifacts,
@@ -9,6 +11,7 @@ import {
   vendoredRuntimeArtifacts,
 } from "../tools/runtime-artifacts.ts";
 
+import { spawnSync } from "node:child_process";
 describe("runtime artifact manifest", () => {
   test("declares unique first-party build outputs and their module boundaries", () => {
     expect(
@@ -131,7 +134,7 @@ describe("runtime artifact manifest", () => {
   });
 
   test("tracks every font referenced by the vendored KaTeX stylesheet", async () => {
-    const css = await Bun.file("node_modules/katex/dist/katex.min.css").text();
+    const css = await readText("node_modules/katex/dist/katex.min.css");
     const referencedFonts = [...css.matchAll(/url\(fonts\/([^)]+)\)/gu)]
       .map((match) => match[1])
       .filter((font): font is string => font !== undefined);
@@ -156,11 +159,12 @@ describe("runtime artifact manifest", () => {
   });
 
   test("keeps every required generated output under Git tracking", () => {
-    const result = Bun.spawnSync(
-      ["git", "ls-files", "--error-unmatch", "--", ...runtimeArtifacts.map(({ output }) => output)],
-      { stderr: "pipe", stdout: "pipe" },
+    const result = spawnSync(
+      "git",
+      ["ls-files", "--error-unmatch", "--", ...runtimeArtifacts.map(({ output }) => output)],
+      { encoding: "utf8" },
     );
-    expect(result.exitCode).toBe(0);
+    expect(result.status).toBe(0);
     expect(bundledRuntimeArtifacts.every(({ licenseOutput }) => licenseOutput === null)).toBe(
       true,
     );

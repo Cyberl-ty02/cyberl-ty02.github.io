@@ -11,12 +11,11 @@ The published site is available at [kagaranakaki.top](https://kagaranakaki.top/)
 ## Technology stack
 
 The site uses [Hexo](https://hexo.io/) with
-[Kratos-Rebirth](https://github.com/Candinya/Kratos-Rebirth), Bun, TypeScript,
+[Kratos-Rebirth](https://github.com/Candinya/Kratos-Rebirth), Node.js LTS, pnpm, TypeScript,
 Twikoo, and GitHub Pages.
 
-The CSTP 1.0 maintenance baseline is Bun-first, TypeScript-standard,
-Node-compatible, upstream-friendly, reproducible, secure-by-default, and
-self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
+The CSTP 1.0 maintenance baseline is Node.js-LTS-first, TypeScript-standard,
+upstream-friendly, reproducible, secure-by-default, and self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
 
 The optional formal assurance layer under `proofs/` uses Lean 4 Core/Std for selected logic and uniform search-tree statements. It is offline verification only: the published site and normal build do not load Lean or add proof runtime assets.
 
@@ -35,43 +34,47 @@ The optional formal assurance layer under `proofs/` uses Lean 4 Core/Std for sel
 
 ## Local development
 
-[Bun](https://bun.sh/) is required. Install the locked dependencies and build the
-site with:
+[Node.js 26.13.1 LTS](https://nodejs.org/) and pnpm 12.30.1 are required. `.node-version` and
+`package.json#packageManager` pin both versions. Install the locked dependencies
+without install scripts and build the site with:
 
 ```bash
-bun install --frozen-lockfile
-bun run build
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
 ```
 
-`package.json` remains the shared manifest for Bun, Hexo, and upstream packages,
-and `tsconfig.json` remains the TypeScript configuration. Bun-specific settings
-live in `bunfig.toml`, while `bun.lock` is the text lockfile. Bun runs the
-project tools, tests, and builds, and `bun x` launches published CLIs such as
-Hexo and TypeScript.
+`package.json` remains the shared manifest for Node.js, Hexo, and upstream packages,
+and `tsconfig.json` remains the TypeScript configuration. `pnpm-lock.yaml` is the
+single npm-ecosystem lockfile; `.npmrc` fixes the public npm registry, while
+`pnpm-workspace.yaml` disables install scripts and pins the reviewed dependency
+overrides. Node.js runs project tools and tests directly through type stripping,
+while esbuild builds the owned browser and Hexo bundles.
 
 Preview locally with comments disabled to avoid contacting production:
 
 ```bash
-bun run server:disabled
+pnpm run server:disabled
 ```
 
-`bun run server` and `bun run server:twikoo` use production comments. Run
-`bun run build` after previewing to restore the tracked default assets.
+`pnpm run server` and `pnpm run server:twikoo` use production comments. Run
+`pnpm run build` after previewing to restore the tracked default assets.
 
 The standard TypeScript, test, and content checks can be run separately with
-`bun run check`. For type-system or toolchain changes, also run
-`bun run check:types:fast` and `bun run test:typecheck-parity`. The normal and
-detached linked-worktree build parity check runs with
-`bun run tools/check-linked-worktree.ts`. Additional maintenance contracts are
+`pnpm run check`. For type-system or toolchain changes, also run
+`pnpm run check:types:fast` and `pnpm run test:typecheck-parity`. The fast alias
+uses the same pinned official TypeScript compiler; the parity contract exercises
+the reviewed strict diagnostic cases. The normal and detached linked-worktree
+build parity check runs with
+`node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts`. Additional maintenance contracts are
 documented in [`AGENTS.md`](AGENTS.md).
 
-Optional Lean proofs are checked independently with `bun run check:proofs`. They require the official Lean 4.37.1 toolchain with `lean` and `lake` on `PATH` (for example through Elan); the unrelated LeanCloud `lean-cli` package is not Lean 4. The command fails explicitly when the official toolchain is missing, rejects forbidden proof shortcuts and nonstandard axioms, and compares Lean reference output with the TypeScript teaching models. See [`proofs/README.md`](proofs/README.md) for scope, limits, and rollback.
+Optional Lean proofs are checked independently with `pnpm run check:proofs`. They require the official Lean 4.37.1 toolchain with `lean` and `lake` on `PATH` (for example through Elan); the unrelated LeanCloud `lean-cli` package is not Lean 4. The command fails explicitly when the official toolchain is missing, rejects forbidden proof shortcuts and nonstandard axioms, and compares Lean reference output with the TypeScript teaching models. See [`proofs/README.md`](proofs/README.md) for scope, limits, and rollback.
 
 Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
-generated game-theory figures with `bun run tools/generate-academic-figures.ts`,
+generated game-theory figures with `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/generate-academic-figures.ts`,
 or verify them without writing using the same command with `--check`.
 `tests/academic-figures.test.ts` checks the original examples and reproducibility.
-Run `bun run check:svg-layout` with a locally installed Chromium or Edge browser
+Run `pnpm run check:svg-layout` with a locally installed Chromium or Edge browser
 to render every figure and inspect actual `getBBox()` bounds for clipping, box
 overflow, and unintended text overlap. This optional visual audit is not part of
 the CI browser surface; set `CHROME_PATH` or `EDGE_PATH` if the browser is not in
@@ -88,7 +91,7 @@ including after PJAX navigation. Models live in `frontend/study-models.ts` and
 bounds in `frontend/search-study-models.ts`. The IA models are also shared by the
 static auction and voting figures. DOM controls live in `frontend/study-explorers.ts`, and styles in
 `frontend/study-explorers.css`. Rebuild the tracked `source/study/` outputs with
-`bun run build:runtime`; `tests/study-visuals.test.ts` checks the examples, boundary
+`pnpm run build:runtime`; `tests/study-visuals.test.ts` checks the examples, boundary
 cases and controls. `tests/ia-study-visuals.test.ts` compares the IA examples
 with the public article tables and enumerates deviations and two-round paths.
 `tests/search-study-visuals.test.ts` pins traversal orders, Graph Search filtering,
@@ -103,14 +106,14 @@ filters the generated index to published posts, the knowledge index and the
 friends page. `frontend/search-index.ts` validates the records.
 `frontend/search-model.ts` handles matching and excerpts, while
 `frontend/search.ts` and `frontend/search.css` provide the search page.
-Run `bun run build:runtime` to regenerate the plugin and browser assets.
+Run `pnpm run build:runtime` to regenerate the plugin and browser assets.
 
 ## Maintenance
 
 This repository was created from
 [`kratos-rebirth/quickstart`](https://github.com/kratos-rebirth/quickstart).
 Upstream changes are reviewed and ported selectively so the blog can retain its
-Bun and TypeScript workflow without forking Hexo or the theme.
+Node.js and TypeScript workflow without forking Hexo or the theme.
 
 See [`AGENTS.md`](AGENTS.md) for source-of-truth boundaries, complete validation
 entry points, generated-resource ownership, and release safety rules.
@@ -126,6 +129,39 @@ operation running. `initQueue` prevents overlapping mounts and retrying
 `getVisitorsCount` could count a visit twice. Abort signals and view IDs
 discard stale results, but a pending initialization can still block later
 mounts. Revisit when the client supports cancellation or safe retries.
+
+### Toolchain and dependency policy
+
+The active toolchain is Node.js 26.13.1 LTS, pnpm 12.30.1, the official
+TypeScript compiler, and esbuild 0.28.2. `.node-version` and
+`package.json#packageManager` pin Node.js and pnpm; `pnpm-lock.yaml` is the only
+npm-ecosystem lockfile. `.npmrc` fixes the public npm registry, while
+`pnpm-workspace.yaml` disables install scripts by default and pins the reviewed
+dependency overrides. Keep install scripts disabled unless a package genuinely
+needs a reviewed lifecycle script; do not re-enable scripts globally.
+
+Node.js executes project TypeScript through native type stripping, which only
+erases types. `pnpm run check:types` is still the authoritative strict
+TypeScript check. esbuild owns the browser and Hexo bundle build, while Hexo
+and Kratos-Rebirth keep their upstream JavaScript/EJS behavior. Do not retain
+`bun.lock`, `bunfig.toml`, `@types/bun`, or Bun-only APIs alongside this
+toolchain; historical articles may still describe the former Bun setup.
+
+To roll back the toolchain migration, revert the migration commit rather than
+mixing lockfiles, remove `node_modules`, then reinstall and validate with the
+restored files:
+
+```bash
+git revert <migration-commit>
+rm -rf node_modules
+bun install --frozen-lockfile
+bun run check
+bun run build
+```
+
+Preserve later content changes and resolve any conflict in favour of the
+current content while restoring the previous toolchain files. Record any
+unresolved browser or CI differences before merging a rollback.
 
 ## Related articles
 
@@ -214,7 +250,7 @@ final platform page; tests validate the outgoing data and UI, not account postin
 
 Icons missing from the theme's Font Awesome set are pinned under
 `vendor/share-icons/` with their upstream CC0 license and source commit. The runtime
-manifest copies these local resources and license. Rebuild with `bun run
+manifest copies these local resources and license. Rebuild with `pnpm run
 build:runtime` after changes; `tests/share.test.ts` checks encoding, instances,
 PJAX, clipboard fallback and donation defaults.
 
@@ -238,8 +274,8 @@ check and affected browser checks. Obtain explicit authorization before merging
 and republishing, then verify the affected live pages. Comment backend recovery
 requires separate authorization.
 
-Quarterly maintenance includes the license contract in `bun run check` and
-`bun run check:generated`: verify the root `LICENSE`, explicit public templates,
+Quarterly maintenance includes the license contract in `pnpm run check` and
+`pnpm run check:generated`: verify the root `LICENSE`, explicit public templates,
 footer and Atom `<rights>`, representative historical and new pages, and the
 `/knowledge/` page. MITNC-1.0 already contains a machine-readable TDM reservation;
 do not add `robots.txt` rules or claim that they provide access control without

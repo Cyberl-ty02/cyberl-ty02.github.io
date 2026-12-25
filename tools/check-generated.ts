@@ -11,6 +11,7 @@ import {
 import { categories, tags, taxonomySlug } from "./taxonomy.ts";
 import { checkSearchOutput, redirect } from "./search-contract.ts";
 import { isOwnGeneratedPublicText, scanGeneratedPublicText } from "./generated-privacy.ts";
+import { fileExists, globFiles, readBytes, readText } from "./runtime-io.ts";
 
 function findHtmlTagEnd(html: string, start: number): number {
   let quote: string | null = null;
@@ -97,7 +98,6 @@ function studyTableScrollProblems(html: string): string[] {
 const problems: string[] = [];
 const licenseUrl = "https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE";
 const homePath = "public/index.html";
-const home = Bun.file(homePath);
 
 function pageCopyrightNotices(html: string): string[] {
   return [...html.matchAll(/<span itemprop="copyrightNotice">([\s\S]*?)<\/span>/giu)]
@@ -120,10 +120,10 @@ function checkPageCopyrightNotices(path: string, html: string): void {
   }
 }
 
-if (!(await home.exists())) {
-  problems.push(`${homePath}: 尚未生成站点，请先运行 bun run build:site`);
+if (!(await fileExists(homePath))) {
+  problems.push(`${homePath}: 尚未生成站点，请先运行 pnpm run build:site`);
 } else {
-  const html = await home.text();
+  const html = await readText(homePath);
   if (!html.includes('href="https://github.com/Cyberl-ty02"')) {
     problems.push(`${homePath}: 页脚 GitHub 链接没有指向博客维护者主页`);
   }
@@ -148,14 +148,14 @@ if (!(await home.exists())) {
 
 for (const category of categories) {
   const path = `public/categories/${taxonomySlug(category)}/index.html`;
-  if (!(await Bun.file(path).exists())) {
+  if (!(await fileExists(path))) {
     problems.push(`${path}: 缺少正式分类页面`);
   }
 }
 
 for (const tag of tags) {
   const path = `public/tags/${taxonomySlug(tag)}/index.html`;
-  if (!(await Bun.file(path).exists())) {
+  if (!(await fileExists(path))) {
     problems.push(`${path}: 缺少正式标签页面`);
   }
 }
@@ -163,12 +163,11 @@ for (const tag of tags) {
 await checkSearchOutput();
 
 const siteConfigPath = "public/config.json";
-const siteConfigFile = Bun.file(siteConfigPath);
-if (!(await siteConfigFile.exists())) {
+if (!(await fileExists(siteConfigPath))) {
   problems.push(`${siteConfigPath}: 缺少生成的全站配置`);
 } else {
   try {
-    const siteConfig = await siteConfigFile.json() as {
+    const siteConfig = JSON.parse(await readText(siteConfigPath)) as {
       copyrightNoticeForCopy?: { template?: unknown };
     };
     const copyTemplate = siteConfig.copyrightNoticeForCopy?.template;
@@ -192,9 +191,8 @@ if (!(await siteConfigFile.exists())) {
 }
 
 for (const feedPath of ["public/atom.xml", "public/rss.xml", "public/feed.xml"]) {
-  const feedFile = Bun.file(feedPath);
-  if (!(await feedFile.exists())) continue;
-  const feedText = await feedFile.text();
+  if (!(await fileExists(feedPath))) continue;
+  const feedText = await readText(feedPath);
   const rightsPattern = feedPath.endsWith("atom.xml")
     ? /<rights(?:\s[^>]*)?>([\s\S]*?)<\/rights>/iu
     : /<copyright(?:\s[^>]*)?>([\s\S]*?)<\/copyright>/iu;
@@ -208,12 +206,11 @@ for (const feedPath of ["public/atom.xml", "public/rss.xml", "public/feed.xml"])
   }
 }
 
-const articleGlob = new Bun.Glob("public/posts/**/*.html");
 let articleCount = 0;
-for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
+for (const path of await globFiles("public/posts/**/*.html")) {
   if (path.replaceAll("\\", "/") === `public/${redirect}`) continue;
   articleCount += 1;
-  const html = await Bun.file(path).text();
+  const html = await readText(path);
   if (!html.includes('/share/share.js') || !html.includes('/share/share.css')) {
     problems.push(`${path}: 缺少本地分享运行时或样式`);
   }
@@ -227,8 +224,7 @@ for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true 
 }
 
 for (const pagePath of ["public/knowledge/index.html", "public/friends/index.html"]) {
-  const pageFile = Bun.file(pagePath);
-  if (await pageFile.exists()) checkPageCopyrightNotices(pagePath, await pageFile.text());
+  if (await fileExists(pagePath)) checkPageCopyrightNotices(pagePath, await readText(pagePath));
 }
 
 function publicOutput(output: string): string | null {
@@ -236,16 +232,16 @@ function publicOutput(output: string): string | null {
 }
 
 for (const artifact of runtimeArtifacts) {
-  const outputExists = await Bun.file(artifact.output).exists();
+  const outputExists = await fileExists(artifact.output);
   if (!outputExists) {
     problems.push(`${artifact.output}: 缺少声明的生成物或第三方资源`);
   }
   const published = publicOutput(artifact.output);
-  if (published && !(await Bun.file(published).exists())) {
+  if (published && !(await fileExists(published))) {
     problems.push(`${published}: 生成站点缺少声明的运行资源`);
   } else if (published && outputExists) {
-    const sourceBytes = Buffer.from(await Bun.file(artifact.output).arrayBuffer());
-    const publishedBytes = Buffer.from(await Bun.file(published).arrayBuffer());
+    const sourceBytes = Buffer.from(await readBytes(artifact.output));
+    const publishedBytes = Buffer.from(await readBytes(published));
     if (!sourceBytes.equals(publishedBytes)) {
       problems.push(`${published}: 与受跟踪的生成物 ${artifact.output} 不一致`);
     }
@@ -253,9 +249,8 @@ for (const artifact of runtimeArtifacts) {
 }
 
 for (const artifact of bundledRuntimeArtifacts) {
-  const file = Bun.file(artifact.output);
-  if (!(await file.exists()) || artifact.format === "css") continue;
-  const contents = await file.text();
+  if (!(await fileExists(artifact.output)) || artifact.format === "css") continue;
+  const contents = await readText(artifact.output);
   if (artifact.format === "esm" && !/\bexport\s*(?:\{|[A-Za-z_$])/u.test(contents)) {
     problems.push(`${artifact.output}: 预期为浏览器 ESM 生成物`);
   }
@@ -265,21 +260,18 @@ for (const artifact of bundledRuntimeArtifacts) {
 }
 
 for (const artifact of vendoredRuntimeArtifacts) {
-  const source = Bun.file(artifact.source);
-  const output = Bun.file(artifact.output);
-  if (!(await source.exists()) || !(await output.exists())) continue;
-  if (!Buffer.from(await source.arrayBuffer()).equals(Buffer.from(await output.arrayBuffer()))) {
+  if (!(await fileExists(artifact.source)) || !(await fileExists(artifact.output))) continue;
+  if (!(await readBytes(artifact.source)).equals(await readBytes(artifact.output))) {
     problems.push(`${artifact.output}: 第三方资源与 ${artifact.source} 不一致`);
   }
-  if (!(await Bun.file(artifact.licenseOutput).exists())) {
+  if (!(await fileExists(artifact.licenseOutput))) {
     problems.push(`${artifact.output}: 缺少必要的第三方许可证`);
   }
 }
 
 const katexCssPath = "source/katex/katex.min.css";
-const katexCss = Bun.file(katexCssPath);
-if (await katexCss.exists()) {
-  const css = await katexCss.text();
+if (await fileExists(katexCssPath)) {
+  const css = await readText(katexCssPath);
   const declaredOutputs = new Set(runtimeArtifacts.map(({ output }) => output));
   for (const match of css.matchAll(/url\(fonts\/([^)]+)\)/gu)) {
     const font = match[1];
@@ -293,10 +285,7 @@ if (await katexCss.exists()) {
 }
 
 const generatedLocales = new Set<string>();
-for await (const locale of new Bun.Glob("*.js").scan({
-  cwd: "source/comments/twikoo/locales",
-  onlyFiles: true,
-})) {
+for (const locale of await globFiles("*.js", "source/comments/twikoo/locales")) {
   generatedLocales.add(locale);
 }
 for (const locale of twikooLocaleNames) {
@@ -315,19 +304,19 @@ for (const path of [
   "public/comments/waline.css",
   "public/comments/waline-overrides.css",
 ]) {
-  if (await Bun.file(path).exists()) problems.push(`${path}: 已退役的 Waline 资源不应继续生成`);
+  if (await fileExists(path)) problems.push(`${path}: 已退役的 Waline 资源不应继续生成`);
 }
 
-if (await home.exists()) {
-  const html = await home.text();
+if (await fileExists(homePath)) {
+  const html = await readText(homePath);
   if (/https:\/\/(?:unpkg|cdn\.jsdelivr)\.com\/twikoo/iu.test(html)) {
     problems.push(`${homePath}: 仍从第三方 CDN 加载 Twikoo 客户端`);
   }
   for (const asset of [
     "/katex/katex.min.css?v=0.19.1",
-    "/katex/katex-overrides.css?v=20261027-1",
-    "/comments/comments.js?v=20261218-1",
-    "/comments/comments.css?v=20261218-1",
+    "/katex/katex-overrides.css?v=20261226-1",
+    "/comments/comments.js?v=20261226-1",
+    "/comments/comments.css?v=20261226-1",
   ]) {
     if (!html.includes(asset)) problems.push(`${homePath}: 未引用本地资源 ${asset}`);
   }
@@ -339,21 +328,21 @@ if (await home.exists()) {
   }
 }
 
-const defaultProviderConfig = await Bun.file("frontend/comments/config.ts").text();
+const defaultProviderConfig = await readText("frontend/comments/config.ts");
 if (!defaultProviderConfig.includes("https://cybltwicom.netlify.app/.netlify/functions/twikoo")) {
   problems.push("frontend/comments/config.ts: 缺少公开 Twikoo endpoint");
 }
 
 const dispatcherPath = "public/comments/comments.js";
-if (await Bun.file(dispatcherPath).exists()) {
-  const generatedDispatcher = await Bun.file(dispatcherPath).text();
+if (await fileExists(dispatcherPath)) {
+  const generatedDispatcher = await readText(dispatcherPath);
   if (!generatedDispatcher.includes(`comments-provider:${DEFAULT_COMMENT_PROVIDER}`)) {
     problems.push(`${dispatcherPath}: 普通构建标记与 DEFAULT_COMMENT_PROVIDER 不一致`);
   }
   if (/legacy-waline|waline\.js|cyblwalcom\.zeabur\.app/iu.test(generatedDispatcher)) {
     problems.push(`${dispatcherPath}: 不应包含已退役的 Waline 运行链`);
   }
-  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20261218-1")) {
+  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20261226-1")) {
     problems.push(`${dispatcherPath}: 缺少与页面缓存版本一致的 Twikoo 动态入口`);
   }
 
@@ -375,9 +364,8 @@ if (await Bun.file(dispatcherPath).exists()) {
 
 const samplePostPath =
   "public/posts/doom-emacs-windows/doom-emacs-windows/index.html";
-const samplePost = Bun.file(samplePostPath);
-if (await samplePost.exists()) {
-  const html = await samplePost.text();
+if (await fileExists(samplePostPath)) {
+  const html = await readText(samplePostPath);
   if (!html.includes('id="comments-root"') || !html.includes("data-comments-container")) {
     problems.push(`${samplePostPath}: 缺少提供者中性的评论容器`);
   }
@@ -397,9 +385,8 @@ if (await samplePost.exists()) {
 
 const commentsDisabledPostPath =
   "public/posts/excerpts-from-websites/excerpts-from-websites/index.html";
-const commentsDisabledPost = Bun.file(commentsDisabledPostPath);
-if (await commentsDisabledPost.exists()) {
-  const html = await commentsDisabledPost.text();
+if (await fileExists(commentsDisabledPostPath)) {
+  const html = await readText(commentsDisabledPostPath);
   if (!html.includes("pageview-count waline-pageview-count")) {
     problems.push(`${commentsDisabledPostPath}: comments:false 文章仍应保留访问量占位`);
   }
@@ -408,15 +395,14 @@ if (await commentsDisabledPost.exists()) {
   }
 }
 
-const generatedGlob = new Bun.Glob("public/**/*");
-for await (const path of generatedGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
+for (const path of await globFiles("public/**/*")) {
   const normalizedPath = path.replaceAll("\\", "/");
   if (/\.(?:lean|olean|ilean)$/iu.test(normalizedPath) || normalizedPath.includes("/.lake/")) {
     problems.push(`${path}: Lean 证明源码或构建产物不得进入 public/`);
     continue;
   }
   if (!isOwnGeneratedPublicText(path)) continue;
-  const contents = await Bun.file(path).text();
+  const contents = await readText(path);
   problems.push(...scanGeneratedPublicText(path, contents));
 }
 
@@ -488,12 +474,11 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
 ];
 
 for (const [path, expected] of expectedRenderedText) {
-  const file = Bun.file(path);
-  if (!(await file.exists())) {
+  if (!(await fileExists(path))) {
     problems.push(`${path}: 缺少预期文章页面`);
     continue;
   }
-  if (!(await file.text()).includes(expected)) {
+  if (!(await readText(path)).includes(expected)) {
     problems.push(`${path}: 没有渲染预期文本：${expected}`);
   }
 }

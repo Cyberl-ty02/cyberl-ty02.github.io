@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 
-import frontMatter from "hexo-front-matter";
+import { parseFrontMatter } from "./hexo-front-matter.ts";
 import git, { Errors, type ReadCommitResult } from "isomorphic-git";
 import moment, { type Moment } from "moment";
 
@@ -286,7 +286,7 @@ async function uniquePathForBlob(
 }
 
 function originalDateMetadata(raw: string): [unknown, unknown] {
-  const parsed = frontMatter.parse(raw);
+  const parsed = parseFrontMatter(raw);
   return [parsed?.date, parsed?.updated];
 }
 

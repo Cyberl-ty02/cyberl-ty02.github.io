@@ -28,7 +28,7 @@ function providerAsset(config: CommentRuntimeConfig): string | null {
   switch (config.provider) {
     case "twikoo":
       return isConfiguredTwikooEnvId(config.twikoo.envId)
-        ? "/comments/twikoo.js?v=20261218-1"
+        ? "/comments/twikoo.js?v=20261226-1"
         : null;
     case "disabled":
       return null;

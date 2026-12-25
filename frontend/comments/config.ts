@@ -26,7 +26,7 @@ function selectedTwikooEndpoint(): string {
  * Token、Turnstile Secret 和邮件密码只能保存在服务端环境变量中。
  *
  * 普通构建不注入预览值，直接采用 DEFAULT_COMMENT_PROVIDER。
- * `bun run server:twikoo` 保留为显式本地预览入口；普通构建直接使用正式 Twikoo 配置。
+ * `pnpm run server:twikoo` 保留为显式本地预览入口；普通构建直接使用正式 Twikoo 配置。
  * `--comments=disabled` 可在本地验证紧急关闭状态，不会请求评论后端。
  */
 export const commentRuntimeConfig = {

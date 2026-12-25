@@ -1,4 +1,4 @@
-import frontMatter from "hexo-front-matter";
+import { parseFrontMatter, splitFrontMatter } from "../plugins/hexo-front-matter.ts";
 
 import { inspectDateField, type DateFieldMetadata } from "../plugins/date-metadata.ts";
 
@@ -30,7 +30,7 @@ function stringList(value: unknown): readonly string[] | undefined {
  * dependency's dynamic result before content validation uses it.
  */
 export function parsePostMetadata(source: string): PostMetadata {
-  const split = frontMatter.split(source);
+  const split = splitFrontMatter(source);
   if (
     split.data === undefined ||
     split.prefixSeparator !== true ||
@@ -40,7 +40,7 @@ export function parsePostMetadata(source: string): PostMetadata {
   }
 
   // hexo-front-matter exposes `any`; contain it at this adapter boundary.
-  const parsed: unknown = frontMatter.parse(source);
+  const parsed: unknown = parseFrontMatter(source);
   if (!isRecord(parsed)) {
     throw new Error("YAML front matter 没有解析为对象");
   }

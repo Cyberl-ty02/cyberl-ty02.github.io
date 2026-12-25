@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
 
 import { parsePostMetadata } from "../tools/content-contracts.ts";
 import {
@@ -10,6 +11,7 @@ import {
   taxonomySlug,
 } from "../tools/taxonomy.ts";
 
+import { globFiles, readText } from "../tools/runtime-io.ts";
 describe("content taxonomy", () => {
   test("keeps unique non-empty categories and tags", () => {
     expect(new Set(categories).size).toBe(categories.length);
@@ -28,9 +30,8 @@ describe("content taxonomy", () => {
 
   test("keeps every formal article inside the shared taxonomy contract", async () => {
     const usedTags = new Set<string>();
-    const glob = new Bun.Glob("source/_posts/**/*.md");
-    for await (const path of glob.scan({ cwd: process.cwd(), onlyFiles: true })) {
-      const metadata = parsePostMetadata(await Bun.file(path).text());
+    for (const path of await globFiles("source/_posts/**/*.md")) {
+      const metadata = parsePostMetadata(await readText(path));
       expect(metadata.category).toBeDefined();
       expect(allowedCategories.has(metadata.category!)).toBe(true);
       expect(metadata.tags).toBeDefined();

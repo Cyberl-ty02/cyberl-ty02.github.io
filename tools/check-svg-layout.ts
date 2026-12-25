@@ -1,10 +1,13 @@
+import { spawn as spawnChild } from "node:child_process";
 import fs from "node:fs";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 
 import { parseSvgLayoutAudit, type SvgLayoutAudit } from "./svg-layout-audit.ts";
+import { readBytes, sleep } from "./runtime-io.ts";
 
-const root = path.resolve(import.meta.dir, "..");
+const root = path.resolve(import.meta.dirname, "..");
 const figuresDirectory = path.join(root, "source", "figures");
 const figureNames = fs.readdirSync(figuresDirectory)
   .filter(name => name.endsWith(".svg"))
@@ -228,37 +231,77 @@ const auditResultPromise = new Promise<SvgLayoutAudit>((resolve, reject) => {
   rejectAuditResult = reject;
 });
 
-const server = Bun.serve({
-  hostname: "127.0.0.1",
-  port: 0,
-  async fetch(request) {
-    const url = new URL(request.url);
-    if (url.pathname === "/__svg-audit") {
-      return new Response(auditHtml, {
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
-    }
-    if (url.pathname === "/__svg-figures") {
-      return Response.json(figureNames);
-    }
-    if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
-      try {
-        resolveAuditResult(parseSvgLayoutAudit(await request.json(), figureNames));
-        return new Response("ok");
-      } catch (error) {
-        rejectAuditResult(error);
-        return new Response("invalid result", { status: 400 });
+function sendResponse(
+  response: ServerResponse,
+  status: number,
+  body: string | Uint8Array,
+  headers: Record<string, string> = {},
+): void {
+  response.writeHead(status, headers);
+  response.end(body);
+}
+
+async function requestBody(request: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+const server = createServer((request, response) => {
+  void (async () => {
+    try {
+      const url = new URL(request.url ?? "/", "http://127.0.0.1");
+      if (url.pathname === "/__svg-audit") {
+        sendResponse(response, 200, auditHtml, {
+          "content-type": "text/html; charset=utf-8",
+        });
+        return;
       }
+      if (url.pathname === "/__svg-figures") {
+        sendResponse(response, 200, JSON.stringify(figureNames), {
+          "content-type": "application/json; charset=utf-8",
+        });
+        return;
+      }
+      if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
+        try {
+          resolveAuditResult(parseSvgLayoutAudit(JSON.parse(await requestBody(request)), figureNames));
+          sendResponse(response, 200, "ok");
+        } catch (error) {
+          rejectAuditResult(error);
+          sendResponse(response, 400, "invalid result");
+        }
+        return;
+      }
+      if (url.pathname.startsWith("/source/figures/")) {
+        const name = decodeURIComponent(url.pathname.slice("/source/figures/".length));
+        if (!figureNames.includes(name)) {
+          sendResponse(response, 404, "Not found");
+          return;
+        }
+        sendResponse(response, 200, await readBytes(path.join(figuresDirectory, name)), {
+          "content-type": "image/svg+xml; charset=utf-8",
+        });
+        return;
+      }
+      sendResponse(response, 404, "Not found");
+    } catch (error) {
+      sendResponse(response, 500, error instanceof Error ? error.message : String(error));
     }
-    if (url.pathname.startsWith("/source/figures/")) {
-      const name = decodeURIComponent(url.pathname.slice("/source/figures/".length));
-      if (!figureNames.includes(name)) return new Response("Not found", { status: 404 });
-      return new Response(Bun.file(path.join(figuresDirectory, name)));
-    }
-    return new Response("Not found", { status: 404 });
-  },
+  })();
 });
 
+await new Promise<void>((resolve, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", () => resolve());
+});
+const address = server.address();
+if (address === null || typeof address === "string") {
+  throw new Error("SVG audit server did not bind a TCP port");
+}
+const serverPort = address.port;
 function comparablePath(value: string): string {
   const resolved = path.resolve(value);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
@@ -295,7 +338,7 @@ async function removeTemporaryProfile(directory: string): Promise<void> {
         console.warn(`Could not remove temporary browser profile: ${resolved}`);
         return;
       }
-      await Bun.sleep(100);
+      await sleep(100);
     }
   }
 }
@@ -305,8 +348,7 @@ let profile: string | undefined;
 let timeout: ReturnType<typeof setTimeout> | null = null;
 try {
   profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
-  const child = Bun.spawn([
-    browser,
+  const child = spawnChild(browser, [
     "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
@@ -316,35 +358,43 @@ try {
     "--virtual-time-budget=10000",
     `--user-data-dir=${profile}`,
     "--dump-dom",
-    `http://127.0.0.1:${server.port}/__svg-audit`,
+    `http://127.0.0.1:${serverPort}/__svg-audit`,
   ], {
-    stdout: "ignore",
-    stderr: "ignore",
+    stdio: ["ignore", "ignore", "ignore"],
   });
-  const exitedEarly = child.exited.then(code => {
-    throw new Error(`Browser exited before reporting the SVG audit (exit ${code})`);
+  let childClosed = false;
+  const exited = new Promise<number>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", (code) => {
+      childClosed = true;
+      resolve(code ?? -1);
+    });
   });
-  const timedOut = new Promise<never>((_, reject) => {
-    timeout = setTimeout(() => {
-      reject(new Error("Browser audit timed out after 15 seconds"));
-    }, 15000);
-  });
-  try {
-    result = await Promise.race([auditResultPromise, exitedEarly, timedOut]);
-  } finally {
-    if (timeout !== null) clearTimeout(timeout);
-    try {
-      if (child.exitCode === null) child.kill("SIGKILL");
-    } catch (error) {
-      if (!(error instanceof Error && /exited|not running|ESRCH/iu.test(error.message))) {
-        throw error;
-      }
-    }
-    await child.exited;
+  const outcome = await Promise.race([
+    auditResultPromise.then(auditResult => ({ kind: "result" as const, auditResult })),
+    exited.then(code => ({ kind: "exit" as const, code })),
+    new Promise<{ kind: "timeout" }>((resolve) => {
+      timeout = setTimeout(() => resolve({ kind: "timeout" }), 15000);
+    }),
+  ]);
+  if (outcome.kind === "result") {
+    result = outcome.auditResult;
+  } else if (outcome.kind === "exit") {
+    throw new Error(`Browser exited before reporting the SVG audit (exit ${outcome.code})`);
+  } else {
+    throw new Error("Browser audit timed out after 15 seconds");
+  }
+  if (!childClosed) {
+    child.kill("SIGKILL");
+    await exited.catch(() => undefined);
   }
 } finally {
+  if (timeout !== null) clearTimeout(timeout);
   try {
-    await server.stop(true);
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      server.closeAllConnections();
+    });
   } finally {
     if (profile !== undefined) await removeTemporaryProfile(profile);
   }

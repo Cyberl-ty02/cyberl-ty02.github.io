@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "./expect.ts";
+import { readText } from "../tools/runtime-io.ts";
 
 import {
   boundaryIntervalPayoffs,
@@ -161,7 +163,7 @@ describe("advanced game theory teaching models", () => {
       }
     }
     expect(equilibria).toEqual([[0, 0], [3, 2], [4, 3]]);
-    const article = await Bun.file("source/_posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures.md").text();
+    const article = await readText("source/_posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures.md");
     for (const [action, row] of matrix.entries()) {
       expect(article).toContain(`| $${action}$ | $(${row[0]!.join(",")})$ | $(${row[1]!.join(",")})$ |`);
     }
@@ -225,7 +227,7 @@ describe("advanced game theory teaching models", () => {
     expect(Math.max(...reachablePayoffs(tree, candidate, 0).map(value => value[0]))).toBe(5);
     expect(Math.max(...reachablePayoffs(tree, candidate, 1).map(value => value[1]))).toBe(2);
     expect(pureNashEquilibria(matrix)).not.toContainEqual([0, 0]);
-    const article = await Bun.file("source/_posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions.md").text();
+    const article = await readText("source/_posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions.md");
     for (const [plan, path, value] of [["(S,X)", "S", 3], ["(S,Y)", "S", 3], ["(G,X)", "GLX", 2], ["(G,Y)", "GLY", 5]]) {
       expect(article).toContain(`| $${plan}$ | $${path}$ | ${value} |`);
     }
