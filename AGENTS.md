@@ -76,6 +76,38 @@ existing contracts.
   private data. `bun run check:generated` scans first-party generated public
   text and excludes vendored resources by manifest ownership.
 
+## Licensing and public notices
+
+- Current first-party material is licensed under MIT + NO CLAUDE License
+  (MITNC-1.0), with custom SPDX identifier `LicenseRef-MITNC-1.0`. `LICENSE`
+  is the canonical text and must match upstream MITNC-1.0 except for lawful
+  copyright-holder metadata. `package.json` must continue to reference
+  `LICENSE`. Keep the repository-wide notice central rather than adding
+  repeated SPDX headers to first-party TypeScript, CSS, Lean or SVG files.
+- Preserve historical grants. Versions before
+  `f1697cf0f0c356ef37e957297fef6f3010f1a671` remain under MIT; the brief
+  MITNC-1.1 text and prior public CC BY-SA 4.0 / clipboard CC BY-NC-SA 4.0
+  notices are historical records and are not revoked. Do not mechanically
+  replace old license names inside historical articles or Git history.
+- Kratos-Rebirth theme defaults contain CC templates. `_config.kratos-rebirth.yml`
+  must explicitly set `copyright_notice.in_page.template`,
+  `copyright_notice.append_copy.template` and the footer license notice to
+  MITNC-1.0 so the theme defaults cannot silently overwrite the site policy.
+  `plugins/feed-rights.ts` (built to `scripts/feed-rights.js`) keeps Atom
+  `<rights>` consistent. Never edit `node_modules` or upstream theme source to
+  change notices.
+- Third-party material keeps its own terms and is excluded from repository-level
+  relicensing: Kratos-Rebirth (GPL-3.0), Twikoo and KaTeX (MIT), share icons
+  (CC0), friend avatars (`source/images/friends/`), quotations and other
+  externally sourced media. Preserve vendored license files and third-party
+  attribution.
+- On quarterly maintenance and before publication, verify root `LICENSE`,
+  theme overrides, footer, representative new and historical pages, `/knowledge/`,
+  generated `/config.json`, Atom `<rights>`, privacy scans and the linked
+  worktree. Do not add crawler controls, `robots.txt` policies or access-control
+  changes without a separate decision; MITNC-1.0 already reserves TDM rights and
+  `robots.txt` is not enforcement.
+
 ## Validation
 
 Use the commands defined in `package.json`:

@@ -240,14 +240,16 @@ function payoffTable(x: number, y: number, rows: number[], cols: number[], marke
       const left = x + 60 + j * cellWidth;
       const p = strategicPayoffs[r]![c]!;
       const ne = marked && row[r]![c] && col[r]![c];
-      const firstPayoffX = left + (p[0] < 0 ? 32 : 29);
-      const secondPayoffX = left + (p[1] < 0 ? 66 : 64);
       out.push(rect(left, top, cellWidth - 5, 58, ne ? "#e4f4eb" : "#fff", ne ? green : "#b7c8d9"));
-      out.push(text(left + 10, top + 28, "(", 23), text(firstPayoffX, top + 28, p[0], 23, marked && row[r]![c] ? blue : "#172b40", "middle"));
-      out.push(text(left + 46, top + 28, ",", 23), text(secondPayoffX, top + 28, p[1], 23, marked && col[r]![c] ? orange : "#172b40", "middle"));
-      out.push(text(left + 80, top + 28, ")", 23));
-      if (marked && row[r]![c]) out.push(line(left + 22, top + 44, left + 36, top + 44, blue));
-      if (marked && col[r]![c]) out.push(line(left + 57, top + 43, left + 71, top + 43, orange), line(left + 57, top + 48, left + 71, top + 48, orange));
+      out.push(
+        text(left + 10, top + 28, "(", 23),
+        text(left + 26, top + 28, p[0], 23, marked && row[r]![c] ? blue : "#172b40"),
+        text(left + 53, top + 28, ",", 23),
+        text(left + 68, top + 28, p[1], 23, marked && col[r]![c] ? orange : "#172b40"),
+        text(left + 84, top + 28, ")", 23),
+      );
+      if (marked && row[r]![c]) out.push(line(left + 24, top + 44, left + 43, top + 44, blue));
+      if (marked && col[r]![c]) out.push(line(left + 66, top + 43, left + 80, top + 43, orange), line(left + 66, top + 48, left + 80, top + 48, orange));
       if (ne) out.push(star(left + 101, top + 13));
     });
   });
@@ -276,7 +278,7 @@ function auctionEquilibriumMatrix() {
         text(left + 28, top + 28, cell.utilities[0]!, 21, "#172b40", "middle"),
         text(left + 46, top + 28, ",", 21),
         text(left + 62, top + 28, cell.utilities[1]!, 21, "#172b40", "middle"),
-        text(left + 78, top + 28, ")", 21),
+        text(left + 72, top + 28, ")", 21),
       );
       if (cell.rowBest) out.push(line(left + 16, top + 43, left + 40, top + 43, blue));
       if (cell.colBest) out.push(line(left + 51, top + 42, left + 73, top + 42, orange), line(left + 51, top + 47, left + 73, top + 47, orange));
@@ -330,7 +332,7 @@ function tree() {
     text(177, 500, "u"), text(264, 500, "v"), text(335, 500, "x"), text(423, 500, "y"),
     box(174, 96, 132, ["玩家 1"]), box(28, 256, 116, ["(3,1,2)"], muted), box(254, 256, 132, ["玩家 2"]),
     box(164, 409, 116, ["玩家 3"]), box(322, 409, 116, ["玩家 3"]),
-    ...([[185, "(6,2,4)"], [260, "(2,5,4)"], [340, "(4,3,3)"], [419, "(1,0,1)"]] as const).map(([x, payoff]) => text(x, 555, payoff, 20, "#172b40", "middle")),
+    ...([[185, "(6,2,4)"], [260, "(2,5,4)"], [343, "(4,3,3)"], [414, "(1,0,1)"]] as const).map(([x, payoff]) => text(x, 555, payoff, 20, "#172b40", "middle")),
     text(24, 646, "虚线框是子博弈边界，不是信息集。", 20, muted), text(24, 677, "3 个适当子博弈；整局也是子博弈。", 20, muted),
   ]);
 }
@@ -579,7 +581,7 @@ function socialChoiceAxiomsFigure() {
     text(40, 672, "删去 C 后两剖面都成为 2×A>B、2×B>A。", 16, muted),
     text(40, 698, "IIA 本身保持候选集固定，只比较 x、y 的个体顺序。", 16, muted),
   ];
-  return svg("弱帕累托与 IIA 是两项不同的偏好聚合条件", "上半图说明若所有投票者都把 x 排在 y 之前，SCF 不能选择 y，SWF 必须把 x 排在 y 前；允许弱偏好时还需至少一人严格偏好。下半图给出两个四选民剖面：每位投票者对 A、B 的相对顺序完全相同，但 Borda 群体排序从 B>A 翻成 A>B，因此 Borda SWF 违反 IIA。删除 C 会改变候选集和计分，属于另一项检验。", 752, out);
+  return svg("弱帕累托与 IIA 的约束差异", "上半图说明若所有投票者都把 x 排在 y 之前，SCF 不能选择 y，SWF 必须把 x 排在 y 前；允许弱偏好时还需至少一人严格偏好。下半图给出两个四选民剖面：每位投票者对 A、B 的相对顺序完全相同，但 Borda 群体排序从 B>A 翻成 A>B，因此 Borda SWF 违反 IIA。删除 C 会改变候选集和计分，属于另一项检验。", 752, out);
 }
 
 function bestResponseCorrespondenceFigure() {
@@ -1011,7 +1013,7 @@ function discreteCoordinationFigure() {
   }
   out.push(
     text(right + 10, bottom + 24, "x₁ →", 19, muted),
-    text(left - 48, top, "x₂ ↓", 19, muted, "middle"),
+    text(left - 54, top, "x₂ ↓", 19, muted, "middle"),
     dot(31, 489, 6, green),
     text(49, 489, "绿色点：BRᵢ(k)=k，正好位于 x₁=x₂ 的纯策略 NE。", 18, muted),
     line(31, 523, 69, 523, blue, true),

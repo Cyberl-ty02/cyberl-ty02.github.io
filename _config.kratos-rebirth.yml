@@ -68,6 +68,8 @@ footer:
     additional: # 托管信息等
       - - 由 <a href="https://hexo.io" target="_blank" rel="nofollow">Hexo</a> 强力驱动
         - 在 <a href="https://github.io" target="_blank">Github Pages</a> 暖心托管
+      - - 原创内容采用 <a rel="license" href="https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a>
+        - 历史版本与第三方资源沿用各自许可
 
 # 代码高亮
 # syntax_highlighter:
@@ -139,6 +141,20 @@ copyright_notice:
     enable_at:
       - post
       - page
+    template: >-
+      当前原创内容采用 <a rel="license" href="https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a>（<code>LicenseRef-MITNC-1.0</code>）。历史版本及此前公开页面按原许可继续适用，第三方资源保留各自许可。
+  append_copy:
+    enable: true
+    threshold: 150
+    template: |
+      $NEWLINE
+      -------------------------
+      当前原创内容采用 MIT + NO CLAUDE License (MITNC-1.0)（LicenseRef-MITNC-1.0）；
+      历史版本及第三方资源沿用各自许可。
+      完整条款：https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE
+      作者：$AUTHOR
+      来源：$TITLE
+      链接：$LINK
 
 # 评论系统
 comments:

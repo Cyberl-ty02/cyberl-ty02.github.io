@@ -68,11 +68,40 @@ for (const tag of allowedTags) {
 }
 
 const themeConfig = await Bun.file("_config.kratos-rebirth.yml").text();
+const licenseUrl = "https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE";
 if (!/^donate:\r?\n\s+enable:\s+false\s*$/mu.test(themeConfig)) {
   problems.push("_config.kratos-rebirth.yml: donate.enable 必须保持为 false");
 }
 if (/https:\/\/(?:unpkg|cdn\.jsdelivr)\.com\/twikoo/iu.test(themeConfig)) {
   problems.push("_config.kratos-rebirth.yml: Twikoo 应使用锁定版本的本地资源");
+}
+
+const licenseText = await Bun.file("LICENSE").text();
+if (!licenseText.startsWith(
+  "MIT + NO CLAUDE License (MITNC-1.0)\nSPDX-License-Identifier: LicenseRef-MITNC-1.0\n",
+)) {
+  problems.push("LICENSE: 必须使用 MITNC-1.0 标题和 LicenseRef-MITNC-1.0 标识");
+}
+if (!licenseText.includes("Copyright (c) 2026 Cyberl-ty02")) {
+  problems.push("LICENSE: 缺少当前版权人信息");
+}
+
+const copyrightSection = themeConfig.split("copyright_notice:")[1]?.split("comments:")[0] ?? "";
+const [inPageSection = "", appendCopySection = ""] = copyrightSection.split("append_copy:");
+if (!inPageSection.includes("MITNC-1.0") || !inPageSection.includes("LicenseRef-MITNC-1.0") ||
+  !inPageSection.includes(`href="${licenseUrl}"`)) {
+  problems.push("_config.kratos-rebirth.yml: 页面内版权提示必须显式指向 MITNC-1.0");
+}
+if (!appendCopySection.includes("MITNC-1.0") || !appendCopySection.includes(licenseUrl) ||
+  !appendCopySection.includes("$LINK")) {
+  problems.push("_config.kratos-rebirth.yml: 复制追加提示必须显式指向 MITNC-1.0 与完整条款");
+}
+if (/creativecommons\.org|CC BY-SA 4\.0|CC BY-NC-SA 4\.0/iu.test(copyrightSection)) {
+  problems.push("_config.kratos-rebirth.yml: 不应继续继承主题默认 CC 版权模板");
+}
+const footerSection = themeConfig.split("footer:")[1]?.split("# 代码高亮")[0] ?? "";
+if (!footerSection.includes("MITNC-1.0") || !footerSection.includes(licenseUrl)) {
+  problems.push("_config.kratos-rebirth.yml: 全站页脚缺少 MITNC-1.0 与完整条款链接");
 }
 
 const commentConfig = await Bun.file("frontend/comments/config.ts").text();
@@ -90,10 +119,14 @@ if (/legacy-waline|cyblwalcom\.zeabur\.app/iu.test(commentConfig)) {
 }
 
 const packageJson = await Bun.file("package.json").json() as {
+  license?: string;
   packageManager?: string;
   scripts?: Record<string, string>;
   devDependencies?: Record<string, string>;
 };
+if (packageJson.license !== "SEE LICENSE IN LICENSE") {
+  problems.push("package.json: license 必须指向仓库根 LICENSE 文件");
+}
 if (!/^bun@\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u.test(packageJson.packageManager ?? "")) {
   problems.push("package.json: packageManager 必须固定到 Bun 版本");
 }

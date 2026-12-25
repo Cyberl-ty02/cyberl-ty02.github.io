@@ -95,8 +95,30 @@ function studyTableScrollProblems(html: string): string[] {
 }
 
 const problems: string[] = [];
+const licenseUrl = "https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE";
 const homePath = "public/index.html";
 const home = Bun.file(homePath);
+
+function pageCopyrightNotices(html: string): string[] {
+  return [...html.matchAll(/<span itemprop="copyrightNotice">([\s\S]*?)<\/span>/giu)]
+    .map(match => match[1] ?? "");
+}
+
+function checkPageCopyrightNotices(path: string, html: string): void {
+  const notices = pageCopyrightNotices(html);
+  if (notices.length === 0) {
+    problems.push(`${path}: 缺少公开版权提示`);
+    return;
+  }
+  for (const notice of notices) {
+    if (!notice.includes("MITNC-1.0") || !notice.includes(licenseUrl)) {
+      problems.push(`${path}: 公开版权提示未指向 MITNC-1.0 与完整条款`);
+    }
+    if (/creativecommons\.org|CC BY-SA 4\.0|CC BY-NC-SA 4\.0/iu.test(notice)) {
+      problems.push(`${path}: 公开版权提示仍使用旧 CC 模板`);
+    }
+  }
+}
 
 if (!(await home.exists())) {
   problems.push(`${homePath}: 尚未生成站点，请先运行 bun run build:site`);
@@ -110,6 +132,17 @@ if (!(await home.exists())) {
   }
   if (html.includes("pageview-count")) {
     problems.push(`${homePath}: 首页不应输出文章访问量占位`);
+  }
+  const footerStart = html.indexOf('<div id="footer">');
+  const footerEnd = footerStart >= 0 ? html.indexOf("</footer>", footerStart) : -1;
+  const footerHtml = footerStart >= 0 && footerEnd > footerStart
+    ? html.slice(footerStart, footerEnd)
+    : "";
+  if (!footerHtml.includes("MITNC-1.0") || !footerHtml.includes(licenseUrl)) {
+    problems.push(`${homePath}: 全站页脚缺少 MITNC-1.0 与完整条款链接`);
+  }
+  if (/creativecommons\.org|CC BY-NC-SA 4\.0/iu.test(footerHtml)) {
+    problems.push(`${homePath}: 全站页脚仍包含主题默认 CC 版权模板`);
   }
 }
 
@@ -128,6 +161,53 @@ for (const tag of tags) {
 }
 
 await checkSearchOutput();
+
+const siteConfigPath = "public/config.json";
+const siteConfigFile = Bun.file(siteConfigPath);
+if (!(await siteConfigFile.exists())) {
+  problems.push(`${siteConfigPath}: 缺少生成的全站配置`);
+} else {
+  try {
+    const siteConfig = await siteConfigFile.json() as {
+      copyrightNoticeForCopy?: { template?: unknown };
+    };
+    const copyTemplate = siteConfig.copyrightNoticeForCopy?.template;
+    if (
+      typeof copyTemplate !== "string" ||
+      !copyTemplate.includes("MITNC-1.0") ||
+      !copyTemplate.includes("LicenseRef-MITNC-1.0") ||
+      !copyTemplate.includes(licenseUrl)
+    ) {
+      problems.push(`${siteConfigPath}: 复制追加版权模板未指向 MITNC-1.0`);
+    }
+    if (
+      typeof copyTemplate === "string" &&
+      /creativecommons\.org|CC BY-NC-SA 4\.0/iu.test(copyTemplate)
+    ) {
+      problems.push(`${siteConfigPath}: 复制追加版权模板仍包含旧 CC 声明`);
+    }
+  } catch (error) {
+    problems.push(`${siteConfigPath}: 无法解析生成配置（${String(error)}）`);
+  }
+}
+
+for (const feedPath of ["public/atom.xml", "public/rss.xml", "public/feed.xml"]) {
+  const feedFile = Bun.file(feedPath);
+  if (!(await feedFile.exists())) continue;
+  const feedText = await feedFile.text();
+  const rightsPattern = feedPath.endsWith("atom.xml")
+    ? /<rights(?:\s[^>]*)?>([\s\S]*?)<\/rights>/iu
+    : /<copyright(?:\s[^>]*)?>([\s\S]*?)<\/copyright>/iu;
+  const feedRights = rightsPattern.exec(feedText)?.[1] ?? "";
+  if (!feedRights.includes("MITNC-1.0") || !feedRights.includes("LicenseRef-MITNC-1.0") ||
+    !feedRights.includes(licenseUrl)) {
+    problems.push(`${feedPath}: 版权声明未指向 MITNC-1.0 与完整条款`);
+  }
+  if (/All rights reserved|creativecommons\.org|CC BY-NC-SA 4\.0/iu.test(feedRights)) {
+    problems.push(`${feedPath}: 版权声明仍包含旧的保留权利或 CC 文本`);
+  }
+}
+
 const articleGlob = new Bun.Glob("public/posts/**/*.html");
 let articleCount = 0;
 for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true })) {
@@ -143,6 +223,12 @@ for await (const path of articleGlob.scan({ cwd: process.cwd(), onlyFiles: true 
   if (html.includes('id="kr-donate-modal"') || html.includes("krOpenDonateModal()")) {
     problems.push(`${path}: 生成页面仍包含捐赠入口或弹窗`);
   }
+  checkPageCopyrightNotices(path, html);
+}
+
+for (const pagePath of ["public/knowledge/index.html", "public/friends/index.html"]) {
+  const pageFile = Bun.file(pagePath);
+  if (await pageFile.exists()) checkPageCopyrightNotices(pagePath, await pageFile.text());
 }
 
 function publicOutput(output: string): string | null {
