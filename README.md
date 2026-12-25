@@ -148,7 +148,18 @@ making. Article metadata uses the shared categories and tags in
 
 ## License
 
-The repository is available under the [MIT License](LICENSE).
+Original code, articles, figures, and other original material authored by
+Cyberl-ty02 are available under the [MIT Non-Commercial License 1.1
+(MITNC-1.1)](LICENSE). This is a custom MIT-style license with a strict
+non-commercial restriction, not the OSI-approved MIT License; use the SPDX
+custom identifier `LicenseRef-MITNC-1.1` where one is required.
+
+Third-party dependencies and vendored resources keep their own licenses.
+This includes the Twikoo client under `source/comments/twikoo/` (MIT), KaTeX
+under `source/katex/` (MIT), and share icons under `vendor/share-icons/` and
+`source/share/icons/` (CC0). Kratos-Rebirth remains an upstream GPL-3.0
+dependency and is not relicensed by this repository. The previous MIT license
+remains in Git history and continues to apply to versions distributed under it.
 
 ## Article actions
 
