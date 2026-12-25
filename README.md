@@ -150,19 +150,40 @@ making. Article metadata uses the shared categories and tags in
 
 [![License: LicenseRef-MITNC-1.0 (source-available)](https://img.shields.io/badge/license-LicenseRef--MITNC--1.0-blue.svg)](LICENSE)
 
-Original code, articles, figures, and other original material authored by
-Cyberl-ty02 are available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)
+Original code, articles, original figures, and other original material authored
+by Cyberl-ty02 are available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)
 published by The Shop. This is a source-available custom license, not
 OSI-approved open source. Commercial use is permitted for every party other
 than the Excluded Parties defined by the license. Use the custom SPDX
-identifier `LicenseRef-MITNC-1.0` where one is required.
+identifier `LicenseRef-MITNC-1.0` where one is required. The repository-wide
+notice is maintained centrally in `LICENSE`; first-party TypeScript, CSS, Lean,
+SVG and generated source files do not carry repeated SPDX headers by default.
 
-Third-party dependencies and vendored resources keep their own licenses.
-This includes the Twikoo client under `source/comments/twikoo/` (MIT), KaTeX
-under `source/katex/` (MIT), and share icons under `vendor/share-icons/` and
-`source/share/icons/` (CC0). Kratos-Rebirth remains an upstream GPL-3.0
-dependency and is not relicensed by this repository. The previous MIT license
-remains in Git history and continues to apply to versions distributed under it.
+### Historical grants
+
+Changing the current notice does not revoke rights already granted:
+
+- Versions committed before `f1697cf0f0c356ef37e957297fef6f3010f1a671`
+  distributed first-party repository content under the MIT License.
+- `f1697cf0f0c356ef37e957297fef6f3010f1a671` briefly introduced
+  MITNC-1.1, and `dd46963dae25d8caead361a6287dcff275dda161` replaced it with
+  the upstream MITNC-1.0 text. Rights granted under that short-lived historical
+  text remain valid.
+- Public pages generated before this notice update inherited Kratos-Rebirth's
+  default CC BY-SA 4.0 in-page notice, while clipboard copies used its
+  CC BY-NC-SA 4.0 template. Those historical notices and grants are preserved
+  for previously published copies and are not revoked here. New and regenerated
+  pages now display MITNC-1.0.
+
+### Third-party boundaries
+
+Third-party dependencies, embedded quotations and externally sourced media keep
+their own licenses or permissions and are not relicensed by this repository.
+This includes friend avatars under `source/images/friends/`, the Twikoo client
+under `source/comments/twikoo/` (MIT), KaTeX under `source/katex/` (MIT), share
+icons under `vendor/share-icons/` and `source/share/icons/` (CC0), and
+Kratos-Rebirth (GPL-3.0), which remains an upstream dependency. Do not remove
+the vendored third-party license files or rewrite third-party notices.
 
 ## Article actions
 
@@ -216,3 +237,11 @@ lockfile and tracked runtime outputs. Run a clean build, the linked-worktree
 check and affected browser checks. Obtain explicit authorization before merging
 and republishing, then verify the affected live pages. Comment backend recovery
 requires separate authorization.
+
+Quarterly maintenance includes the license contract in `bun run check` and
+`bun run check:generated`: verify the root `LICENSE`, explicit public templates,
+footer and Atom `<rights>`, representative historical and new pages, and the
+`/knowledge/` page. MITNC-1.0 already contains a machine-readable TDM reservation;
+do not add `robots.txt` rules or claim that they provide access control without
+a separate decision. The complete license text is linked at
+<https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/LICENSE>.

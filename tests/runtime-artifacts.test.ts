@@ -103,6 +103,12 @@ describe("runtime artifact manifest", () => {
         target: "node",
         format: "cjs",
       },
+      {
+        source: "plugins/feed-rights.ts",
+        output: "scripts/feed-rights.js",
+        target: "node",
+        format: "cjs",
+      },
     ]);
   });
 

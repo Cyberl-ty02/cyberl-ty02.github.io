@@ -39,7 +39,7 @@
 <text x="332" y="368" font-size="18" fill="#4c6074" text-anchor="middle">5</text>
 <text x="83" y="344" font-size="18" fill="#4c6074" text-anchor="end">5</text>
 <text x="342" y="368" font-size="19" fill="#4c6074" text-anchor="start">x₁ →</text>
-<text x="52" y="112" font-size="19" fill="#4c6074" text-anchor="middle">x₂ ↓</text>
+<text x="46" y="112" font-size="19" fill="#4c6074" text-anchor="middle">x₂ ↓</text>
 <circle cx="31" cy="489" r="6" fill="#29704e" stroke="#29704e" stroke-width="2"/>
 <text x="49" y="489" font-size="18" fill="#4c6074" text-anchor="start">绿色点：BRᵢ(k)=k，正好位于 x₁=x₂ 的纯策略 NE。</text>
 <line x1="31" y1="523" x2="69" y2="523" stroke="#2461a5" stroke-width="2" stroke-dasharray="6 4"/>

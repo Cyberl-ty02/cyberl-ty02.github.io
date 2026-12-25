@@ -191,6 +191,17 @@ export const bundledRuntimeArtifacts = [
     licenseOutput: null,
     external: ["katex", "marked"],
   },
+  {
+    kind: "bundle",
+    source: "plugins/feed-rights.ts",
+    output: "scripts/feed-rights.js",
+    target: "node",
+    format: "cjs",
+    bunFormat: "cjs",
+    minify: false,
+    ownership: "first-party-generated",
+    licenseOutput: null,
+  },
 ] as const satisfies readonly BundledRuntimeArtifact[];
 
 export const twikooLocaleNames = [

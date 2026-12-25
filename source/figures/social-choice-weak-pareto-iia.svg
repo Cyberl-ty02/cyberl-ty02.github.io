@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 752" role="img" aria-labelledby="title desc">
-<title id="title">弱帕累托与 IIA 是两项不同的偏好聚合条件</title>
+<title id="title">弱帕累托与 IIA 的约束差异</title>
 <desc id="desc">上半图说明若所有投票者都把 x 排在 y 之前，SCF 不能选择 y，SWF 必须把 x 排在 y 前；允许弱偏好时还需至少一人严格偏好。下半图给出两个四选民剖面：每位投票者对 A、B 的相对顺序完全相同，但 Borda 群体排序从 B&gt;A 翻成 A&gt;B，因此 Borda SWF 违反 IIA。删除 C 会改变候选集和计分，属于另一项检验。</desc>
 <style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
 <rect width="480" height="752" rx="12" fill="#f4f8fc"/>
-<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">弱帕累托与 IIA 是两项不同的偏好聚合条件</text>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">弱帕累托与 IIA 的约束差异</text>
 <rect x="24" y="52" width="432" height="242" rx="8" fill="#fff" stroke="#b7c8d9"/>
 <text x="40" y="76" font-size="19" fill="#2461a5" text-anchor="start">① 弱帕累托：一致偏好不能被反向忽略</text>
 <rect x="40" y="94" width="400" height="44" rx="8" fill="#edf4fb" stroke="#2461a5"/>
