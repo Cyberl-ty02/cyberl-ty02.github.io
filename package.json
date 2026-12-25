@@ -3,6 +3,7 @@
   "description": "Cyberl-ty02 的 Bun、TypeScript 与 Hexo 博客",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "packageManager": "bun@1.4.5",
   "repository": {
     "type": "git",

@@ -148,11 +148,14 @@ making. Article metadata uses the shared categories and tags in
 
 ## License
 
+[![License: LicenseRef-MITNC-1.0 (source-available)](https://img.shields.io/badge/license-LicenseRef--MITNC--1.0-blue.svg)](LICENSE)
+
 Original code, articles, figures, and other original material authored by
-Cyberl-ty02 are available under the [MIT Non-Commercial License 1.1
-(MITNC-1.1)](LICENSE). This is a custom MIT-style license with a strict
-non-commercial restriction, not the OSI-approved MIT License; use the SPDX
-custom identifier `LicenseRef-MITNC-1.1` where one is required.
+Cyberl-ty02 are available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)
+published by The Shop. This is a source-available custom license, not
+OSI-approved open source. Commercial use is permitted for every party other
+than the Excluded Parties defined by the license. Use the custom SPDX
+identifier `LicenseRef-MITNC-1.0` where one is required.
 
 Third-party dependencies and vendored resources keep their own licenses.
 This includes the Twikoo client under `source/comments/twikoo/` (MIT), KaTeX
