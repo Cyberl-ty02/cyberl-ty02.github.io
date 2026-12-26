@@ -6,7 +6,7 @@ import path from "node:path";
 import { inspectGitLayout } from "../plugins/date-from-git.ts";
 import { runtimeArtifacts } from "./runtime-artifacts.ts";
 import { redirect, verifyRedirect } from "./search-contract.ts";
-import { globFiles, isMainModule, readText, sha256File } from "./runtime-io.ts";
+import { globFiles, isMainModule, readText, sha256File, which } from "./runtime-io.ts";
 
 export interface ArticleSnapshot {
   path: string;
@@ -36,24 +36,44 @@ export type CommandRunner = (
   options?: RunOptions,
 ) => CommandResult;
 
+function quoteWindowsCommandArgument(value: string): string {
+  if (/[\0\r\n]/u.test(value)) {
+    throw new Error("Windows command arguments must not contain line breaks or NUL bytes");
+  }
+  if (value.length === 0) return '""';
+  if (!/[\s"&|<>^()%!]/u.test(value)) return value;
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
 export const runCommand: CommandRunner = (
   command,
   args,
   cwd,
   options = {},
 ) => {
-  const result = spawnSync(command, args, {
+  const executable = which(command) ?? command;
+  const captureOutput = options.quiet === true;
+  const requiresWindowsShell =
+    process.platform === "win32" && /\.(?:cmd|bat)$/iu.test(executable);
+  const shell = process.env.ComSpec ?? "cmd.exe";
+  const windowsCommandLine = [executable, ...args]
+    .map(quoteWindowsCommandArgument)
+    .join(" ");
+  const result = spawnSync(
+    requiresWindowsShell ? shell : executable,
+    requiresWindowsShell ? ["/d", "/s", "/c", windowsCommandLine] : args,
+    {
     cwd,
     env: process.env,
     encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-  });
-  const stdout = result.stdout ?? "";
-  const stderr = result.stderr ?? "";
-  if (!options.quiet) {
-    if (stdout) process.stdout.write(stdout);
-    if (stderr) process.stderr.write(stderr);
-  }
+    stdio: captureOutput
+      ? ["ignore", "pipe", "pipe"]
+      : ["ignore", "inherit", "inherit"],
+    ...(captureOutput ? { maxBuffer: 16 * 1024 * 1024 } : {}),
+    },
+  );
+  const stdout = captureOutput ? result.stdout ?? "" : "";
+  const stderr = captureOutput ? result.stderr ?? "" : "";
   const exitCode = result.status ?? 1;
   if (!options.allowFailure && exitCode !== 0) {
     throw new Error(`${command} ${args[0] ?? ""} failed with exit code ${exitCode}`);

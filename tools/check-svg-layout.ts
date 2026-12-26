@@ -1,11 +1,12 @@
 import { spawn as spawnChild } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 
 import { parseSvgLayoutAudit, type SvgLayoutAudit } from "./svg-layout-audit.ts";
-import { readBytes, sleep } from "./runtime-io.ts";
+import { readBytes, sleep, terminateProcessTree } from "./runtime-io.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const figuresDirectory = path.join(root, "source", "figures");
@@ -192,7 +193,10 @@ async function auditFigure(name) {
   try {
     const figureNames = await fetch("/__svg-figures").then(response => response.json());
     const figures = await Promise.all(figureNames.map(name => auditFigure(name)));
-    await document.fonts.ready;
+    await Promise.race([
+      document.fonts.ready,
+      new Promise(resolve => setTimeout(resolve, 5000)),
+    ]);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const problems = figures.flatMap(figure => figure.problems.map(problem => figure.name + ": " + problem));
     const result = {
@@ -221,14 +225,19 @@ async function auditFigure(name) {
   }
 })();
 </script>
+<img src="/__svg-audit-wait" alt="" width="1" height="1" style="position:absolute;opacity:0">
 </body>
 </html>`;
 
 let resolveAuditResult!: (result: SvgLayoutAudit) => void;
 let rejectAuditResult!: (error: unknown) => void;
+let resolveAuditWait!: () => void;
 const auditResultPromise = new Promise<SvgLayoutAudit>((resolve, reject) => {
   resolveAuditResult = resolve;
   rejectAuditResult = reject;
+});
+const auditWait = new Promise<void>((resolve) => {
+  resolveAuditWait = resolve;
 });
 
 function sendResponse(
@@ -265,6 +274,16 @@ const server = createServer((request, response) => {
         });
         return;
       }
+      if (url.pathname === "/__svg-audit-wait") {
+        await auditWait;
+        sendResponse(
+          response,
+          200,
+          Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
+          { "content-type": "image/gif" },
+        );
+        return;
+      }
       if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
         try {
           resolveAuditResult(parseSvgLayoutAudit(JSON.parse(await requestBody(request)), figureNames));
@@ -272,6 +291,8 @@ const server = createServer((request, response) => {
         } catch (error) {
           rejectAuditResult(error);
           sendResponse(response, 400, "invalid result");
+        } finally {
+          resolveAuditWait();
         }
         return;
       }
@@ -345,30 +366,43 @@ async function removeTemporaryProfile(directory: string): Promise<void> {
 
 let result: SvgLayoutAudit;
 let profile: string | undefined;
+let child: ChildProcess | undefined;
+let exited: Promise<number> | undefined;
 let timeout: ReturnType<typeof setTimeout> | null = null;
 try {
   profile = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-svg-layout-"));
-  const child = spawnChild(browser, [
+  const browserEnvironment = { ...process.env };
+  for (const name of [
+    "ALL_PROXY",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY",
+    "all_proxy",
+    "http_proxy",
+    "https_proxy",
+    "no_proxy",
+  ]) {
+    delete browserEnvironment[name];
+  }
+  child = spawnChild(browser, [
     "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
     "--no-first-run",
     "--no-default-browser-check",
-    "--run-all-compositor-stages-before-draw",
-    "--virtual-time-budget=10000",
+    "--proxy-server=direct://",
+    "--proxy-bypass-list=*",
     `--user-data-dir=${profile}`,
     "--dump-dom",
     `http://127.0.0.1:${serverPort}/__svg-audit`,
   ], {
+    detached: process.platform !== "win32",
+    env: browserEnvironment,
     stdio: ["ignore", "ignore", "ignore"],
   });
-  let childClosed = false;
-  const exited = new Promise<number>((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", (code) => {
-      childClosed = true;
-      resolve(code ?? -1);
-    });
+  exited = new Promise<number>((resolve, reject) => {
+    child!.once("error", reject);
+    child!.once("close", (code) => resolve(code ?? -1));
   });
   const outcome = await Promise.race([
     auditResultPromise.then(auditResult => ({ kind: "result" as const, auditResult })),
@@ -384,12 +418,12 @@ try {
   } else {
     throw new Error("Browser audit timed out after 15 seconds");
   }
-  if (!childClosed) {
-    child.kill("SIGKILL");
-    await exited.catch(() => undefined);
-  }
 } finally {
   if (timeout !== null) clearTimeout(timeout);
+  if (child !== undefined && exited !== undefined) {
+    terminateProcessTree(child);
+    await exited.catch(() => undefined);
+  }
   try {
     await new Promise<void>((resolve) => {
       server.close(() => resolve());

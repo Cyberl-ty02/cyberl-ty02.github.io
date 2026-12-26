@@ -34,7 +34,7 @@ The optional formal assurance layer under `proofs/` uses Lean 4 Core/Std for sel
 
 ## Local development
 
-[Node.js 26.13.1 LTS](https://nodejs.org/) and pnpm 12.30.1 are required. `.node-version` and
+[Node.js 26.15.1 LTS](https://nodejs.org/) and pnpm 12.30.1 are required. `.node-version` and
 `package.json#packageManager` pin both versions. Install the locked dependencies
 without install scripts and build the site with:
 
@@ -68,7 +68,7 @@ build parity check runs with
 `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts`. Additional maintenance contracts are
 documented in [`AGENTS.md`](AGENTS.md).
 
-Optional Lean proofs are checked independently with `pnpm run check:proofs`. They require the official Lean 4.37.1 toolchain with `lean` and `lake` on `PATH` (for example through Elan); the unrelated LeanCloud `lean-cli` package is not Lean 4. The command fails explicitly when the official toolchain is missing, rejects forbidden proof shortcuts and nonstandard axioms, and compares Lean reference output with the TypeScript teaching models. See [`proofs/README.md`](proofs/README.md) for scope, limits, and rollback.
+Optional Lean proofs are checked independently with `pnpm run check:proofs`. They require the official Lean 4.37.1 toolchain with `lean` and `lake` on `PATH` (for example through Elan); the unrelated LeanCloud `lean-cli` package is not Lean 4. On a musl host, run the upstream glibc-linked Lean binaries through an isolated glibc-compatible runtime or loader rather than changing the system libc. The command fails explicitly when the official toolchain is missing, rejects forbidden proof shortcuts and nonstandard axioms, and compares Lean reference output with the TypeScript teaching models. See [`proofs/README.md`](proofs/README.md) for scope, limits, and rollback.
 
 Academic teaching diagrams use static SVGs under `source/figures/`. Rebuild the
 generated game-theory figures with `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/generate-academic-figures.ts`,
@@ -132,13 +132,20 @@ mounts. Revisit when the client supports cancellation or safe retries.
 
 ### Toolchain and dependency policy
 
-The active toolchain is Node.js 26.13.1 LTS, pnpm 12.30.1, the official
+The active toolchain is Node.js 26.15.1 LTS, pnpm 12.30.1, the official
 TypeScript compiler, and esbuild 0.28.2. `.node-version` and
 `package.json#packageManager` pin Node.js and pnpm; `pnpm-lock.yaml` is the only
 npm-ecosystem lockfile. `.npmrc` fixes the public npm registry, while
 `pnpm-workspace.yaml` disables install scripts by default and pins the reviewed
 dependency overrides. Keep install scripts disabled unless a package genuinely
 needs a reviewed lifecycle script; do not re-enable scripts globally.
+
+The reviewed overrides are temporary compatibility and security controls, not
+unconditional version pins. Keep an entry while an upstream range would
+otherwise drift or resolve an audited state; remove it when the unconstrained
+graph resolves to the same reviewed version, the frozen lockfile is refreshed,
+and tests plus `pnpm audit` still pass. Record new security-driven overrides with
+the affected advisory, compatibility reason, and exit condition.
 
 Node.js executes project TypeScript through native type stripping, which only
 erases types. `pnpm run check:types` is still the authoritative strict
@@ -147,17 +154,27 @@ and Kratos-Rebirth keep their upstream JavaScript/EJS behavior. Do not retain
 `bun.lock`, `bunfig.toml`, `@types/bun`, or Bun-only APIs alongside this
 toolchain; historical articles may still describe the former Bun setup.
 
-To roll back the toolchain migration, revert the migration commit rather than
-mixing lockfiles, remove `node_modules`, then reinstall and validate with the
-restored files:
+To roll back the toolchain migration, choose the operation that matches the
+landed history rather than assuming every commit can be reverted directly:
 
 ```bash
+# Ordinary linear migration commits:
 git revert <migration-commit>
+
+# Squash-merged pull request:
+git revert <squash-merge-commit>
+
+# Merge commit on main:
+git revert -m 1 <merge-commit>
+
 rm -rf node_modules
 bun install --frozen-lockfile
 bun run check
 bun run build
 ```
+
+For a merge commit, also record the candidate commits or a revert range so the
+rollback can be audited without guessing which parent was retained.
 
 Preserve later content changes and resolve any conflict in favour of the
 current content while restoring the previous toolchain files. Record any

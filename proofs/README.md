@@ -23,6 +23,12 @@ The check fails explicitly when the official toolchain is missing; it never
 skips verification. Scoop's `lean-cli` 1.2.4 is LeanCloud's deployment CLI and
 does not provide Lean 4 or Lake.
 
+Upstream Lean Linux binaries are glibc-linked. On a musl host, run them in an
+isolated glibc-compatible runtime or through a glibc loader rather than
+installing a second system libc. Confirm that `lean --print-prefix` reports the
+extracted Lean distribution and that `lake` resolves the same toolchain before
+running the proof check.
+
 The proof project has no external Lake packages. `lake-manifest.json` therefore
 has an empty `packages` list. `.lake/`, compiled `.olean` files, executables,
 and temporary Lean output are build artifacts and remain outside Git and

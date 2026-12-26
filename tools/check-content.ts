@@ -129,12 +129,12 @@ const packageJson = await readJson("package.json") as {
 if (packageJson.license !== "SEE LICENSE IN LICENSE") {
   problems.push("package.json: license 必须指向仓库根 LICENSE 文件");
 }
-if (packageJson.engines?.node !== ">=26.13.1 <27") {
-  problems.push("package.json: engines.node 必须固定到 Node.js 26.13.1 系列");
+if (packageJson.engines?.node !== ">=26.15.1 <27") {
+  problems.push("package.json: engines.node 必须固定到 Node.js 26.15.1 系列");
 }
 const nodeVersion = await readText(".node-version").catch(() => "");
-if (nodeVersion.trim() !== "26.13.1") {
-  problems.push(".node-version: 必须固定到 26.13.1");
+if (nodeVersion.trim() !== "26.15.1") {
+  problems.push(".node-version: 必须固定到 26.15.1");
 }
 if (!/^pnpm@12\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u.test(packageJson.packageManager ?? "")) {
   problems.push("package.json: packageManager 必须固定到 pnpm 12 版本");

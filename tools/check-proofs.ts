@@ -5,7 +5,15 @@ import path from "node:path";
 import { computeSearchComplexity } from "../frontend/search-study-models.ts";
 import type { ComplexityModel } from "../frontend/search-study-models.ts";
 import { logicTruthRow } from "../frontend/study-models.ts";
-import { fileExists, globFiles, isMainModule, readText, which, writeText } from "./runtime-io.ts";
+import {
+  fileExists,
+  globFiles,
+  isMainModule,
+  readText,
+  terminateProcessTree,
+  which,
+  writeText,
+} from "./runtime-io.ts";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const proofsRoot = path.join(repositoryRoot, "proofs");
@@ -478,6 +486,7 @@ async function runProcess(
 ): Promise<ProcessResult> {
   const child = spawnChild(command, [...args], {
     cwd,
+    detached: process.platform !== "win32",
     stdio: ["ignore", "pipe", "pipe"],
   });
   const stdout: Buffer[] = [];
@@ -492,7 +501,7 @@ async function runProcess(
   });
   timer = setTimeout(() => {
     timedOut = true;
-    child.kill("SIGKILL");
+    terminateProcessTree(child);
   }, timeoutMs);
   try {
     const exitCode = await exitPromise;
@@ -505,7 +514,7 @@ async function runProcess(
   } finally {
     if (timer !== undefined) clearTimeout(timer);
     if (child.exitCode === null && child.signalCode === null) {
-      child.kill("SIGKILL");
+      terminateProcessTree(child);
       await exitPromise.catch(() => undefined);
     }
   }

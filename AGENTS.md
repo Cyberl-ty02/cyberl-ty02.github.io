@@ -24,7 +24,9 @@ compatibility layer with a private framework fork or unnecessary abstraction.
 - `package.json#packageManager`, `.node-version`, and `pnpm-lock.yaml` pin the
   Node.js/pnpm toolchain and dependency graph. `.npmrc` fixes the public registry;
   `pnpm-workspace.yaml` disables package install scripts and carries the
-  reviewed dependency overrides.
+  reviewed dependency overrides. Treat overrides as audited compatibility or
+  security controls and remove one when unconstrained resolution reaches the
+  reviewed version and the frozen lockfile, tests, and audit remain clean.
 - `frontend/` contains browser runtime source, including the comment dispatcher
   and providers.
 - `plugins/` contains TypeScript source for local Hexo plugins.
@@ -127,6 +129,11 @@ Formal proof verification is independent and requires official Lean 4.37.1:
 `pnpm run check:proofs`. It is intentionally not part of `pnpm run check` or
 `pnpm run build`.
 
+The upstream Lean Linux binaries are glibc-linked. On a musl host, run them
+through an isolated glibc-compatible runtime or loader instead of changing the
+system libc; verify that `lean --print-prefix` points to the extracted Lean
+distribution before running the proof gate.
+
 - `pnpm run check` runs the TypeScript CLI check, the main Node test suite, and
   content validation.
 - `pnpm run check:types:fast` is a compatibility alias for the same pinned
@@ -142,6 +149,10 @@ Formal proof verification is independent and requires official Lean 4.37.1:
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
   Start from a normal checkout with a fresh build of the committed candidate.
+- Do not assume every pull request can be rolled back with an unqualified
+  `git revert`. Use the ordinary commit, squash commit, or merge commit's first
+  parent as appropriate, then restore the prior lockfile/package manager and
+  re-run the affected checks while preserving later content changes.
 
 Do not encode current test counts, article counts, commit SHAs, or workflow run
 IDs as permanent requirements. The executable contracts are authoritative.

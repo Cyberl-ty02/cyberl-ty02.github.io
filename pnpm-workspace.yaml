@@ -1,16 +1,19 @@
 ignoreScripts: true
 
 overrides:
-  # Preserve the last reviewed Bun dependency graph during the toolchain migration.
+  # Keep reviewed versions pinned when upstream ranges would otherwise drift.
+  # Remove an entry once its dependency graph resolves to the same reviewed,
+  # audit-clean version without the override.
   "@isaacs/nonrecursive-glob-match": 1.1.8
   brace-expansion: 5.1.6
   cross-spawn: 7.1.2
   dompurify: 3.5.1
   fast-xml-builder: 1.3.2
   fast-xml-parser: 5.12.1
-  form-data: 4.0.7
   glob: 15.0.8
+  htmlparser2: 12.0.0
   is-unsafe: 2.0.3
+  jsdom: 31.3.0
   js-yaml: 4.3.2
   minimatch: 11.0.18
   morgan: 1.12.1
