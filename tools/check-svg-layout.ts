@@ -1,6 +1,5 @@
 import { spawn as spawnChild } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
@@ -38,26 +37,7 @@ if (!browser) {
   throw new Error("Chromium or Edge was not found. Set CHROME_PATH or EDGE_PATH to run the visual SVG audit.");
 }
 
-const auditNonce = randomBytes(18).toString("base64");
-const auditHtml = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Academic SVG layout audit</title>
-  <style>
-    html{color-scheme:light}
-    body{margin:0;background:#fff;font-family:system-ui,sans-serif}
-    #stage{display:grid;grid-template-columns:repeat(3,480px);gap:24px;align-items:start}
-    .figure{width:480px}
-    .figure iframe{display:block;width:480px;height:auto;border:0}
-    #result{white-space:pre-wrap}
-  </style>
-</head>
-<body>
-<main id="stage" aria-label="Rendered academic SVG figures"></main>
-<pre id="result">pending</pre>
-<script nonce="${auditNonce}">
+const auditClientScript = `
 function rootBox(svg) {
   const viewBox = svg.viewBox.baseVal;
   return { x: viewBox.x, y: viewBox.y, width: viewBox.width, height: viewBox.height };
@@ -259,10 +239,7 @@ async function auditFigure(name) {
     });
   }
 })();
-</script>
-<img src="/__svg-audit-wait" alt="" width="1" height="1" style="position:absolute;opacity:0">
-</body>
-</html>`;
+`;
 
 let resolveAuditResult!: (result: SvgLayoutAudit) => void;
 let rejectAuditResult!: (error: unknown) => void;
@@ -302,10 +279,18 @@ const server = createServer((request, response) => {
     try {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
       if (url.pathname === "/__svg-audit") {
-        sendResponse(response, 200, auditHtml, {
+        response.writeHead(200, {
           ...noStoreHeaders,
           "content-type": "text/html; charset=utf-8",
-          "content-security-policy": `default-src 'none'; script-src 'nonce-${auditNonce}'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src blob:`,
+          "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src blob:",
+        });
+        fs.createReadStream(path.join(root, "tools", "svg-layout-audit.html")).pipe(response);
+        return;
+      }
+      if (url.pathname === "/__svg-audit-client.js") {
+        sendResponse(response, 200, auditClientScript, {
+          ...noStoreHeaders,
+          "content-type": "application/javascript; charset=utf-8",
         });
         return;
       }

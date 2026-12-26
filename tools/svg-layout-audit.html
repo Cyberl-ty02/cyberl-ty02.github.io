@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Academic SVG layout audit</title>
+  <style>
+    html{color-scheme:light}
+    body{margin:0;background:#fff;font-family:system-ui,sans-serif}
+    #stage{display:grid;grid-template-columns:repeat(3,480px);gap:24px;align-items:start}
+    .figure{width:480px}
+    .figure iframe{display:block;width:480px;height:auto;border:0}
+    #result{white-space:pre-wrap}
+  </style>
+</head>
+<body>
+<main id="stage" aria-label="Rendered academic SVG figures"></main>
+<pre id="result">pending</pre>
+<script src="/__svg-audit-client.js"></script>
+<img src="/__svg-audit-wait" alt="" width="1" height="1" style="position:absolute;opacity:0">
+</body>
+</html>
