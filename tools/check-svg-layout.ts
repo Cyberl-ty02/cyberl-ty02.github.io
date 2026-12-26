@@ -1,5 +1,6 @@
 import { spawn as spawnChild } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
@@ -37,6 +38,7 @@ if (!browser) {
   throw new Error("Chromium or Edge was not found. Set CHROME_PATH or EDGE_PATH to run the visual SVG audit.");
 }
 
+const auditNonce = randomBytes(18).toString("base64");
 const auditHtml = `<!doctype html>
 <html lang="en">
 <head>
@@ -55,7 +57,7 @@ const auditHtml = `<!doctype html>
 <body>
 <main id="stage" aria-label="Rendered academic SVG figures"></main>
 <pre id="result">pending</pre>
-<script>
+<script nonce="${auditNonce}">
 function rootBox(svg) {
   const viewBox = svg.viewBox.baseVal;
   return { x: viewBox.x, y: viewBox.y, width: viewBox.width, height: viewBox.height };
@@ -107,29 +109,62 @@ function cleanLabel(value) {
   return compact.length > 42 ? compact.slice(0, 39) + "..." : compact;
 }
 
+function sourceViewBox(source) {
+  const match = source.match(/\\bviewBox\\s*=\\s*["']([^"']+)["']/iu);
+  const values = match ? match[1].trim().split(/[\\s,]+/u).map(Number) : [];
+  if (values.length === 4 && values.every(Number.isFinite) && values[2] > 0 && values[3] > 0) {
+    return { x: values[0], y: values[1], width: values[2], height: values[3] };
+  }
+  return { x: 0, y: 0, width: 1, height: 1 };
+}
+
 async function auditFigure(name) {
-  const sourcePromise = fetch("/source/figures/" + encodeURIComponent(name)).then(response => response.text());
+  const response = await fetch("/source/figures/" + encodeURIComponent(name));
+  if (!response.ok) throw new Error(\`Could not load SVG: \${name}\`);
+  const payload = await response.json();
+  if (typeof payload?.source !== "string") throw new Error(\`Invalid SVG payload: \${name}\`);
+  const source = payload.source;
+  const redactedSvg = /<script|<foreignObject|\\son\\w+=|(?:href|src)=|@import|<image/iu.test(source);
+  if (redactedSvg) {
+    return {
+      name,
+      viewBox: sourceViewBox(source),
+      texts: 0,
+      rects: 0,
+      redactedSvg: true,
+      problems: [],
+    };
+  }
+
   const host = document.createElement("section");
   host.className = "figure";
   host.dataset.figure = name;
   const frame = document.createElement("iframe");
   frame.title = name;
-  frame.src = "/source/figures/" + encodeURIComponent(name);
+  frame.sandbox.add("allow-same-origin");
+  const frameUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
   const loaded = new Promise((resolve, reject) => {
     frame.addEventListener("load", resolve, { once: true });
     frame.addEventListener("error", () => reject(new Error(\`Could not load SVG: \${name}\`)), { once: true });
   });
+  frame.src = frameUrl;
   host.appendChild(frame);
   document.getElementById("stage").append(host);
-  await loaded;
+  try {
+    await loaded;
+  } catch (error) {
+    URL.revokeObjectURL(frameUrl);
+    throw error;
+  }
   const svg = frame.contentDocument?.documentElement;
   if (!svg || svg.localName !== "svg" || !svg.viewBox?.baseVal) {
+    URL.revokeObjectURL(frameUrl);
     throw new Error(\`Invalid SVG document: \${name}\`);
   }
   frame.style.width = "480px";
   frame.style.height = \`\${svg.viewBox.baseVal.height}px\`;
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  const source = await sourcePromise;
+  URL.revokeObjectURL(frameUrl);
   const viewBox = rootBox(svg);
   const problems = [];
 
@@ -184,7 +219,7 @@ async function auditFigure(name) {
     viewBox,
     texts: texts.length,
     rects: rects.length,
-    redactedSvg: /<script|<foreignObject|\\son\\w+=|(?:href|src)=|@import|<image/iu.test(source),
+    redactedSvg,
     problems,
   };
 }
@@ -213,7 +248,7 @@ async function auditFigure(name) {
   } catch (error) {
     const result = {
       checked: 0,
-      problems: [String(error && error.stack || error)],
+      problems: [error instanceof Error ? error.message : String(error)],
       figures: [],
     };
     document.getElementById("result").textContent = JSON.stringify(result);
@@ -239,6 +274,10 @@ const auditResultPromise = new Promise<SvgLayoutAudit>((resolve, reject) => {
 const auditWait = new Promise<void>((resolve) => {
   resolveAuditWait = resolve;
 });
+const noStoreHeaders = {
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+};
 
 function sendResponse(
   response: ServerResponse,
@@ -264,12 +303,15 @@ const server = createServer((request, response) => {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
       if (url.pathname === "/__svg-audit") {
         sendResponse(response, 200, auditHtml, {
+          ...noStoreHeaders,
           "content-type": "text/html; charset=utf-8",
+          "content-security-policy": `default-src 'none'; script-src 'nonce-${auditNonce}'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src blob:`,
         });
         return;
       }
       if (url.pathname === "/__svg-figures") {
         sendResponse(response, 200, JSON.stringify(figureNames), {
+          ...noStoreHeaders,
           "content-type": "application/json; charset=utf-8",
         });
         return;
@@ -280,17 +322,17 @@ const server = createServer((request, response) => {
           response,
           200,
           Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
-          { "content-type": "image/gif" },
+          { ...noStoreHeaders, "content-type": "image/gif" },
         );
         return;
       }
       if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
         try {
           resolveAuditResult(parseSvgLayoutAudit(JSON.parse(await requestBody(request)), figureNames));
-          sendResponse(response, 200, "ok");
+          sendResponse(response, 200, "ok", noStoreHeaders);
         } catch (error) {
           rejectAuditResult(error);
-          sendResponse(response, 400, "invalid result");
+          sendResponse(response, 400, "invalid result", noStoreHeaders);
         } finally {
           resolveAuditWait();
         }
@@ -299,17 +341,20 @@ const server = createServer((request, response) => {
       if (url.pathname.startsWith("/source/figures/")) {
         const name = decodeURIComponent(url.pathname.slice("/source/figures/".length));
         if (!figureNames.includes(name)) {
-          sendResponse(response, 404, "Not found");
+          sendResponse(response, 404, "Not found", noStoreHeaders);
           return;
         }
-        sendResponse(response, 200, await readBytes(path.join(figuresDirectory, name)), {
-          "content-type": "image/svg+xml; charset=utf-8",
+        const source = Buffer.from(await readBytes(path.join(figuresDirectory, name))).toString("utf8");
+        sendResponse(response, 200, JSON.stringify({ source }), {
+          ...noStoreHeaders,
+          "content-type": "application/json; charset=utf-8",
         });
         return;
       }
-      sendResponse(response, 404, "Not found");
+      sendResponse(response, 404, "Not found", noStoreHeaders);
     } catch (error) {
-      sendResponse(response, 500, error instanceof Error ? error.message : String(error));
+      rejectAuditResult(error);
+      sendResponse(response, 500, "internal error", noStoreHeaders);
     }
   })();
 });

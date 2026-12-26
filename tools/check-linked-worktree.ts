@@ -36,13 +36,16 @@ export type CommandRunner = (
   options?: RunOptions,
 ) => CommandResult;
 
-function quoteWindowsCommandArgument(value: string): string {
-  if (/[\0\r\n]/u.test(value)) {
-    throw new Error("Windows command arguments must not contain line breaks or NUL bytes");
+function resolveWindowsPnpmScript(executable: string): string | null {
+  if (process.platform !== "win32" || path.basename(executable).toLowerCase() !== "pnpm.cmd") {
+    return null;
   }
-  if (value.length === 0) return '""';
-  if (!/[\s"&|<>^()%!]/u.test(value)) return value;
-  return `"${value.replaceAll('"', '""')}"`;
+  const script = path.resolve(path.dirname(executable), "node_modules", "pnpm", "bin", "pnpm.cjs");
+  try {
+    return fs.statSync(script).isFile() ? script : null;
+  } catch {
+    return null;
+  }
 }
 
 export const runCommand: CommandRunner = (
@@ -51,25 +54,25 @@ export const runCommand: CommandRunner = (
   cwd,
   options = {},
 ) => {
-  const executable = which(command) ?? command;
+  const executable = which(command);
+  if (executable === null) throw new Error(`Command not found: ${command}`);
   const captureOutput = options.quiet === true;
-  const requiresWindowsShell =
-    process.platform === "win32" && /\.(?:cmd|bat)$/iu.test(executable);
-  const shell = process.env.ComSpec ?? "cmd.exe";
-  const windowsCommandLine = [executable, ...args]
-    .map(quoteWindowsCommandArgument)
-    .join(" ");
+  const pnpmScript = resolveWindowsPnpmScript(executable);
+  if (process.platform === "win32" && /\.(?:cmd|bat)$/iu.test(executable) && pnpmScript === null) {
+    throw new Error(`Windows batch command is not supported without a shell: ${path.basename(executable)}`);
+  }
   const result = spawnSync(
-    requiresWindowsShell ? shell : executable,
-    requiresWindowsShell ? ["/d", "/s", "/c", windowsCommandLine] : args,
+    pnpmScript === null ? executable : process.execPath,
+    pnpmScript === null ? args : [pnpmScript, ...args],
     {
-    cwd,
-    env: process.env,
-    encoding: "utf8",
-    stdio: captureOutput
-      ? ["ignore", "pipe", "pipe"]
-      : ["ignore", "inherit", "inherit"],
-    ...(captureOutput ? { maxBuffer: 16 * 1024 * 1024 } : {}),
+      cwd,
+      env: process.env,
+      encoding: "utf8",
+      stdio: captureOutput
+        ? ["ignore", "pipe", "pipe"]
+        : ["ignore", "inherit", "inherit"],
+      windowsHide: true,
+      ...(captureOutput ? { maxBuffer: 16 * 1024 * 1024 } : {}),
     },
   );
   const stdout = captureOutput ? result.stdout ?? "" : "";
