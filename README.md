@@ -275,9 +275,14 @@ commit above remains the documented recovery reference; restore Bun only
 through a package-scoped Portage or installer path. Do not mix `bun.lock` with
 `pnpm-lock.yaml` in the active checkout, and do not delete shared package stores
 merely to retire an executable. The Windows Scoop package list, VSCodium
-settings and extension manifest now target Node.js/pnpm and exclude
-`oven.bun-vscode`, but Windows 11 remains a separate handoff that must be
-verified natively before retiring Bun there.
+settings and extension manifest target Node.js/pnpm and exclude
+`oven.bun-vscode`. On 2026-12-27 Windows 11 completed the native handoff with
+Node.js 26.15.1 and Scoop pnpm 12.31.0; the project selected its pinned pnpm
+12.30.1. The frozen install, strict type check, contract tests, content gate,
+site build, generated-output check and 11 strict diagnostics passed. The
+standalone Bun package, global CLI and dedicated caches were retired after
+context-mode 2.2.25 and its Codex hooks passed doctor under pnpm. Gentoo glibc
+remains a separate native acceptance environment.
 
 ## Related articles
 

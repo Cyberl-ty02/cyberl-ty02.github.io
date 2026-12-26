@@ -19,7 +19,7 @@ Gentoo 上的实际部署入口见[Gentoo musl 安装指南](/posts/gentoo-musl/
 > **状态更新（2026-12-22）**
 > 当前 PC 与 Windows 继续以同一套通用／平台扩展清单和各自设置文件维护 VSCodium；2026-10-04 的历史核验中，当时运行 VSCodium `1.135.06055`，旧的 `zokugun.sync-settings` 与 `zokugun.cron-tasks` 均未安装。版本号和插件集合会继续变化，实际恢复以仓库设置、清单和脚本为准。
 
-2026-12-26 更新：Bun 已退役，`oven.bun-vscode` 已从公共清单移除并加入排除清单，`npm.packageManager` 改为 `pnpm`；VS Code 内置 npm 扩展已覆盖 pnpm，无须额外插件。当前 PC 的 VSCodium 仍通过 Flatpak 运行，主仓 `app-editors/vscodium` 是预编译 glibc 并被 musl profile 掩码，不能直接 emerge 替换。Windows 的 VSCodium 设置与 Scoop 清单也已改为 Node.js/pnpm，仍需 Windows 实机验收。
+2026-12-26 更新：Bun 已退役，`oven.bun-vscode` 已从公共清单移除并加入排除清单，`npm.packageManager` 改为 `pnpm`；VS Code 内置 npm 扩展已覆盖 pnpm，无须额外插件。当前 PC 的 VSCodium 仍通过 Flatpak 运行，主仓 `app-editors/vscodium` 是预编译 glibc 并被 musl profile 掩码，不能直接 emerge 替换。Windows 的 VSCodium 设置与 Scoop 清单也已改为 Node.js/pnpm。2026-12-27 Windows 实机完成迁移，扩展清单复核通过，Code Runner 的 JavaScript/TypeScript 改用 `node`，包管理器使用 `pnpm`；context-mode 2.2.25 由 pnpm 管理，Codex hooks 的 doctor 检查通过。
 
 ## 为什么改为文件级管理
 

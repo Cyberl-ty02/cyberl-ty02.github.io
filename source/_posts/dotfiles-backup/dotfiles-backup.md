@@ -78,7 +78,7 @@ xargs emerge --pretend --verbose --noreplace \
 
 目录中的 [README](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/development_mirrors/README.md) 记录了目标路径、部署方式和临时切回官方源的命令。公开备份时只保存 registry/index 地址，不应提交 npm token、PyPI 凭据、私有仓库地址或代理订阅。
 
-Windows 的 VSCodium 设置与 Scoop 清单已在 2026-12-26 同步为 Node.js/pnpm 路线并排除 `oven.bun-vscode`；Windows 实机仍需单独验收后再移除本机 Bun 残留。
+Windows 的 VSCodium 设置与 Scoop 清单已在 2026-12-26 同步为 Node.js/pnpm 路线并排除 `oven.bun-vscode`。2026-12-27 完成 Windows 实机迁移：Node.js 26.15.1、Scoop pnpm 12.31.0 与全局 context-mode 2.2.25 已验证；博客按项目锁定的 pnpm 12.30.1 完成冻结安装、检查与构建。随后卸载独立 Bun，并清理其专属 PATH、环境变量、全局目录、配置、缓存及编辑器扩展，Codex hooks 健康检查通过。
 
 Portage 主树目前首选 USTC Git，CERNET 是需注意 dumb HTTP/完整历史限制的备用；官方 Git 排在可能排队的 TUNA 之前。distfiles 按 USTC、华为、阿里、官方、TUNA 回退。LinuxMirrors 只用于参考镜像列表，不直接接管这套已分层并保留签名验证的配置。Portage、pip/uv、Cargo、npm/pnpm 与 Git 使用不同协议和配置文件，不能用一个“全局换源”动作等同处理。
 

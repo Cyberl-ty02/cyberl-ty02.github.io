@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-07 00:00:00
-updated: 2026-12-26 00:00:00
+updated: 2026-12-27 00:00:00
 categories: 网站与博客
 tags:
 - Hexo
@@ -211,3 +211,5 @@ pnpm audit engines
 - [`GHSA-w5hq-g745-h8pq`](https://github.com/advisories/GHSA-w5hq-g745-h8pq)
 
 文章中的版本、提交和 CI 结果都是 2026 年 12 月的维护快照；长期正确性以当前锁文件、可执行合同和最新上游安全公告为准。
+
+2026-12-27 在 Windows 11 上完成 Bun 退役后，再以项目锁定的 pnpm 12.30.1 复核：完整构建通过，212 项合同测试与 11 项诊断回归均通过；三项 pnpm 审计通过，仍有 295 个包的 registry 签名得到验证。此处记录 Windows 当日的验收结果，后续以冻结锁文件和实际审计为准。

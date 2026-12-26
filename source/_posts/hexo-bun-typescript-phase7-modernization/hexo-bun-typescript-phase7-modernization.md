@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-27 00:00:00
-updated: 2026-12-26 00:00:00
+updated: 2026-12-27 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -159,7 +159,7 @@ manifest 中运行资源的 SHA-256
 
 Lean 验证层保持不变：LFVP 1.0 仍使用 Core/Std，不引入 mathlib、FFI 或 Wasm，69 项受审定理通过独立离线门禁验证，普通检查与构建不依赖 Lean。供应链方面，候选使用 Node.js 26.15.1、jsdom 31.3.0 与审查过的 `pnpm-lock.yaml`；`pnpm audit` 未发现已知漏洞，`pnpm audit signatures` 核验 295 个包的 registry 签名，`pnpm audit engines` 未发现不兼容包。这些只是 2026-12-26 的审计快照，不代表永久安全保证。
 
-跨平台接续与历史回滚路径记录在仓库根 README。生产部署与线上核对已于 2026-12-26 完成（主线 `7aaa85b` 经 Build、Proofs 与 Pages 部署成功），Gentoo 系统 Bun 已退役；Ubuntu CI 已在本候选上通过，Windows 11 与 Gentoo glibc 仍未实机验收。
+跨平台接续与历史回滚路径记录在仓库根 README。生产部署与线上核对已于 2026-12-26 完成（主线 `7aaa85b` 经 Build、Proofs 与 Pages 部署成功），Gentoo 系统 Bun 已退役；Ubuntu CI 已在本候选上通过。2026 年 12 月 27 日，Windows 11 使用 Node.js 26.15.1 和 Scoop pnpm 12.31.0 完成原生迁移，进入项目后选择锁定的 pnpm 12.30.1；冻结安装、严格类型检查、合同测试、内容检查、Hexo 构建、生成结果检查及 11 项独立诊断回归通过；本轮共 212 项合同测试通过，`pnpm audit` 未发现已知漏洞，295 个包的 registry 签名核验与引擎审计通过。Windows 全局 context-mode 2.2.25 改由 pnpm 管理，Codex hooks 检查通过，独立 Bun 及其专属残留已清理。Gentoo glibc 仍待实机验收。
 
 ## 参考实现与记录
 
