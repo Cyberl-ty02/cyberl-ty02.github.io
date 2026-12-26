@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertCloseTo, assertContains } from "./assertions.ts";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 import { enhanceStudy } from "../frontend/study-explorers.ts";
@@ -9,26 +10,26 @@ const { JSDOM } = require("jsdom") as { JSDOM: new (html: string) => { window: W
 
 describe("continuous two-resource negotiation", () => {
   test("checks corners, exchange envy, IR polygon and every slider optimum by enumerating allocations", () => {
-    expect(offerVertices.map(negotiationUtilities)).toEqual([[0, 16], [12, 9], [16, 0], [4, 7]]);
+    assert.deepStrictEqual(offerVertices.map(negotiationUtilities), [[0, 16], [12, 9], [16, 0], [4, 7]]);
     // Multiples of 1/120 include an exact optimiser for every tenth of utility.
     const n = 120;
     const best = new Map<number, number>();
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
       const a = 12 * i + 4 * j, b = 7 * (n - i) + 9 * (n - j);
       const swap = a >= 12 * (n - i) + 4 * (n - j) && b >= 7 * i + 9 * j;
-      expect(swap).toBe(3 * i + j >= 2 * n && 7 * i + 9 * j <= 8 * n);
+      assert.strictEqual(swap, 3 * i + j >= 2 * n && 7 * i + 9 * j <= 8 * n);
       best.set(a, Math.max(best.get(a) ?? -1, b));
     }
     for (let k = 0; k <= 160; k++) {
       const answer = targetNegotiation(k / 10);
       const [a, b] = answer.utilities;
       const expectedB = best.get(12 * k)!;
-      expect(a * n).toBeCloseTo(12 * k, 9);
-      expect(b * n).toBeCloseTo(expectedB, 9);
-      expect(answer.individuallyRational).toBe(12 * k >= n && expectedB >= 6 * n);
-      expect(answer.envyFree).toBe(12 * k >= 8 * n && expectedB >= 8 * n);
-      expect(answer.offer.every(x => x >= 0 && x <= 1)).toBe(true);
-      if (k > 0) expect(b).toBeLessThan(targetNegotiation((k - 1) / 10).utilities[1]);
+      assertCloseTo(a * n, 12 * k, 9);
+      assertCloseTo(b * n, expectedB, 9);
+      assert.strictEqual(answer.individuallyRational, 12 * k >= n && expectedB >= 6 * n);
+      assert.strictEqual(answer.envyFree, 12 * k >= 8 * n && expectedB >= 8 * n);
+      assert.strictEqual(answer.offer.every(x => x >= 0 && x <= 1), true);
+      if (k > 0) assert.ok(b < targetNegotiation((k - 1) / 10).utilities[1]);
     }
     // Intersect each pair of constraint lines using integer determinants.
     const lines = [[1, 0, 0], [1, 0, 1], [0, 1, 0], [0, 1, 1], [12, 4, 1], [7, 9, 10]] as const;
@@ -38,15 +39,15 @@ describe("continuous two-resource negotiation", () => {
       if (det <= 0 || i < 0 || j < 0 || i > det || j > det) continue;
       if (12 * i + 4 * j >= det && 7 * i + 9 * j <= 10 * det) corners.add(`${i / det},${j / det}`);
     }
-    expect(new Set(rationalOffers.map(p => p.join(",")))).toEqual(corners);
+    assert.deepStrictEqual(new Set(rationalOffers.map(p => p.join(","))), corners);
   });
 
   test("includes both ends of each acceptable frontier interval and rejects infeasible targets", () => {
     for (const [flag, lo, hi] of [["individuallyRational", 1, 40 / 3], ["envyFree", 8, 112 / 9]] as const) {
-      expect([lo - 1e-7, lo, hi, hi + 1e-7].map(t => targetNegotiation(t)[flag])).toEqual([false, true, true, false]);
+      assert.deepStrictEqual([lo - 1e-7, lo, hi, hi + 1e-7].map(t => targetNegotiation(t)[flag]), [false, true, true, false]);
     }
-    for (const t of [-0.1, 16.1, NaN, Infinity]) expect(() => targetNegotiation(t)).toThrow(RangeError);
-    expect([0, 10, 12, 16].map(t => targetNegotiation(t).offer)).toEqual([[0, 0], [5 / 6, 0], [1, 0], [1, 1]]);
+    for (const t of [-0.1, 16.1, NaN, Infinity]) assert.throws(() => targetNegotiation(t), RangeError);
+    assert.deepStrictEqual([0, 10, 12, 16].map(t => targetNegotiation(t).offer), [[0, 0], [5 / 6, 0], [1, 0], [1, 1]]);
   });
 
   test("compares both efficient edges with exact integer scores, retaining ties", () => {
@@ -62,8 +63,8 @@ describe("continuous two-resource negotiation", () => {
           if (value === maxima[index]) winners[index]!.push(k);
         });
       }
-      expect(winners).toEqual([[n], [16 * n / 19], [da ? 127 * n / 168 : n]]);
-      expect(maxima).toEqual([21 * n, 192 * n / 19, da ? 12769 * n * n / 336 : 108 * n * n]);
+      assert.deepStrictEqual(winners, [[n], [16 * n / 19], [da ? 127 * n / 168 : n]]);
+      assert.deepStrictEqual(maxima, [21 * n, 192 * n / 19, da ? 12769 * n * n / 336 : 108 * n * n]);
     }
   });
 
@@ -71,23 +72,23 @@ describe("continuous two-resource negotiation", () => {
     const { window } = new JSDOM('<details open data-study-visual="target-negotiation"><summary>t</summary><p>静态</p></details>');
     const root = window.document.querySelector("details")!;
     enhanceStudy(root); enhanceStudy(root);
-    expect(root.querySelectorAll(".study-controls")).toHaveLength(1);
-    expect(root.textContent).toContain("静态");
+    assert.strictEqual(root.querySelectorAll(".study-controls").length, 1);
+    assertContains(root.textContent, "静态");
     const slider = root.querySelector<HTMLInputElement>('input[type="range"]')!;
     const toggle = root.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     const output = () => root.querySelector("output")!.textContent;
-    expect(output()).toContain("10.1667");
-    expect(root.textContent).toContain("83.33%");
+    assertContains(output(), "10.1667");
+    assertContains(root.textContent, "83.33%");
     toggle.click();
-    expect(root.querySelector(".study-pale-green")!.getAttribute("visibility")).toBe("visible");
+    assert.strictEqual(root.querySelector(".study-pale-green")!.getAttribute("visibility"), "visible");
     for (const [t, message] of [[0, "A 低于"], [12, "折点"], [14, "B 低于"], [16, "0.0000"]] as const) {
       slider.value = String(t);
       slider.dispatchEvent(new window.Event("input", { bubbles: true }));
-      expect(output()).toContain(message);
-      expect(root.querySelector("svg")!.getAttribute("aria-label")).toBe(output());
+      assertContains(output(), message);
+      assert.strictEqual(root.querySelector("svg")!.getAttribute("aria-label"), output());
     }
     root.querySelector("button")!.click();
-    expect([slider.value, toggle.checked]).toEqual(["10", false]);
-    expect(output()).toContain("10.1667");
+    assert.deepStrictEqual([slider.value, toggle.checked], ["10", false]);
+    assertContains(output(), "10.1667");
   });
 });

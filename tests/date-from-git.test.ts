@@ -1,5 +1,5 @@
 import { after, describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -92,8 +92,8 @@ describe("date-from-git compatibility layer", () => {
     });
 
     const dates = await datesFromGit(repoDir, path.join(repoDir, renamedPath));
-    expect(dates.created.valueOf()).toBe(createdAt * 1000);
-    expect(dates.updated.valueOf()).toBe(updatedAt * 1000);
+    assert.strictEqual(dates.created.valueOf(), createdAt * 1000);
+    assert.strictEqual(dates.updated.valueOf(), updatedAt * 1000);
   });
 
   test("stops safely when a shallow checkout does not contain the parent commit", async () => {
@@ -120,8 +120,8 @@ describe("date-from-git compatibility layer", () => {
     );
 
     const dates = await datesFromGit(shallowDir, path.join(shallowDir, filepath));
-    expect(dates.created.valueOf()).toBe(updatedAt * 1000);
-    expect(dates.updated.valueOf()).toBe(updatedAt * 1000);
+    assert.strictEqual(dates.created.valueOf(), updatedAt * 1000);
+    assert.strictEqual(dates.updated.valueOf(), updatedAt * 1000);
   });
 
   test("matches a normal repository from a detached linked worktree with spaces", async () => {
@@ -153,23 +153,21 @@ describe("date-from-git compatibility layer", () => {
 
     try {
       const layout = inspectGitLayout(linkedDir);
-      expect(layout.kind).toBe("git-file");
-      expect(layout.gitDir).not.toBe(layout.commonDir);
-      expect(fs.existsSync(path.join(layout.commonDir, "objects"))).toBe(true);
-      expect(fs.existsSync(path.join(layout.gitDir, "commondir"))).toBe(true);
+      assert.strictEqual(layout.kind, "git-file");
+      assert.notStrictEqual(layout.gitDir, layout.commonDir);
+      assert.strictEqual(fs.existsSync(path.join(layout.commonDir, "objects")), true);
+      assert.strictEqual(fs.existsSync(path.join(layout.gitDir, "commondir")), true);
 
       const normalDates = await datesFromGit(mainDir, path.join(mainDir, renamedPath));
       const linkedDates = await datesFromGit(linkedDir, path.join(linkedDir, renamedPath));
-      expect(linkedDates.created.valueOf()).toBe(createdAt * 1000);
-      expect(linkedDates.updated.valueOf()).toBe(updatedAt * 1000);
-      expect(linkedDates.created.valueOf()).toBe(normalDates.created.valueOf());
-      expect(linkedDates.updated.valueOf()).toBe(normalDates.updated.valueOf());
+      assert.strictEqual(linkedDates.created.valueOf(), createdAt * 1000);
+      assert.strictEqual(linkedDates.updated.valueOf(), updatedAt * 1000);
+      assert.strictEqual(linkedDates.created.valueOf(), normalDates.created.valueOf());
+      assert.strictEqual(linkedDates.updated.valueOf(), normalDates.updated.valueOf());
 
-      await expect(
-        datesFromGit(linkedDir, path.join(linkedDir, renamedPath), {
+      await assert.rejects(datesFromGit(linkedDir, path.join(linkedDir, renamedPath), {
           gitExecutable: "git-command-that-does-not-exist-phase5c",
-        }),
-      ).rejects.toThrow("Git CLI is required for linked worktree history");
+        }), { message: /Git CLI is required for linked worktree history/u });
     } finally {
       runGit(mainDir, ["worktree", "remove", "--force", linkedDir]);
     }
@@ -198,12 +196,12 @@ describe("date-from-git compatibility layer", () => {
     try {
       for (const checkout of [mainDir, linkedDir]) {
         const dates = await datesFromGit(checkout, path.join(checkout, filepath));
-        expect(dates.created.valueOf()).toBe(createdAt * 1000);
-        expect(dates.updated.valueOf()).toBe(updatedAt * 1000);
+        assert.strictEqual(dates.created.valueOf(), createdAt * 1000);
+        assert.strictEqual(dates.updated.valueOf(), updatedAt * 1000);
       }
-      await expect(datesFromGit(mainDir, path.join(mainDir, filepath), {
+      await assert.rejects(datesFromGit(mainDir, path.join(mainDir, filepath), {
         gitExecutable: "git-command-that-does-not-exist-merge-test",
-      })).rejects.toThrow("Git CLI is required for merge history");
+      }), { message: /Git CLI is required for merge history/u });
     } finally {
       runGit(mainDir, ["worktree", "remove", "--force", linkedDir]);
     }
@@ -237,8 +235,8 @@ describe("date-from-git compatibility layer", () => {
     try {
       for (const checkout of [mainDir, linkedDir]) {
         const dates = await datesFromGit(checkout, path.join(checkout, filepath));
-        expect(dates.created.valueOf()).toBe(createdAt * 1000);
-        expect(dates.updated.valueOf()).toBe(mergedAt * 1000);
+        assert.strictEqual(dates.created.valueOf(), createdAt * 1000);
+        assert.strictEqual(dates.updated.valueOf(), mergedAt * 1000);
       }
     } finally {
       runGit(mainDir, ["worktree", "remove", "--force", linkedDir]);
@@ -281,8 +279,8 @@ describe("date-from-git compatibility layer", () => {
     };
 
     await handler!(data);
-    expect(data.date).toBe(originalDate);
-    expect(data.updated).toBe(originalUpdated);
+    assert.strictEqual(data.date, originalDate);
+    assert.strictEqual(data.updated, originalUpdated);
   });
 
   test("falls back to Git for invalid dates while preserving supported date strings", async () => {
@@ -324,8 +322,8 @@ describe("date-from-git compatibility layer", () => {
     };
     if (!handler) throw new Error("Missing before_post_render handler");
     await handler(fallback);
-    expect(fallback.date.valueOf()).toBe(createdAt * 1000);
-    expect(fallback.updated.valueOf()).toBe(updatedAt * 1000);
+    assert.strictEqual(fallback.date.valueOf(), createdAt * 1000);
+    assert.strictEqual(fallback.updated.valueOf(), updatedAt * 1000);
 
     const originalDate = moment("2020-01-02T03:04:05Z");
     const originalUpdated = moment("2021-02-03T04:05:06Z");
@@ -336,8 +334,8 @@ describe("date-from-git compatibility layer", () => {
       raw: '---\ndate: "2020-01-02 03:04:05"\nupdated: "2021-02-03T04:05:06Z"\n---\ntext\n',
     };
     await handler(preserved);
-    expect(preserved.date).toBe(originalDate);
-    expect(preserved.updated).toBe(originalUpdated);
+    assert.strictEqual(preserved.date, originalDate);
+    assert.strictEqual(preserved.updated, originalUpdated);
   });
 });
 

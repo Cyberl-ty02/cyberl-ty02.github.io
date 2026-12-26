@@ -7,9 +7,9 @@ build and maintenance workflow small, reviewable, and reproducible.
 
 The CSTP 1.0 baseline for this repository is:
 
-- Node.js-LTS-first
+- Node-standard
+- pnpm-managed
 - TypeScript-standard
-- Standard Node.js APIs
 - Upstream-friendly
 - Reproducible builds
 - Secure-by-default
@@ -119,11 +119,21 @@ Use the commands defined in `package.json`:
 ```bash
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run check
-pnpm run check:types:fast
-pnpm run test:typecheck-parity
+pnpm run check:types
+pnpm run test:typecheck-diagnostics
+pnpm run check:proofs
+pnpm run clean
 pnpm run build
+pnpm run check:generated
+pnpm run check:svg-layout
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts
 ```
+
+The main contract suite uses Node.js native `node:test` and
+`node:assert/strict`. Keep domain-specific assertion helpers in
+`tests/assertions.ts` minimal: the current helpers cover containment and
+floating-point tolerance only. Do not recreate a general Jest/Bun expect
+compatibility layer.
 
 Formal proof verification is independent and requires official Lean 4.37.1:
 `pnpm run check:proofs`. It is intentionally not part of `pnpm run check` or
@@ -132,17 +142,24 @@ Formal proof verification is independent and requires official Lean 4.37.1:
 The upstream Lean Linux binaries are glibc-linked. On a musl host, run them
 through an isolated glibc-compatible runtime or loader instead of changing the
 system libc; verify that `lean --print-prefix` points to the extracted Lean
-distribution before running the proof gate.
+distribution before running the proof gate. Official Node.js glibc builds on a
+musl host have the same constraint: use an isolated glibc loader/runtime or a
+separately verified musl build, and do not leak glibc loader paths into system
+musl tools. Use the cross-platform handoff checklist in `README.md` when moving
+between Gentoo musl, glibc, and Windows.
 
 - `pnpm run check` runs the TypeScript CLI check, the main Node test suite, and
   content validation.
-- `pnpm run check:types:fast` is a compatibility alias for the same pinned
-  official TypeScript strict check; it does not claim an independent compiler.
-- `pnpm run test:typecheck-parity` exercises reviewed strict TypeScript
-  diagnostic cases against the pinned compiler.
-- The fast check and diagnostic parity contract are not part of the default
-  `check` command or the current pull-request workflow. Run them explicitly for
-  type-system or toolchain changes.
+- `pnpm run check:types` is the sole formal strict TypeScript check, using the
+  pinned official compiler and the strict `tsconfig.json`.
+- `pnpm run test:typecheck-diagnostics` exercises the 11 reviewed strict
+  TypeScript diagnostic cases against the pinned compiler. It is a compiler
+  regression suite, not a Bun/TypeScript parity comparison.
+- The diagnostic regression is not part of the default `check` command or the
+  current pull-request workflow. Run it explicitly for type-system or
+  toolchain changes.
+- `pnpm run check:svg-layout` requires a local Chromium or Edge browser (or
+  `CHROME_PATH`/`EDGE_PATH`) and is not part of the CI browser surface.
 - `pnpm run build` builds tracked runtime resources, generates the Hexo site, and
   validates generated output. CI explicitly runs `pnpm run clean` before its site
   build.
@@ -152,7 +169,10 @@ distribution before running the proof gate.
 - Do not assume every pull request can be rolled back with an unqualified
   `git revert`. Use the ordinary commit, squash commit, or merge commit's first
   parent as appropriate, then restore the prior lockfile/package manager and
-  re-run the affected checks while preserving later content changes.
+  re-run the affected checks while preserving later content changes. The last
+  Bun toolchain baseline is commit
+  `5525a78031d4ec392d4899f96cdf73d6fa8673b2`; Bun is a historical rollback
+  path, not the current supported build route.
 
 Do not encode current test counts, article counts, commit SHAs, or workflow run
 IDs as permanent requirements. The executable contracts are authoritative.

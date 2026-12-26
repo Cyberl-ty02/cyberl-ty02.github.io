@@ -406,7 +406,7 @@ $\square$ 是空子句：没有任何文字能够使这个析取为真。因此�
 能复查的逻辑论证，应当留下命题含义、知识库假设、查询、模型或证明链，以及方法适用的范围。公式写得成立，还需要确认它忠实表达了原本想问的问题。
 
 形式化验证边界：[`Logic.lean`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/proofs/CyberlProofs/Logic.lean)
-在 Lean 4.37.1 的 Core/Std 中证明了肯定前件、否定后件、蕴含传递、逆否命题、合取与析取交换、$\neg(P\lor Q)\leftrightarrow(\neg P\land\neg Q)$、归结规则可靠性，以及六种布尔联结词对全部四种输入的真值对应。逆否命题的反向和完整的 $\neg(P\land Q)\leftrightarrow(\neg P\lor\neg Q)$ 使用经典逻辑的标准内核公理（`propext`、`Classical.choice`、`Quot.sound`），其余列出的命题不依赖额外公理。`bun run check:proofs` 还把 Lean 生成的四行真值表与 `frontend/study-models.ts` 的 `logicTruthRow()` 对照，但这只是有限参考模型对照，不是对 TypeScript 实现所有输入的完整形式化验证，也没有把归结结论扩展到其前提之外。
+在 Lean 4.37.1 的 Core/Std 中证明了肯定前件、否定后件、蕴含传递、逆否命题、合取与析取交换、$\neg(P\lor Q)\leftrightarrow(\neg P\land\neg Q)$、归结规则可靠性，以及六种布尔联结词对全部四种输入的真值对应。逆否命题的反向和完整的 $\neg(P\land Q)\leftrightarrow(\neg P\lor\neg Q)$ 使用经典逻辑的标准内核公理（`propext`、`Classical.choice`、`Quot.sound`），其余列出的命题不依赖额外公理。`pnpm run check:proofs` 还把 Lean 生成的四行真值表与 `frontend/study-models.ts` 的 `logicTruthRow()` 对照，但这只是有限参考模型对照，不是对 TypeScript 实现所有输入的完整形式化验证，也没有把归结结论扩展到其前提之外。
 
 ## 快速复习
 

@@ -1,5 +1,5 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 
 import { parseSvgLayoutAudit } from "../tools/svg-layout-audit.ts";
 
@@ -27,7 +27,7 @@ function auditResult() {
 describe("SVG layout audit result contract", () => {
   test("accepts a complete result with expected figure coverage and finite values", () => {
     const valid = auditResult();
-    expect(parseSvgLayoutAudit(valid, expectedFigures)).toEqual(valid);
+    assert.deepStrictEqual(parseSvgLayoutAudit(valid, expectedFigures), valid);
   });
 
   test("accepts the browser failure envelope without claiming figure coverage", () => {
@@ -36,12 +36,12 @@ describe("SVG layout audit result contract", () => {
       problems: ["browser failed before rendering"],
       figures: [],
     };
-    expect(parseSvgLayoutAudit(failed, expectedFigures)).toEqual(failed);
-    expect(() => parseSvgLayoutAudit({
+    assert.deepStrictEqual(parseSvgLayoutAudit(failed, expectedFigures), failed);
+    assert.throws(() => parseSvgLayoutAudit({
       checked: 0,
       problems: [],
       figures: [],
-    }, expectedFigures)).toThrow();
+    }, expectedFigures));
   });
 
   test("rejects missing required fields and wrong field types", () => {
@@ -57,11 +57,11 @@ describe("SVG layout audit result contract", () => {
       { ...figure("alpha.svg"), problems: [1] },
       { ...figure("alpha.svg"), name: "" },
     ]) {
-      expect(() => parseSvgLayoutAudit({
+      assert.throws(() => parseSvgLayoutAudit({
         checked: 2,
         problems: [],
         figures: [invalidFigure, figure("beta.svg")],
-      }, expectedFigures)).toThrow();
+      }, expectedFigures));
     }
   });
 
@@ -74,11 +74,11 @@ describe("SVG layout audit result contract", () => {
       { ...figure("alpha.svg"), viewBox: { x: 0, y: 0, width: Number.NaN, height: 240 } },
       { ...figure("alpha.svg"), viewBox: { x: 0, y: 0, width: 0, height: 240 } },
     ]) {
-      expect(() => parseSvgLayoutAudit({
+      assert.throws(() => parseSvgLayoutAudit({
         checked: 2,
         problems: [],
         figures: [invalidFigure, figure("beta.svg")],
-      }, expectedFigures)).toThrow();
+      }, expectedFigures));
     }
   });
 
@@ -102,7 +102,7 @@ describe("SVG layout audit result contract", () => {
     };
 
     for (const invalid of [duplicate, unexpected, incomplete, miscounted]) {
-      expect(() => parseSvgLayoutAudit(invalid, expectedFigures)).toThrow();
+      assert.throws(() => parseSvgLayoutAudit(invalid, expectedFigures));
     }
   });
 });

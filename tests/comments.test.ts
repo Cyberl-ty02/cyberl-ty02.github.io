@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains, assertNotContains } from "./assertions.ts";
 import { readText } from "../tools/runtime-io.ts";
 
 import {
@@ -70,27 +71,23 @@ function withProvider(
 
 describe("comment provider configuration", () => {
   test("uses the production Twikoo endpoint as the default", () => {
-    expect(DEFAULT_COMMENT_PROVIDER).toBe("twikoo");
-    expect(commentRuntimeConfig.provider).toBe(DEFAULT_COMMENT_PROVIDER);
-    expect(commentRuntimeConfig.twikoo.envId).toBe(TWIKOO_NETLIFY_ENDPOINT);
-    expect(TWIKOO_NETLIFY_ENDPOINT)
-      .toBe("https://cybltwicom.netlify.app/.netlify/functions/twikoo");
+    assert.strictEqual(DEFAULT_COMMENT_PROVIDER, "twikoo");
+    assert.strictEqual(commentRuntimeConfig.provider, DEFAULT_COMMENT_PROVIDER);
+    assert.strictEqual(commentRuntimeConfig.twikoo.envId, TWIKOO_NETLIFY_ENDPOINT);
+    assert.strictEqual(TWIKOO_NETLIFY_ENDPOINT, "https://cybltwicom.netlify.app/.netlify/functions/twikoo");
   });
 
   test("rejects missing and placeholder Twikoo endpoints", () => {
-    expect(isConfiguredTwikooEnvId(null)).toBeFalse();
-    expect(isConfiguredTwikooEnvId("https://example.netlify.app/.netlify/functions/twikoo"))
-      .toBeFalse();
-    expect(isConfiguredTwikooEnvId("https://comments.invalid")).toBeFalse();
-    expect(isConfiguredTwikooEnvId(TWIKOO_NETLIFY_ENDPOINT)).toBeTrue();
-    expect(isConfiguredTwikooEnvId("https://twikoo.kagaranakaki.top")).toBeTrue();
-    expect(isConfiguredTwikooEnvId("http://127.0.0.1:8081")).toBeTrue();
-    expect(isConfiguredTwikooEnvId("http://localhost:8081")).toBeFalse();
-    expect(isConfiguredTwikooEnvId("http://127.0.0.1:8080")).toBeFalse();
-    expect(() => createTwikooProvider(withProvider("twikoo")))
-      .toThrow("requires a configured endpoint");
-    expect(() => createTwikooPageViewTracker(withProvider("disabled")))
-      .toThrow("requires a configured endpoint");
+    assert.strictEqual(isConfiguredTwikooEnvId(null), false);
+    assert.strictEqual(isConfiguredTwikooEnvId("https://example.netlify.app/.netlify/functions/twikoo"), false);
+    assert.strictEqual(isConfiguredTwikooEnvId("https://comments.invalid"), false);
+    assert.strictEqual(isConfiguredTwikooEnvId(TWIKOO_NETLIFY_ENDPOINT), true);
+    assert.strictEqual(isConfiguredTwikooEnvId("https://twikoo.kagaranakaki.top"), true);
+    assert.strictEqual(isConfiguredTwikooEnvId("http://127.0.0.1:8081"), true);
+    assert.strictEqual(isConfiguredTwikooEnvId("http://localhost:8081"), false);
+    assert.strictEqual(isConfiguredTwikooEnvId("http://127.0.0.1:8080"), false);
+    assert.throws(() => createTwikooProvider(withProvider("twikoo")), { message: /requires a configured endpoint/u });
+    assert.throws(() => createTwikooPageViewTracker(withProvider("disabled")), { message: /requires a configured endpoint/u });
   });
 
   test("does not import or contact Twikoo when its endpoint is absent", async () => {
@@ -107,7 +104,7 @@ describe("comment provider configuration", () => {
     );
 
     await Promise.resolve();
-    expect(importCount).toBe(0);
+    assert.strictEqual(importCount, 0);
     uninstall();
   });
 
@@ -124,7 +121,7 @@ describe("comment provider configuration", () => {
       },
     );
     await Promise.resolve();
-    expect(importCount).toBe(0);
+    assert.strictEqual(importCount, 0);
     uninstall();
   });
 
@@ -159,29 +156,33 @@ describe("comment provider configuration", () => {
     const firstUninstall = installCommentRuntime(config, fakeWindow, emptyDocument, importer);
     const secondUninstall = installCommentRuntime(config, fakeWindow, emptyDocument, importer);
 
-    expect(firstUninstall).toBe(secondUninstall);
-    expect(fakeWindow.listeners.get("pjax:before")?.size).toBe(1);
-    expect(fakeWindow.listeners.get("pjax:success")?.size).toBe(1);
-    expect(fakeWindow.listeners.get("pjax:complete")?.size).toBe(1);
+    assert.strictEqual(firstUninstall, secondUninstall);
+    assert.strictEqual(fakeWindow.listeners.get("pjax:before")?.size, 1);
+    assert.strictEqual(fakeWindow.listeners.get("pjax:success")?.size, 1);
+    assert.strictEqual(fakeWindow.listeners.get("pjax:complete")?.size, 1);
     await Promise.resolve();
     await Promise.resolve();
-    expect(imports).toEqual(["/comments/twikoo.js?v=20261226-1"]);
-    expect(loads).toBe(1);
+    assert.deepStrictEqual(imports, ["/comments/twikoo.js?v=20261226-1"]);
+    assert.strictEqual(loads, 1);
 
     fakeWindow.dispatch("pjax:complete");
     await Promise.resolve();
     await Promise.resolve();
-    expect(loads).toBe(2);
-    expect(fakeWindow.loadComments).toBeNull();
+    assert.strictEqual(loads, 2);
+    const assertCommentsUnloaded = (): void => {
+      assert.strictEqual(fakeWindow.loadComments, null);
+    };
+    assertCommentsUnloaded();
 
     fakeWindow.dispatch("pjax:before");
-    expect(fakeWindow.loadComments).toBeNull();
+    assertCommentsUnloaded();
     fakeWindow.dispatch("pjax:success");
     fakeWindow.dispatch("pjax:complete");
-    await fakeWindow.loadComments?.();
-    expect(imports).toHaveLength(1);
-    expect(loads).toBe(3);
-    expect(disposals).toBeGreaterThanOrEqual(1);
+    assert.ok(fakeWindow.loadComments);
+    await fakeWindow.loadComments();
+    assert.strictEqual(imports.length, 1);
+    assert.strictEqual(loads, 3);
+    assert.ok(disposals >= 1);
     firstUninstall();
   });
 
@@ -217,7 +218,7 @@ describe("comment provider configuration", () => {
     await Promise.resolve();
     await Promise.resolve();
     fakeWindow.dispatch("pjax:before");
-    expect(observed.signal?.aborted).toBeTrue();
+    assert.strictEqual(observed.signal?.aborted, true);
     releaseLoad();
     await Promise.resolve();
     uninstall();
@@ -226,20 +227,17 @@ describe("comment provider configuration", () => {
 
 describe("comment paths", () => {
   test("keeps directory permalinks and removes query strings", () => {
-    expect(normalizeCommentPath("/posts/example/?from=index#comments", "/fallback/"))
-      .toBe("/posts/example/");
-    expect(normalizeCommentPath("/posts/example", "/fallback/"))
-      .toBe("/posts/example/");
-    expect(normalizeCommentPath("/posts/example/index.html", "/fallback/"))
-      .toBe("/posts/example/");
-    expect(normalizeCommentPath(undefined, "/")).toBe("/");
-    expect(normalizeCommentPath("/index.html", "/fallback/")).toBe("/");
+    assert.strictEqual(normalizeCommentPath("/posts/example/?from=index#comments", "/fallback/"), "/posts/example/");
+    assert.strictEqual(normalizeCommentPath("/posts/example", "/fallback/"), "/posts/example/");
+    assert.strictEqual(normalizeCommentPath("/posts/example/index.html", "/fallback/"), "/posts/example/");
+    assert.strictEqual(normalizeCommentPath(undefined, "/"), "/");
+    assert.strictEqual(normalizeCommentPath("/index.html", "/fallback/"), "/");
   });
 
   test("canonicalizes Chinese paths to one percent-encoded key", () => {
     const encoded = "/posts/%E4%B8%AD%E6%96%87%E6%A0%87%E9%A2%98/";
-    expect(normalizeCommentPath("/posts/中文标题/", "/fallback/")).toBe(encoded);
-    expect(normalizeCommentPath(encoded, "/fallback/")).toBe(encoded);
+    assert.strictEqual(normalizeCommentPath("/posts/中文标题/", "/fallback/"), encoded);
+    assert.strictEqual(normalizeCommentPath(encoded, "/fallback/"), encoded);
   });
 });
 
@@ -249,25 +247,15 @@ describe("Twikoo PJAX initialization", () => {
       await readText(new URL("../package.json", import.meta.url)),
     ) as { devDependencies: { twikoo: string } };
 
-    expect(packageJson.devDependencies.twikoo).toBe("2.0.20");
-    expect(TWIKOO_CLIENT_URL).toBe(
-      `/comments/twikoo/twikoo.min.js?v=${packageJson.devDependencies.twikoo}`,
-    );
+    assert.strictEqual(packageJson.devDependencies.twikoo, "2.0.20");
+    assert.strictEqual(TWIKOO_CLIENT_URL, `/comments/twikoo/twikoo.min.js?v=${packageJson.devDependencies.twikoo}`);
   });
 
   test("protects currency while preserving supported comment math delimiters", () => {
-    expect(protectAmbiguousInlineDollars("USD $5 and $10; $5 to $10")).toBe(
-      String.raw`USD \$5 and \$10; \$5 to \$10`,
-    );
-    expect(protectAmbiguousInlineDollars(String.raw`$x$ costs \$5`)).toBe(
-      String.raw`$x$ costs \$5`,
-    );
-    expect(protectAmbiguousInlineDollars(String.raw`$$x^2$$ and \(y\)`)).toBe(
-      String.raw`$$x^2$$ and \(y\)`,
-    );
-    expect(protectAmbiguousInlineDollars("unclosed $ and $$")).toBe(
-      String.raw`unclosed \$ and \$\$`,
-    );
+    assert.strictEqual(protectAmbiguousInlineDollars("USD $5 and $10; $5 to $10"), String.raw`USD \$5 and \$10; \$5 to \$10`);
+    assert.strictEqual(protectAmbiguousInlineDollars(String.raw`$x$ costs \$5`), String.raw`$x$ costs \$5`);
+    assert.strictEqual(protectAmbiguousInlineDollars(String.raw`$$x^2$$ and \(y\)`), String.raw`$$x^2$$ and \(y\)`);
+    assert.strictEqual(protectAmbiguousInlineDollars("unclosed $ and $$"), String.raw`unclosed \$ and \$\$`);
   });
 
   test("installs one safe KaTeX auto-render bridge with ordered delimiters", () => {
@@ -276,17 +264,17 @@ describe("Twikoo PJAX initialization", () => {
     const installed = fakeWindow.renderMathInElement;
     installKatexBridge(fakeWindow);
 
-    expect(fakeWindow.renderMathInElement).toBe(installed);
-    expect(TWIKOO_KATEX_OPTIONS.delimiters.map(({ left }) => left)).toEqual([
+    assert.strictEqual(fakeWindow.renderMathInElement, installed);
+    assert.deepStrictEqual(TWIKOO_KATEX_OPTIONS.delimiters.map(({ left }) => left), [
       "$$",
       "\\[",
       "\\(",
       "$",
     ]);
-    expect(TWIKOO_KATEX_OPTIONS.ignoredTags).toContain("pre");
-    expect(TWIKOO_KATEX_OPTIONS.ignoredTags).toContain("code");
-    expect(TWIKOO_KATEX_OPTIONS.throwOnError).toBeFalse();
-    expect(TWIKOO_KATEX_OPTIONS.trust).toBeFalse();
+    assertContains(TWIKOO_KATEX_OPTIONS.ignoredTags, "pre");
+    assertContains(TWIKOO_KATEX_OPTIONS.ignoredTags, "code");
+    assert.strictEqual(TWIKOO_KATEX_OPTIONS.throwOnError, false);
+    assert.strictEqual(TWIKOO_KATEX_OPTIONS.trust, false);
   });
 
   test("serializes init calls and never reuses an old page mount selector", async () => {
@@ -357,7 +345,7 @@ describe("Twikoo PJAX initialization", () => {
       signal: firstAbort.signal,
     });
     await firstInitStarted;
-    expect(selectors).toEqual(["#twikoo-1"]);
+    assert.deepStrictEqual(selectors, ["#twikoo-1"]);
     firstAbort.abort();
     const secondLoad = provider.load({
       container: makeContainer(),
@@ -369,10 +357,10 @@ describe("Twikoo PJAX initialization", () => {
     releaseFirstInit();
     await Promise.all([firstLoad, secondLoad]);
 
-    expect(selectors).toHaveLength(2);
-    expect(mathOptions).toEqual([TWIKOO_KATEX_OPTIONS, TWIKOO_KATEX_OPTIONS]);
-    expect(selectors[0]).not.toBe(selectors[1]);
-    expect(mounts[0]?.isConnected).toBeFalse();
+    assert.strictEqual(selectors.length, 2);
+    assert.deepStrictEqual(mathOptions, [TWIKOO_KATEX_OPTIONS, TWIKOO_KATEX_OPTIONS]);
+    assert.notStrictEqual(selectors[0], selectors[1]);
+    assert.strictEqual(mounts[0]?.isConnected, false);
     provider.dispose();
   });
 });
@@ -388,25 +376,25 @@ describe("Twikoo comment counts", () => {
       },
     );
 
-    expect(requested).toEqual([["/a/", "/b/"]]);
-    expect(counts.get("/a/")).toBe(3);
-    expect(counts.get("/b/")).toBe(0);
+    assert.deepStrictEqual(requested, [["/a/", "/b/"]]);
+    assert.strictEqual(counts.get("/a/"), 3);
+    assert.strictEqual(counts.get("/b/"), 0);
   });
 
   test("returns an explicit error state when the API fails", async () => {
     const result = await fetchTwikooCommentCounts(["/a/"], async () => {
       throw new Error("offline");
     });
-    expect(result.status).toBe("error");
-    if (result.status === "error") expect(result.failure).toBe("request");
+    assert.strictEqual(result.status, "error");
+    if (result.status === "error") assert.strictEqual(result.failure, "request");
   });
 
   test("accepts valid zero counts while rejecting invalid records as response errors", async () => {
     const zero = await resolveTwikooCommentCounts(["/zero/", "/missing/"], async () => [
       { url: "/zero/", count: 0 },
     ]);
-    expect(zero.get("/zero/")).toBe(0);
-    expect(zero.get("/missing/")).toBe(0);
+    assert.strictEqual(zero.get("/zero/"), 0);
+    assert.strictEqual(zero.get("/missing/"), 0);
 
     for (const response of [
       null,
@@ -422,29 +410,25 @@ describe("Twikoo comment counts", () => {
       [{ url: "/a/", count: "3" }],
       [{ url: "/a/", count: true }],
     ]) {
-      await expect(
-        resolveTwikooCommentCounts(["/a/"], async () => response),
-      ).rejects.toThrow("Twikoo");
+      await assert.rejects(resolveTwikooCommentCounts(["/a/"], async () => response), { message: /Twikoo/u });
       const result = await fetchTwikooCommentCounts(["/a/"], async () => response);
-      expect(result.status).toBe("error");
-      if (result.status === "error") expect(result.failure).toBe("invalid-response");
+      assert.strictEqual(result.status, "error");
+      if (result.status === "error") assert.strictEqual(result.failure, "invalid-response");
     }
   });
 
   test("rejects duplicate normalized paths and ignores well-formed out-of-scope rows", async () => {
-    await expect(
-      resolveTwikooCommentCounts(["/a/"], async () => [
+    await assert.rejects(resolveTwikooCommentCounts(["/a/"], async () => [
         { url: "/a/", count: 1 },
         { url: "/a", count: 2 },
-      ]),
-    ).rejects.toThrow("重复路径");
+      ]), { message: /重复路径/u });
 
     const counts = await resolveTwikooCommentCounts(["/a/"], async () => [
       { url: "/a/", count: 2 },
       { url: "/other/", count: 99 },
     ]);
-    expect(counts.get("/a/")).toBe(2);
-    expect(counts.has("/other/")).toBeFalse();
+    assert.strictEqual(counts.get("/a/"), 2);
+    assert.strictEqual(counts.has("/other/"), false);
   });
 
   test("updates comment counts without changing pageview visibility", async () => {
@@ -483,9 +467,9 @@ describe("Twikoo comment counts", () => {
       signal: new AbortController().signal,
     });
 
-    expect(comment.textContent).toBe("6");
-    expect(comment.dataset.countState).toBe("ready");
-    expect(pageviewWrapper.hidden).toBeFalse();
+    assert.strictEqual(comment.textContent, "6");
+    assert.strictEqual(comment.dataset.countState, "ready");
+    assert.strictEqual(pageviewWrapper.hidden, false);
     provider.dispose();
   });
 });
@@ -547,14 +531,14 @@ describe("Twikoo article page views", () => {
       viewId: 1,
     });
 
-    expect(requests).toEqual([{
+    assert.deepStrictEqual(requests, [{
       envId: TWIKOO_NETLIFY_ENDPOINT,
       path: "/posts/example/",
     }]);
-    expect(view.element.textContent).toBe("12");
-    expect(view.element.dataset.countState).toBe("ready");
-    expect(view.element.title).toContain("本次访问已计入后续统计");
-    expect(view.wrapper.hidden).toBeFalse();
+    assert.strictEqual(view.element.textContent, "12");
+    assert.strictEqual(view.element.dataset.countState, "ready");
+    assertContains(view.element.title, "本次访问已计入后续统计");
+    assert.strictEqual(view.wrapper.hidden, false);
   });
 
   test("does not invent a count when time or increment evidence is invalid", async () => {
@@ -590,9 +574,9 @@ describe("Twikoo article page views", () => {
       };
       await tracker.load(context);
       await tracker.load(context);
-      expect(requests).toBe(1);
-      expect(view.element.textContent).toBe("—");
-      expect(view.element.dataset.countState).toBe("error");
+      assert.strictEqual(requests, 1);
+      assert.strictEqual(view.element.textContent, "—");
+      assert.strictEqual(view.element.dataset.countState, "error");
     }
   });
 
@@ -618,8 +602,8 @@ describe("Twikoo article page views", () => {
     };
     await tracker.load(context);
     await tracker.load(context);
-    expect(requests).toBe(1);
-    expect(view.element.dataset.countState).toBe("error");
+    assert.strictEqual(requests, 1);
+    assert.strictEqual(view.element.dataset.countState, "error");
   });
 
   test("reapplies one view result to rebuilt DOM without another request", async () => {
@@ -646,8 +630,8 @@ describe("Twikoo article page views", () => {
     await tracker.load(context);
     current = fakePageView();
     await tracker.load(context);
-    expect(requests).toBe(1);
-    expect(current.element.textContent).toBe("8");
+    assert.strictEqual(requests, 1);
+    assert.strictEqual(current.element.textContent, "8");
   });
 
   test("prevents an old asynchronous result from updating a new article", async () => {
@@ -686,8 +670,8 @@ describe("Twikoo article page views", () => {
     });
     releaseFirst({ time: 2, updated: 1 });
     await firstLoad;
-    expect(second.element.textContent).toBe("21");
-    expect(requests).toBe(2);
+    assert.strictEqual(second.element.textContent, "21");
+    assert.strictEqual(requests, 2);
   });
 
   test("counts initial, PJAX and history views once while ignoring comment reloads", async () => {
@@ -719,14 +703,14 @@ describe("Twikoo article page views", () => {
       document,
       importer,
     );
-    expect(installCommentRuntime(
+    assert.strictEqual(installCommentRuntime(
       withProvider("twikoo", TWIKOO_NETLIFY_ENDPOINT),
       fakeWindow,
       document,
       importer,
-    )).toBe(uninstall);
+    ), uninstall);
     await settleRuntime();
-    expect(requestedPaths).toEqual(["/posts/current/"]);
+    assert.deepStrictEqual(requestedPaths, ["/posts/current/"]);
 
     fakeWindow.dispatch("pjax:before");
     fakeWindow.location.pathname = "/posts/next/";
@@ -734,18 +718,18 @@ describe("Twikoo article page views", () => {
     fakeWindow.dispatch("pjax:success");
     fakeWindow.dispatch("pjax:complete");
     await settleRuntime();
-    expect(requestedPaths).toEqual(["/posts/current/", "/posts/next/"]);
+    assert.deepStrictEqual(requestedPaths, ["/posts/current/", "/posts/next/"]);
 
     await fakeWindow.loadComments?.();
     await fakeWindow.loadComments?.();
-    expect(commentLoads).toBeGreaterThanOrEqual(2);
-    expect(requestedPaths).toHaveLength(2);
+    assert.ok(commentLoads >= 2);
+    assert.strictEqual(requestedPaths.length, 2);
 
     fakeWindow.location.pathname = "/posts/current/";
     current = fakePageView("/posts/current/");
     fakeWindow.dispatch("pjax:complete");
     await settleRuntime();
-    expect(requestedPaths).toEqual([
+    assert.deepStrictEqual(requestedPaths, [
       "/posts/current/",
       "/posts/next/",
       "/posts/current/",
@@ -775,8 +759,8 @@ describe("Twikoo article page views", () => {
       async () => module,
     );
     await settleRuntime();
-    expect(requests).toBe(1);
-    expect(view.element.textContent).toBe("0");
+    assert.strictEqual(requests, 1);
+    assert.strictEqual(view.element.textContent, "0");
     uninstall();
   });
 
@@ -809,9 +793,9 @@ describe("Twikoo article page views", () => {
         },
       );
       await settleRuntime();
-      expect(imports).toBe(1); // Existing comments still load independently.
-      expect(trackerCreations).toBe(0);
-      expect(view.wrapper.hidden).toBeTrue();
+      assert.strictEqual(imports, 1); // Existing comments still load independently.
+      assert.strictEqual(trackerCreations, 0);
+      assert.strictEqual(view.wrapper.hidden, true);
       uninstall();
     }
 
@@ -828,8 +812,8 @@ describe("Twikoo article page views", () => {
       },
     );
     await settleRuntime();
-    expect(disabledImports).toBe(0);
-    expect(disabledView.wrapper.hidden).toBeTrue();
+    assert.strictEqual(disabledImports, 0);
+    assert.strictEqual(disabledView.wrapper.hidden, true);
     uninstallDisabled();
 
     const listingWindow = new FakeWindow();
@@ -849,7 +833,7 @@ describe("Twikoo article page views", () => {
       async () => module,
     );
     await settleRuntime();
-    expect(pageViewTrackerCreations).toBe(0);
+    assert.strictEqual(pageViewTrackerCreations, 0);
     uninstallListing();
   });
 });
@@ -858,25 +842,25 @@ describe("rendered comment contract", () => {
   test("keeps a lazy provider-neutral container and theme-aware styles", async () => {
     const themeConfig = await readText("_config.kratos-rebirth.yml");
     const css = await readText("frontend/comments.css");
-    expect(themeConfig).toContain("data-comments-container");
-    expect(themeConfig).toContain('class="kr-comments lazy-load"');
-    expect(css).toContain('html[data-theme="dark"] #comments-root');
+    assertContains(themeConfig, "data-comments-container");
+    assertContains(themeConfig, 'class="kr-comments lazy-load"');
+    assertContains(css, 'html[data-theme="dark"] #comments-root');
   });
 
   test("keeps the upstream count class only as a template compatibility marker", async () => {
     const themeConfig = await readText("_config.kratos-rebirth.yml");
-    expect(themeConfig).toContain("comment-count waline-comment-count");
-    expect(themeConfig).not.toContain('/comments/waline.css?v=');
-    expect(themeConfig).not.toContain('/comments/waline-overrides.css?v=');
+    assertContains(themeConfig, "comment-count waline-comment-count");
+    assertNotContains(themeConfig, '/comments/waline.css?v=');
+    assertNotContains(themeConfig, '/comments/waline-overrides.css?v=');
   });
 
   test("renders page views only on posts without Twikoo's implicit counter id", async () => {
     const themeConfig = await readText("_config.kratos-rebirth.yml");
-    expect(themeConfig).toContain("pageview-count waline-pageview-count");
-    expect(themeConfig).not.toContain('id="twikoo_visitors"');
+    assertContains(themeConfig, "pageview-count waline-pageview-count");
+    assertNotContains(themeConfig, 'id="twikoo_visitors"');
     const visitSection = themeConfig.split("visit_count:")[1]?.split("additional_injections:")[0];
-    expect(visitSection).toContain("- post");
-    expect(visitSection).not.toContain("- index");
-    expect(themeConfig).toContain("/comments/comments.js?v=20261226-1");
+    assertContains(visitSection, "- post");
+    assertNotContains(visitSection, "- index");
+    assertContains(themeConfig, "/comments/comments.js?v=20261226-1");
   });
 });

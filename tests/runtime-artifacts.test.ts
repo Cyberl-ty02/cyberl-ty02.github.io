@@ -1,5 +1,5 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 import { readText } from "../tools/runtime-io.ts";
 
 import {
@@ -14,14 +14,12 @@ import {
 import { spawnSync } from "node:child_process";
 describe("runtime artifact manifest", () => {
   test("declares unique first-party build outputs and their module boundaries", () => {
-    expect(
-      bundledRuntimeArtifacts.map(({ source, output, target, format }) => ({
+    assert.deepStrictEqual(bundledRuntimeArtifacts.map(({ source, output, target, format }) => ({
         source,
         output,
         target,
         format,
-      })),
-    ).toEqual([
+      })), [
       {
         source: "frontend/search.ts",
         output: "source/search/search.js",
@@ -116,21 +114,15 @@ describe("runtime artifact manifest", () => {
   });
 
   test("tracks the Twikoo client, every locale and the required license", () => {
-    expect(twikooLocaleNames).toHaveLength(7);
-    expect(
-      vendoredRuntimeArtifacts.filter((artifact) =>
-        artifact.output.startsWith("source/comments/twikoo/")),
-    ).toHaveLength(9);
-    expect(
-      vendoredRuntimeArtifacts.filter((artifact) => artifact.format === "license"),
-    ).toHaveLength(3);
-    expect(
-      vendoredRuntimeArtifacts
+    assert.strictEqual(twikooLocaleNames.length, 7);
+    assert.strictEqual(vendoredRuntimeArtifacts.filter((artifact) =>
+        artifact.output.startsWith("source/comments/twikoo/")).length, 9);
+    assert.strictEqual(vendoredRuntimeArtifacts.filter((artifact) => artifact.format === "license").length, 3);
+    assert.strictEqual(vendoredRuntimeArtifacts
         .filter((artifact) => artifact.output.startsWith("source/comments/twikoo/"))
         .every(
         (artifact) => artifact.licenseOutput === "source/comments/twikoo/LICENSE",
-      ),
-    ).toBe(true);
+      ), true);
   });
 
   test("tracks every font referenced by the vendored KaTeX stylesheet", async () => {
@@ -142,20 +134,18 @@ describe("runtime artifact manifest", () => {
       .filter((artifact) => artifact.format === "font")
       .map((artifact) => artifact.output.slice("source/katex/fonts/".length));
 
-    expect(katexFontFamilies).toHaveLength(20);
-    expect(katexFontExtensions).toEqual(["ttf", "woff", "woff2"]);
-    expect(new Set(declaredFonts)).toEqual(new Set(referencedFonts));
-    expect(
-      vendoredRuntimeArtifacts
+    assert.strictEqual(katexFontFamilies.length, 20);
+    assert.deepStrictEqual(katexFontExtensions, ["ttf", "woff", "woff2"]);
+    assert.deepStrictEqual(new Set(declaredFonts), new Set(referencedFonts));
+    assert.strictEqual(vendoredRuntimeArtifacts
         .filter((artifact) => artifact.output.startsWith("source/katex/"))
-        .every((artifact) => artifact.licenseOutput === "source/katex/LICENSE"),
-    ).toBeTrue();
+        .every((artifact) => artifact.licenseOutput === "source/katex/LICENSE"), true);
   });
 
   test("has no duplicate or retired Waline outputs", () => {
     const outputs = runtimeArtifacts.map((artifact) => artifact.output);
-    expect(new Set(outputs).size).toBe(outputs.length);
-    expect(outputs.some((output) => /waline/iu.test(output))).toBe(false);
+    assert.strictEqual(new Set(outputs).size, outputs.length);
+    assert.strictEqual(outputs.some((output) => /waline/iu.test(output)), false);
   });
 
   test("keeps every required generated output under Git tracking", () => {
@@ -164,9 +154,7 @@ describe("runtime artifact manifest", () => {
       ["ls-files", "--error-unmatch", "--", ...runtimeArtifacts.map(({ output }) => output)],
       { encoding: "utf8" },
     );
-    expect(result.status).toBe(0);
-    expect(bundledRuntimeArtifacts.every(({ licenseOutput }) => licenseOutput === null)).toBe(
-      true,
-    );
+    assert.strictEqual(result.status, 0);
+    assert.strictEqual(bundledRuntimeArtifacts.every(({ licenseOutput }) => licenseOutput === null), true);
   });
 });

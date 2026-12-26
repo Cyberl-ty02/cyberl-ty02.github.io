@@ -1,5 +1,6 @@
 import { after, describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains, assertNotContains } from "./assertions.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { build } from "esbuild";
 import { tmpdir } from "node:os";
@@ -58,82 +59,77 @@ async function buildAndReadProvider(
 describe("generated comment provider", () => {
   test("ordinary build reads DEFAULT_COMMENT_PROVIDER without a preview define", async () => {
     const selection = resolveCommentBuildSelection([]);
-    expect(selection.override).toBeNull();
-    expect(selection.define).toBeUndefined();
-    expect(Object.hasOwn(selection, "define")).toBeFalse();
-    expect(selection.effectiveProvider).toBe(DEFAULT_COMMENT_PROVIDER);
+    assert.strictEqual(selection.override, null);
+    assert.strictEqual(selection.define, undefined);
+    assert.strictEqual(Object.hasOwn(selection, "define"), false);
+    assert.strictEqual(selection.effectiveProvider, DEFAULT_COMMENT_PROVIDER);
 
     const generated = await buildAndReadProvider();
-    expect(generated.provider).toBe(DEFAULT_COMMENT_PROVIDER);
-    expect(generated.source).toContain(`comments-provider:${DEFAULT_COMMENT_PROVIDER}`);
+    assert.strictEqual(generated.provider, DEFAULT_COMMENT_PROVIDER);
+    assertContains(generated.source, `comments-provider:${DEFAULT_COMMENT_PROVIDER}`);
   });
 
   for (const provider of ["twikoo", "disabled"] as const) {
     test(`explicit ${provider} build exports the selected provider`, async () => {
       const selection = resolveCommentBuildSelection([`--comments=${provider}`]);
-      expect(Object.hasOwn(selection, "define")).toBeTrue();
+      assert.strictEqual(Object.hasOwn(selection, "define"), true);
 
       const generated = await buildAndReadProvider(provider);
-      expect(generated.provider).toBe(provider);
-      expect(generated.source).toContain(`comments-provider:${provider}`);
+      assert.strictEqual(generated.provider, provider);
+      assertContains(generated.source, `comments-provider:${provider}`);
     });
   }
 
   test("an explicit disabled preview does not change the following ordinary build", async () => {
-    expect((await buildAndReadProvider("disabled")).provider).toBe("disabled");
-    expect((await buildAndReadProvider()).provider).toBe(DEFAULT_COMMENT_PROVIDER);
+    assert.strictEqual((await buildAndReadProvider("disabled")).provider, "disabled");
+    assert.strictEqual((await buildAndReadProvider()).provider, DEFAULT_COMMENT_PROVIDER);
   });
 
   test("isolated preview embeds only the approved loopback endpoint", async () => {
     const isolated = await buildAndReadProvider("twikoo", "http://127.0.0.1:8081");
-    expect(isolated.provider).toBe("twikoo");
-    expect(isolated.endpoint).toBe("http://127.0.0.1:8081");
-    expect(isolated.source).not.toContain("cybltwicom.netlify.app");
+    assert.strictEqual(isolated.provider, "twikoo");
+    assert.strictEqual(isolated.endpoint, "http://127.0.0.1:8081");
+    assertNotContains(isolated.source, "cybltwicom.netlify.app");
 
     const ordinary = await buildAndReadProvider();
-    expect(ordinary.provider).toBe(DEFAULT_COMMENT_PROVIDER);
-    expect(ordinary.endpoint).toBe("https://cybltwicom.netlify.app/.netlify/functions/twikoo");
+    assert.strictEqual(ordinary.provider, DEFAULT_COMMENT_PROVIDER);
+    assert.strictEqual(ordinary.endpoint, "https://cybltwicom.netlify.app/.netlify/functions/twikoo");
   });
 
   test("rejects unsafe or mismatched endpoint preview arguments", () => {
-    expect(() => resolveCommentBuildSelection([
+    assert.throws(() => resolveCommentBuildSelection([
       "--comments=twikoo",
       "--twikoo-endpoint=https://cybltwicom.netlify.app/.netlify/functions/twikoo",
-    ])).toThrow("http://127.0.0.1:8081");
-    expect(() => resolveCommentBuildSelection([
+    ]), { message: /http:\/\/127\.0\.0\.1:8081/u });
+    assert.throws(() => resolveCommentBuildSelection([
       "--comments=disabled",
       "--twikoo-endpoint=http://127.0.0.1:8081",
-    ])).toThrow("twikoo provider");
-    expect(() => resolveCommentBuildSelection([
+    ]), { message: /twikoo provider/u });
+    assert.throws(() => resolveCommentBuildSelection([
       "--comments=twikoo",
       "--twikoo-endpoint=http://127.0.0.1:8081",
       "--twikoo-endpoint=http://127.0.0.1:8081",
-    ])).toThrow("--twikoo-endpoint");
+    ]), { message: /--twikoo-endpoint/u });
   });
 
   test("rejects duplicate or unknown preview arguments", () => {
-    expect(() => resolveCommentBuildSelection(["--comments=legacy-waline"]))
-      .toThrow("legacy-waline 已退役");
-    expect(() => resolveCommentBuildSelection(["--comments=unknown"]))
-      .toThrow("不支持的评论预览提供者");
-    expect(() => resolveCommentBuildSelection([
+    assert.throws(() => resolveCommentBuildSelection(["--comments=legacy-waline"]), { message: /legacy-waline 已退役/u });
+    assert.throws(() => resolveCommentBuildSelection(["--comments=unknown"]), { message: /不支持的评论预览提供者/u });
+    assert.throws(() => resolveCommentBuildSelection([
       "--comments=twikoo",
       "--comments=disabled",
-    ])).toThrow("只能指定一个");
-    expect(() => resolveCommentBuildSelection(["--comment=disabled"]))
-      .toThrow("不支持的评论构建参数");
-    expect(() => resolveCommentBuildSelection(["--comments"]))
-      .toThrow("必须使用 --comments=<value>");
-    expect(() => resolveCommentBuildSelection(["--twikoo-endpoint="]))
-      .toThrow("必须使用 --twikoo-endpoint=<value>");
+    ]), { message: /只能指定一个/u });
+    assert.throws(() => resolveCommentBuildSelection(["--comment=disabled"]), { message: /不支持的评论构建参数/u });
+    assert.throws(() => resolveCommentBuildSelection(["--comments"]), { message: /必须使用 --comments=<value>/u });
+    assert.throws(() => resolveCommentBuildSelection(["--twikoo-endpoint="]), { message: /必须使用 --twikoo-endpoint=<value>/u });
   });
 
   test("generated production and disabled bundles contain no retired Waline chain", async () => {
     for (const provider of [undefined, "disabled"] as const) {
       const generated = await buildAndReadProvider(provider);
-      expect(generated.source).not.toContain("legacy-waline");
-      expect(generated.source).not.toContain("cyblwalcom.zeabur.app");
-      expect(generated.source).not.toContain("/comments/waline.js");
+      assertNotContains(generated.source, "legacy-waline");
+      assertNotContains(generated.source, "cyblwalcom.zeabur.app");
+      assertNotContains(generated.source, "/comments/waline.js");
     }
   });
 });

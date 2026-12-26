@@ -22,13 +22,12 @@
     "check:proofs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts",
     "check:svg-layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-svg-layout.ts",
     "check:types": "tsc --noEmit",
-    "check:types:fast": "tsc --noEmit",
     "clean": "hexo clean",
     "server": "pnpm run build:runtime && hexo server",
     "server:disabled": "pnpm run build:runtime --comments=disabled && hexo server",
     "server:twikoo": "pnpm run build:runtime --comments=twikoo && hexo server",
     "test:contracts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests",
-    "test:typecheck-parity": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/typecheck-parity.test.ts"
+    "test:typecheck-diagnostics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/typecheck-diagnostics.test.ts"
   },
   "hexo": {
     "version": "8.1.2"

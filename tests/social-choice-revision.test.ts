@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains } from "./assertions.ts";
 import { readText } from "../tools/runtime-io.ts";
 
 type TenthsProfile = readonly [number, number];
@@ -78,10 +79,10 @@ describe("single-pie negotiation revision cases", () => {
   test("checks every published profile and all boundary properties", () => {
     for (const item of SINGLE_PIE_CASES) {
       const [x1, x2] = item.profile;
-      expect(allocateTenths(x1, x2)).toEqual(item.shares);
-      expect(pureNashAt(x1, x2)).toBe(item.pureNE);
-      expect(paretoEfficientOnTenthsGrid(x1, x2)).toBe(item.paretoEfficient);
-      expect(envyFreeAt(x1, x2)).toBe(item.envyFree);
+      assert.deepStrictEqual(allocateTenths(x1, x2), item.shares);
+      assert.strictEqual(pureNashAt(x1, x2), item.pureNE);
+      assert.strictEqual(paretoEfficientOnTenthsGrid(x1, x2), item.paretoEfficient);
+      assert.strictEqual(envyFreeAt(x1, x2), item.envyFree);
     }
   });
 
@@ -90,9 +91,9 @@ describe("single-pie negotiation revision cases", () => {
       for (let x2 = 0; x2 <= 10; x2 += 1) {
         const expectedNE = x1 === x2 || (x1 === 10 && x2 === 0);
         const expectedEnvyFree = x1 > x2 || x1 + x2 === 10;
-        expect(pureNashAt(x1, x2)).toBe(expectedNE);
-        expect(paretoEfficientOnTenthsGrid(x1, x2)).toBe(x1 === x2);
-        expect(envyFreeAt(x1, x2)).toBe(expectedEnvyFree);
+        assert.strictEqual(pureNashAt(x1, x2), expectedNE);
+        assert.strictEqual(paretoEfficientOnTenthsGrid(x1, x2), x1 === x2);
+        assert.strictEqual(envyFreeAt(x1, x2), expectedEnvyFree);
       }
     }
   });
@@ -103,19 +104,19 @@ describe("single-pie negotiation revision cases", () => {
     const opponentBefore = utilityB(4, 0);
     const opponentAfter = utilityB(6, 0);
     const concession = opponentAfter - opponentBefore;
-    expect([previousOwn, opponentBefore, opponentAfter, concession]).toEqual([60, 20, 30, 10]);
+    assert.deepStrictEqual([previousOwn, opponentBefore, opponentAfter, concession], [60, 20, 30, 10]);
     const target = previousOwn - concession;
-    expect(target).toBe(50);
+    assert.strictEqual(target, 50);
 
     const candidates = [
       [7, 5],
       [8, 3],
       [6, 7],
     ] as const;
-    expect(candidates.map(([y1, y2]) => utilityB(y1, y2))).toEqual([50, 49, 51]);
-    expect(candidates.map(([y1, y2]) =>
+    assert.deepStrictEqual(candidates.map(([y1, y2]) => utilityB(y1, y2)), [50, 49, 51]);
+    assert.deepStrictEqual(candidates.map(([y1, y2]) =>
       y1 >= 0 && y1 <= 10 && y2 >= 0 && y2 <= 10
-    )).toEqual([true, true, true]);
+    ), [true, true, true]);
   });
 });
 
@@ -130,12 +131,12 @@ describe("voting revision cases", () => {
       ["D", "A", "B", "C"],
     ];
     const scores = bordaFourScore(ballots);
-    expect(scores).toEqual({ A: 15, B: 17, C: 15, D: 13 });
-    expect(Object.values(scores).reduce((sum, score) => sum + score, 0)).toBe(60);
-    expect(ballots.length * (1 + 2 + 3 + 4)).toBe(60);
-    expect([...FOUR_CANDIDATES].sort((left, right) =>
+    assert.deepStrictEqual(scores, { A: 15, B: 17, C: 15, D: 13 });
+    assert.strictEqual(Object.values(scores).reduce((sum, score) => sum + score, 0), 60);
+    assert.strictEqual(ballots.length * (1 + 2 + 3 + 4), 60);
+    assert.strictEqual([...FOUR_CANDIDATES].sort((left, right) =>
       scores[right] - scores[left] || FOUR_CANDIDATES.indexOf(left) - FOUR_CANDIDATES.indexOf(right)
-    )[0]).toBe("B");
+    )[0], "B");
   });
 
   test("checks the four-candidate pairwise cycle and absence of a Condorcet winner", () => {
@@ -146,18 +147,18 @@ describe("voting revision cases", () => {
     ];
     const pair = (left: Candidate, right: Candidate) =>
       [pairwiseVotes(ballots, left, right), pairwiseVotes(ballots, right, left)] as const;
-    expect(pair("A", "B")).toEqual([2, 1]);
-    expect(pair("B", "C")).toEqual([2, 1]);
-    expect(pair("C", "A")).toEqual([2, 1]);
-    expect(pair("D", "A")).toEqual([2, 1]);
-    expect(pair("B", "D")).toEqual([2, 1]);
-    expect(pair("C", "D")).toEqual([3, 0]);
+    assert.deepStrictEqual(pair("A", "B"), [2, 1]);
+    assert.deepStrictEqual(pair("B", "C"), [2, 1]);
+    assert.deepStrictEqual(pair("C", "A"), [2, 1]);
+    assert.deepStrictEqual(pair("D", "A"), [2, 1]);
+    assert.deepStrictEqual(pair("B", "D"), [2, 1]);
+    assert.deepStrictEqual(pair("C", "D"), [3, 0]);
 
     const condorcetWinners = FOUR_CANDIDATES.filter(candidate =>
       FOUR_CANDIDATES.filter(other => other !== candidate)
         .every(other => pairwiseVotes(ballots, candidate, other) >
           pairwiseVotes(ballots, other, candidate)));
-    expect(condorcetWinners).toEqual([]);
+    assert.deepStrictEqual(condorcetWinners, []);
   });
 
   test("checks the ballot-stripping pruning example for every reported order", () => {
@@ -171,11 +172,11 @@ describe("voting revision cases", () => {
       const winner = candidates.sort((left, right) =>
         scores[right] - scores[left] || left.localeCompare(right))[0]!;
       winners.push(winner);
-      expect(winner).not.toBe("C");
+      assert.notStrictEqual(winner, "C");
     }
-    expect(winners).toEqual(["B", "B", "B", "B", "B", "B"]);
-    expect(Math.max(baseFirstPlace.C + 1, 0)).toBe(2);
-    expect(baseFirstPlace.B).toBe(2);
+    assert.deepStrictEqual(winners, ["B", "B", "B", "B", "B", "B"]);
+    assert.strictEqual(Math.max(baseFirstPlace.C + 1, 0), 2);
+    assert.strictEqual(baseFirstPlace.B, 2);
   });
 });
 
@@ -184,9 +185,9 @@ describe("revision article and index contracts", () => {
     const negotiation = await readText(
       "source/_posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining.md",
     );
-    expect(negotiation).toContain("| $(0.4,0.6)$ | $(0.4,0.4)$ | 否 | 否 | 是 |");
-    expect(negotiation).toContain("T_B^{\\mathrm{next}}=6-1=5");
-    expect(negotiation).toContain("proofs/CyberlProofs/SocialChoice.lean");
+    assertContains(negotiation, "| $(0.4,0.6)$ | $(0.4,0.4)$ | 否 | 否 | 是 |");
+    assertContains(negotiation, "T_B^{\\mathrm{next}}=6-1=5");
+    assertContains(negotiation, "proofs/CyberlProofs/SocialChoice.lean");
     let tableWrapperOpen = false;
     let wrappedTables = 0;
     for (const line of negotiation.split(/\r?\n/u)) {
@@ -196,37 +197,37 @@ describe("revision article and index contracts", () => {
       } else if (line === "</div>") {
         tableWrapperOpen = false;
       } else if (/^\|\s*---/u.test(line)) {
-        expect(tableWrapperOpen).toBe(true);
+        assert.strictEqual(tableWrapperOpen, true);
       }
     }
-    expect(wrappedTables).toBe(5);
+    assert.strictEqual(wrappedTables, 5);
 
     const voting = await readText(
       "source/_posts/voting-social-choice-theory/voting-social-choice-theory.md",
     );
-    expect(voting).toContain("(B_A,B_B,B_C,B_D)=(15,17,15,13)");
-    expect(voting).toContain("### Condorcet winner 快速判断");
-    expect(voting).toContain("### 投票操纵的选票剥离法");
-    expect(voting).toContain("noCondorcetWinner");
+    assertContains(voting, "(B_A,B_B,B_C,B_D)=(15,17,15,13)");
+    assertContains(voting, "### Condorcet winner 快速判断");
+    assertContains(voting, "### 投票操纵的选票剥离法");
+    assertContains(voting, "noCondorcetWinner");
 
     const cooperative = await readText(
       "source/_posts/cooperative-games-shapley-banzhaf/cooperative-games-shapley-banzhaf.md",
     );
-    expect(cooperative).toContain("## 一页计算卡");
-    expect(cooperative).toContain("proofs/CyberlProofs/SocialChoice.lean");
+    assertContains(cooperative, "## 一页计算卡");
+    assertContains(cooperative, "proofs/CyberlProofs/SocialChoice.lean");
 
     const index = await readText("source/knowledge/index.md");
-    expect(index).toContain("## 考试速览 / Quick Review");
-    expect(index).toContain("| Pure NE | strategy profile |");
-    expect(index).toContain("/posts/from-turing-test-to-agent-architectures/");
+    assertContains(index, "## 考试速览 / Quick Review");
+    assertContains(index, "| Pure NE | strategy profile |");
+    assertContains(index, "/posts/from-turing-test-to-agent-architectures/");
 
     const concepts = await readText(
       "source/_posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures.md",
     );
-    expect(concepts).toContain("## Turing Test：行为证据能说明什么");
-    expect(concepts).toContain("## Chinese Room：符号操作与语义");
-    expect(concepts).toContain("## SOAR 与 CYC：认知架构和常识知识库");
-    expect(concepts).toContain("## Reflex Agent 与带历史的 Agent");
-    expect(concepts).toContain("## Brooks、Shakey 与反应式智能");
+    assertContains(concepts, "## Turing Test：行为证据能说明什么");
+    assertContains(concepts, "## Chinese Room：符号操作与语义");
+    assertContains(concepts, "## SOAR 与 CYC：认知架构和常识知识库");
+    assertContains(concepts, "## Reflex Agent 与带历史的 Agent");
+    assertContains(concepts, "## Brooks、Shakey 与反应式智能");
   });
 });

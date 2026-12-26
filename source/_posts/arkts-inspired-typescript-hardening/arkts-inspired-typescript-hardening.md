@@ -34,7 +34,7 @@ tags:
 
 以评论插件为例。以前接收计数的函数把返回值声明成 `Promise<TwikooCount[]>`。编译器据此允许我直接遍历响应、读取每项的 `url` 和 `count`。可是远端服务根本没有读过这份接口声明。后来我把入口改成了 `Promise<unknown>`。只看签名，知道的东西变少了。再往下读，程序却必须拿出更多证据。
 
-这也是我保留标准 TypeScript 的原因。[Phase 7 工程现代化](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)已经把运行环境分清了。Bun 构建工具和资源，Hexo 加载兼容 Node 的 CommonJS 插件，浏览器加载 ES 模块。这里有 DOM、上游 JavaScript 和大量 JSON，迁移到 ArkTS 还得重新解决这些接口的适配问题。
+这也是我保留标准 TypeScript 的原因。[Phase 7 工程现代化](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)已经把运行环境分清了。Phase 7 当时由 Bun 构建工具和资源，Hexo 加载兼容 Node 的 CommonJS 插件，浏览器加载 ES 模块；2026-12-26 后续迁移后，构建改由 Node.js + pnpm 与 esbuild 承担同样的分工。这里有 DOM、上游 JavaScript 和大量 JSON，迁移到 ArkTS 还得重新解决这些接口的适配问题。
 
 在这套环境里，`unknown` 让外部输入先停下来，类型守卫把检查结果交给编译器。结构化类型让测试替身只需提供调用者用到的成员，泛型能保留一次异步任务的结果类型，判别联合则让调用者分清成功和失败。每一样都有实际用途。**CSTP 1.0 是我给本站维护约定起的名字**，没有定义新语言，也没有做 ArkTS 兼容性认证。
 
@@ -234,7 +234,7 @@ Phase 7 文章最后留了一个还没做的实验。换一个没有此前聊天
 
 这次发布前做了一次独立只读接管检查。第一次检查暴露出一些文档缺口。比如只看净化配置，很难知道模板还会在后面执行。知道怎样暂停 Pages 发布，也未必能找到一次正常回滚要验证什么。随后补了渲染顺序、历史文章入口、维护节奏和回滚步骤。这里能确认的是做过一次检查并按反馈修订了文档，修订后没有第二次独立验收的记录。
 
-最后写进仓库的七项原则，可以用七个日常问题记住。
+Phase 7 写进仓库的七项原则，可以用七个日常问题记住；其中第一条的当前工具链表述已随 2026-12-26 的 Node.js + pnpm 迁移更新为 Node-standard 与 pnpm-managed，其余原则继续适用。
 
 1. **Bun-first**。拿到仓库先用什么安装和构建？从 `package.json` 取版本，用锁文件冻结安装。
 2. **TypeScript-standard**。自有代码按什么规则检查？以标准 TypeScript 配置和可执行测试为准。

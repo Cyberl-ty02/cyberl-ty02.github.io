@@ -1,5 +1,5 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 
 import { logicTruthRow } from "../frontend/study-models.ts";
 import { readText } from "../tools/runtime-io.ts";
@@ -18,7 +18,7 @@ describe("propositional logic article calculations", () => {
     ));
     const rowsAfter = (header: string, columns: number) => {
       const start = source.indexOf(header);
-      expect(start).toBeGreaterThanOrEqual(0);
+      assert.ok(start >= 0);
       const end = source.indexOf("\n\n", start);
       const table = source.slice(start, end);
       return [...table.matchAll(new RegExp(
@@ -33,29 +33,29 @@ describe("propositional logic article calculations", () => {
       "| $P$ | $Q$ | $P\\Rightarrow Q$ | $P\\Leftrightarrow Q$ |",
       4,
     );
-    expect(negated).toHaveLength(4);
-    expect(conjunction).toHaveLength(4);
-    expect(xor).toHaveLength(4);
-    expect(conditional).toHaveLength(4);
+    assert.strictEqual(negated.length, 4);
+    assert.strictEqual(conjunction.length, 4);
+    assert.strictEqual(xor.length, 4);
+    assert.strictEqual(conditional.length, 4);
     negated.forEach(match => {
       const values = match.slice(1).map(value => value === "1");
       const row = logicTruthRow(values[0]!, values[1]!);
-      expect(values.slice(2)).toEqual([row.notP, row.notQ]);
+      assert.deepStrictEqual(values.slice(2), [row.notP, row.notQ]);
     });
     conjunction.forEach(match => {
       const values = match.slice(1).map(value => value === "1");
       const row = logicTruthRow(values[0]!, values[1]!);
-      expect(values.slice(2)).toEqual([row.conjunction, row.disjunction]);
+      assert.deepStrictEqual(values.slice(2), [row.conjunction, row.disjunction]);
     });
     xor.forEach(match => {
       const values = match.slice(1).map(value => value === "1");
       const row = logicTruthRow(values[0]!, values[1]!);
-      expect(values[2]).toBe(row.xor);
+      assert.strictEqual(values[2], row.xor);
     });
     conditional.forEach(match => {
       const values = match.slice(1).map(value => value === "1");
       const row = logicTruthRow(values[0]!, values[1]!);
-      expect(values.slice(2)).toEqual([row.implication, row.biconditional]);
+      assert.deepStrictEqual(values.slice(2), [row.implication, row.biconditional]);
     });
   });
 
@@ -63,7 +63,7 @@ describe("propositional logic article calculations", () => {
     for (const p of [false, true]) for (const q of [false, true]) for (const r of [false, true]) {
       const original = implication(p, q && r);
       const cnf = (!p || q) && (!p || r);
-      expect(cnf).toBe(original);
+      assert.strictEqual(cnf, original);
     }
   });
 
@@ -74,17 +74,17 @@ describe("propositional logic article calculations", () => {
         [p, q, r].map(value => value ? "1" : "0").join(""),
       );
     }
-    expect(models).toEqual(["000", "001", "011", "111"]);
-    expect(models.every(bits => implication(bits[0] === "1", bits[2] === "1"))).toBe(true);
-    expect(models.some(bits => !implication(bits[2] === "1", bits[0] === "1"))).toBe(true);
+    assert.deepStrictEqual(models, ["000", "001", "011", "111"]);
+    assert.strictEqual(models.every(bits => implication(bits[0] === "1", bits[2] === "1")), true);
+    assert.strictEqual(models.some(bits => !implication(bits[2] === "1", bits[0] === "1")), true);
   });
 
   test("replays the resolution refutation to the empty clause", () => {
     const c5 = resolve([-1, 2], [1], 1);
     const c6 = resolve([-2, 3], c5, 2);
     const empty = resolve([-3], c6, 3);
-    expect(c5).toEqual([2]);
-    expect(c6).toEqual([3]);
-    expect(empty).toEqual([]);
+    assert.deepStrictEqual(c5, [2]);
+    assert.deepStrictEqual(c6, [3]);
+    assert.deepStrictEqual(empty, []);
   });
 });

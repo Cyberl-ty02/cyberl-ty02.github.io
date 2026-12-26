@@ -14,8 +14,9 @@ The site uses [Hexo](https://hexo.io/) with
 [Kratos-Rebirth](https://github.com/Candinya/Kratos-Rebirth), Node.js LTS, pnpm, TypeScript,
 Twikoo, and GitHub Pages.
 
-The CSTP 1.0 maintenance baseline is Node.js-LTS-first, TypeScript-standard,
-upstream-friendly, reproducible, secure-by-default, and self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
+The CSTP 1.0 maintenance baseline is Node-standard, pnpm-managed,
+TypeScript-standard, upstream-friendly, reproducible, secure-by-default, and
+self-describing. [`AGENTS.md`](AGENTS.md) defines the operational rules.
 
 The optional formal assurance layer under `proofs/` uses Lean 4 Core/Std for selected logic and uniform search-tree statements. It is offline verification only: the published site and normal build do not load Lean or add proof runtime assets.
 
@@ -59,12 +60,16 @@ pnpm run server:disabled
 `pnpm run server` and `pnpm run server:twikoo` use production comments. Run
 `pnpm run build` after previewing to restore the tracked default assets.
 
-The standard TypeScript, test, and content checks can be run separately with
-`pnpm run check`. For type-system or toolchain changes, also run
-`pnpm run check:types:fast` and `pnpm run test:typecheck-parity`. The fast alias
-uses the same pinned official TypeScript compiler; the parity contract exercises
-the reviewed strict diagnostic cases. The normal and detached linked-worktree
-build parity check runs with
+The standard TypeScript, test, and content gate runs with `pnpm run check`.
+`pnpm run check:types` is the sole formal strict TypeScript check inside that
+gate; rerun it explicitly when working on types or tooling. The main tests use
+Node.js native `node:test` and `node:assert/strict`. The former generic expect
+compatibility layer has been removed, leaving only small domain helpers for
+contains/not-contains checks and floating-point tolerance in
+`tests/assertions.ts`. The 11 reviewed strict compiler diagnostic cases remain
+available as `pnpm run test:typecheck-diagnostics`; they are not part of the
+default `check` command or the current pull-request workflow. The normal and
+detached linked-worktree build parity check runs with
 `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts`. Additional maintenance contracts are
 documented in [`AGENTS.md`](AGENTS.md).
 
@@ -147,6 +152,26 @@ graph resolves to the same reviewed version, the frozen lockfile is refreshed,
 and tests plus `pnpm audit` still pass. Record new security-driven overrides with
 the affected advisory, compatibility reason, and exit condition.
 
+During the Bun-to-pnpm migration, four graph-preservation overrides were added
+to reproduce versions already reviewed in the former Bun lockfile:
+`@isaacs/nonrecursive-glob-match@1.1.8` is used by `minimatch`;
+`fast-xml-builder@1.3.2` and `is-unsafe@2.0.3` are used by the XML parser behind
+feed generation; and `path-scurry@4.1.3` is used by `glob` and Stylus. These
+entries are compatibility controls, not separate CVE claims. Remove each entry
+after an unconstrained pnpm resolution selects the same reviewed version and the
+frozen install, tests, signatures, and vulnerability audits pass.
+
+The validation commit also aligned `htmlparser2` to 12.0.0 and `jsdom` to
+31.3.0, resolving `domutils@4.1.2` and `parse5@8.1.1`. This avoids the affected
+versions previously reached through `jsdom@25` and `htmlparser2@10`, including
+`GHSA-42h4-gpjh-8xhf`, `GHSA-67qx-9g9r-35qr`, `GHSA-qx47-vpjg-465w`,
+`GHSA-f3vc-4w2g-4762`, `GHSA-5pwf-qwq7-cwxj`, `GHSA-pvqx-4ghw-x6gp`, and
+`GHSA-wp8c-jm64-5g84`. The `form-data` override was removed because the new
+jsdom graph no longer uses it; `ws@8.23.3` remains a conservative guard for
+transitive consumers. Keep the security overrides until upstream dependency
+ranges naturally resolve patched versions and a refreshed frozen lockfile
+passes the same checks without them.
+
 Node.js executes project TypeScript through native type stripping, which only
 erases types. `pnpm run check:types` is still the authoritative strict
 TypeScript check. esbuild owns the browser and Hexo bundle build, while Hexo
@@ -154,8 +179,47 @@ and Kratos-Rebirth keep their upstream JavaScript/EJS behavior. Do not retain
 `bun.lock`, `bunfig.toml`, `@types/bun`, or Bun-only APIs alongside this
 toolchain; historical articles may still describe the former Bun setup.
 
-To roll back the toolchain migration, choose the operation that matches the
-landed history rather than assuming every commit can be reverted directly:
+### Cross-platform handoff
+
+The pinned toolchain is Node.js 26.15.1, pnpm 12.30.1, TypeScript 7.1.2, and
+esbuild 0.28.2. `.node-version` and `package.json#packageManager` pin the
+runtime and package manager; `pnpm-lock.yaml` is the only npm-ecosystem
+lockfile. Always install with
+`pnpm install --frozen-lockfile --ignore-scripts`, and run the security audits
+with `pnpm audit`, `pnpm audit signatures`, and `pnpm audit engines`. Keep
+install scripts disabled unless a package genuinely needs a reviewed lifecycle
+script.
+
+For Windows handoff, install Node.js 26.15.1 and pnpm 12.30.1 from the official
+release or a trusted package manager after checking the source and version.
+Confirm that `node --version` and `pnpm --version` resolve to the intended
+installation instead of an old shim or duplicate installation; fix `PATH` and
+`PATHEXT` resolution before building. Remove stale project `node_modules`, then
+run the frozen install, `pnpm run check`, `pnpm run test:typecheck-diagnostics`
+when changing tooling or types, `pnpm run check:proofs`, `pnpm run clean`, and
+`pnpm run build`. Exercise `pnpm exec esbuild --version` and a bundle build to
+verify that the platform-specific esbuild binary is present. Scoop's
+`lean-cli` is LeanCloud's deployment CLI and is not Lean 4; install the pinned
+official Lean 4.37.1 release through Elan or an equivalent official
+distribution, and check `lean --version`, `lake --version`, and
+`lean --print-prefix`.
+
+On Gentoo musl, upstream Node.js and Lean Linux releases are glibc-linked. Run
+them through an isolated glibc-compatible runtime or loader, or through a
+separately verified musl build, without changing the system libc. Do not leak a
+glibc loader's `LD_LIBRARY_PATH` into system musl tools such as Git. Confirm
+`node --version`, `pnpm --version`, `lean --print-prefix`, and
+`pnpm exec esbuild --version` before trusting a build. The current local
+candidate was checked on Gentoo musl with isolated glibc loaders; Windows 11,
+Gentoo glibc, and Ubuntu CI remain `NOT TESTED` until the candidate is pushed
+and run on those platforms.
+
+The Bun setup is retained only as a historical emergency rollback path, not
+the current supported toolchain. Its last pre-migration baseline is commit
+`5525a78031d4ec392d4899f96cdf73d6fa8673b2`. Choose the rollback operation that
+matches the landed history rather than assuming every commit can be reverted
+directly; preserve later content changes and restore the toolchain files from
+that baseline when a direct revert is impractical:
 
 ```bash
 # Ordinary linear migration commits:

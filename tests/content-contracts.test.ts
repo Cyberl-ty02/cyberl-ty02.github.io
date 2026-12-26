@@ -1,5 +1,5 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 
 import { parsePostMetadata } from "../tools/content-contracts.ts";
 
@@ -16,7 +16,7 @@ tags:
 ---
 body
 `);
-    expect(block).toEqual({
+    assert.deepStrictEqual(block, {
       category: "网站与博客",
       date: { present: true, valid: true },
       donate: false,
@@ -34,7 +34,7 @@ tags: [博客, 开发工具]
 ---
 body
 `);
-    expect(inline.tags).toEqual(["博客", "开发工具"]);
+    assert.deepStrictEqual(inline.tags, ["博客", "开发工具"]);
   });
 
   test("keeps malformed field types visible to the caller", () => {
@@ -48,7 +48,7 @@ tags: 博客
 body
 `);
 
-    expect(metadata).toEqual({
+    assert.deepStrictEqual(metadata, {
       category: undefined,
       date: { present: true, valid: false },
       donate: "false",
@@ -60,7 +60,7 @@ body
 
   test("distinguishes missing dates from invalid date values and strings", () => {
     const missing = parsePostMetadata("---\ntitle: Missing date\n---\nbody\n");
-    expect(missing.date).toEqual({ present: false, valid: false });
+    assert.deepStrictEqual(missing.date, { present: false, valid: false });
 
     for (const dateLine of [
       'date: "not-a-date"',
@@ -69,23 +69,20 @@ body
       "date: 123",
     ]) {
       const metadata = parsePostMetadata(`---\n${dateLine}\n---\nbody\n`);
-      expect(metadata.date).toEqual({ present: true, valid: false });
+      assert.deepStrictEqual(metadata.date, { present: true, valid: false });
     }
 
     const validStrings = parsePostMetadata(
       '---\ndate: "2020-01-02 03:04:05"\nupdated: "2021-02-03T04:05:06Z"\n---\nbody\n',
     );
-    expect(validStrings.date).toEqual({ present: true, valid: true });
-    expect(validStrings.updated).toEqual({ present: true, valid: true });
+    assert.deepStrictEqual(validStrings.date, { present: true, valid: true });
+    assert.deepStrictEqual(validStrings.updated, { present: true, valid: true });
   });
 
   test("rejects missing, suffix-only, JSON, and invalid YAML front matter", () => {
-    expect(() => parsePostMetadata("plain body\n")).toThrow("缺少以 --- 包围");
-    expect(() => parsePostMetadata("title: suffix-only\n---\nbody\n"))
-      .toThrow("缺少以 --- 包围");
-    expect(() => parsePostMetadata(';;;\n"title": "JSON"\n;;;\nbody\n'))
-      .toThrow("缺少以 --- 包围");
-    expect(() => parsePostMetadata("---\ntags: [unterminated\n---\nbody\n"))
-      .toThrow();
+    assert.throws(() => parsePostMetadata("plain body\n"), { message: /缺少以 --- 包围/u });
+    assert.throws(() => parsePostMetadata("title: suffix-only\n---\nbody\n"), { message: /缺少以 --- 包围/u });
+    assert.throws(() => parsePostMetadata(';;;\n"title": "JSON"\n;;;\nbody\n'), { message: /缺少以 --- 包围/u });
+    assert.throws(() => parsePostMetadata("---\ntags: [unterminated\n---\nbody\n"));
   });
 });

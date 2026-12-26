@@ -1,5 +1,5 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 
 import { parsePostMetadata } from "../tools/content-contracts.ts";
 import {
@@ -14,11 +14,11 @@ import {
 import { globFiles, readText } from "../tools/runtime-io.ts";
 describe("content taxonomy", () => {
   test("keeps unique non-empty categories and tags", () => {
-    expect(new Set(categories).size).toBe(categories.length);
-    expect(new Set(tags).size).toBe(tags.length);
-    expect(categories.every(category => category.trim())).toBe(true);
-    expect(tags.every(tag => tag.trim())).toBe(true);
-    expect(categories).toEqual([
+    assert.strictEqual(new Set(categories).size, categories.length);
+    assert.strictEqual(new Set(tags).size, tags.length);
+    assert.strictEqual(categories.every(category => category.trim()), true);
+    assert.strictEqual(tags.every(tag => tag.trim()), true);
+    assert.deepStrictEqual(categories, [
       "人工智能与数学",
       "Linux 与 BSD",
       "Windows",
@@ -32,23 +32,23 @@ describe("content taxonomy", () => {
     const usedTags = new Set<string>();
     for (const path of await globFiles("source/_posts/**/*.md")) {
       const metadata = parsePostMetadata(await readText(path));
-      expect(metadata.category).toBeDefined();
-      expect(allowedCategories.has(metadata.category!)).toBe(true);
-      expect(metadata.tags).toBeDefined();
-      expect(metadata.tags!.length).toBeGreaterThan(0);
-      expect(metadata.tags!.length).toBeLessThanOrEqual(maximumTagsPerPost);
-      expect(new Set(metadata.tags).size).toBe(metadata.tags!.length);
+      assert.notStrictEqual(metadata.category, undefined);
+      assert.strictEqual(allowedCategories.has(metadata.category!), true);
+      assert.notStrictEqual(metadata.tags, undefined);
+      assert.ok(metadata.tags!.length > 0);
+      assert.ok(metadata.tags!.length <= maximumTagsPerPost);
+      assert.strictEqual(new Set(metadata.tags).size, metadata.tags!.length);
       for (const tag of metadata.tags!) {
-        expect(allowedTags.has(tag)).toBe(true);
+        assert.strictEqual(allowedTags.has(tag), true);
         usedTags.add(tag);
       }
     }
-    expect([...usedTags].sort()).toEqual([...allowedTags].sort());
+    assert.deepStrictEqual([...usedTags].sort(), [...allowedTags].sort());
   });
 
   test("matches the theme's whitespace slug rule for taxonomy pages", () => {
-    expect(taxonomySlug("Linux 与 BSD")).toBe("Linux-与-BSD");
-    expect(taxonomySlug("人工智能与数学")).toBe("人工智能与数学");
-    expect(taxonomySlug(" 开发工具 ")).toBe("开发工具");
+    assert.strictEqual(taxonomySlug("Linux 与 BSD"), "Linux-与-BSD");
+    assert.strictEqual(taxonomySlug("人工智能与数学"), "人工智能与数学");
+    assert.strictEqual(taxonomySlug(" 开发工具 "), "开发工具");
   });
 });

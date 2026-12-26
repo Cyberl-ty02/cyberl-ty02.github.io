@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains } from "./assertions.ts";
 
 import {
   isOwnGeneratedPublicText,
@@ -19,7 +20,7 @@ describe("generated public text privacy", () => {
       "public/comments/comments.js",
       "public/comments/twikoo.js",
     ]) {
-      expect(isOwnGeneratedPublicText(path)).toBeTrue();
+      assert.strictEqual(isOwnGeneratedPublicText(path), true);
     }
   });
 
@@ -35,7 +36,7 @@ describe("generated public text privacy", () => {
       "public/js/kr-core.min.js",
       "public/images/friends/example.png",
     ]) {
-      expect(isOwnGeneratedPublicText(path)).toBeFalse();
+      assert.strictEqual(isOwnGeneratedPublicText(path), false);
     }
   });
 
@@ -54,21 +55,18 @@ describe("generated public text privacy", () => {
       ].join("\n"),
     );
 
-    expect(problems).toContain("public/atom.xml: 生成结果包含本机用户目录");
-    expect(problems).toContain("public/atom.xml: 生成结果包含GitHub 凭据");
-    expect(problems).toContain("public/atom.xml: 生成结果包含疑似 API 密钥");
-    expect(problems).toContain("public/atom.xml: 生成结果包含 MongoDB 连接字符串");
-    expect(problems).toContain(
-      "public/atom.xml: 生成结果包含已退役的 Waline endpoint 或可加载资源引用",
-    );
-    expect(scanGeneratedPublicText("public/index.html", '<script src="/comments/waline.js"></script>'))
-      .toContain("public/index.html: 生成结果包含已退役的 Waline endpoint 或可加载资源引用");
+    assertContains(problems, "public/atom.xml: 生成结果包含本机用户目录");
+    assertContains(problems, "public/atom.xml: 生成结果包含GitHub 凭据");
+    assertContains(problems, "public/atom.xml: 生成结果包含疑似 API 密钥");
+    assertContains(problems, "public/atom.xml: 生成结果包含 MongoDB 连接字符串");
+    assertContains(problems, "public/atom.xml: 生成结果包含已退役的 Waline endpoint 或可加载资源引用");
+    assertContains(scanGeneratedPublicText("public/index.html", '<script src="/comments/waline.js"></script>'), "public/index.html: 生成结果包含已退役的 Waline endpoint 或可加载资源引用");
   });
 
   test("accepts clean generated feeds and pages", () => {
-    expect(scanGeneratedPublicText(
+    assert.deepStrictEqual(scanGeneratedPublicText(
       "public/atom.xml",
       `<?xml version="1.0"?><feed><title>示例站点</title><link href="https://example.test/"/></feed>`,
-    )).toEqual([]);
+    ), []);
   });
 });

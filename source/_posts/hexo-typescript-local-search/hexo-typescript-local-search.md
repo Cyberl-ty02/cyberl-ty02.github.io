@@ -50,7 +50,7 @@ Kratos-Rebirth 已经能做这件事。它生成索引，浏览器取回索引�
 
 ![构建时从 71 条原生记录中选出 52 条，浏览器在第一次非空查询时读取公开索引。](/figures/local-search-index.svg)
 
-这沿用了[博客工程现代化时的分工](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。Bun 把 `plugins/search-index.ts` 构建成 Hexo 能加载的 CommonJS 入口，再把 `frontend/search.ts` 和样式构建成浏览器资源。GitHub Pages 只需分发静态文件，匹配在浏览器内进行，查询无需交给第三方搜索服务。普通文章也不用预先加载搜索客户端。
+这沿用了[博客工程现代化时的分工](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。Phase 7 当时由 Bun 把 `plugins/search-index.ts` 构建成 Hexo 能加载的 CommonJS 入口，再把 `frontend/search.ts` 和样式构建成浏览器资源；2026-12-26 迁回 Node.js + pnpm 后，esbuild 继续承担同样的构建分工。GitHub Pages 只需分发静态文件，匹配在浏览器内进行，查询无需交给第三方搜索服务。普通文章也不用预先加载搜索客户端。
 
 这次没有 fork 主题、改写 `node_modules` 或增加第三方依赖。不过 `setView` 是 Hexo 的接口，`_pages/search.ejs` 这个名字和 PJAX 如何重放页面脚本却由主题决定。升级主题时，值得分别直接打开搜索页、从文章点进去，再检查一次有没有两个脚本同时处理表单。
 

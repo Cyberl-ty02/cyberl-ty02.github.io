@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-07 00:00:00
-updated: 2026-12-20 00:00:00
+updated: 2026-12-26 00:00:00
 categories: 网站与博客
 tags:
 - Hexo
@@ -51,13 +51,15 @@ tags:
 }
 ```
 
-这组数值只对应 2026-12-07 的维护记录；当前 override 已随兼容依赖更新，精确值以 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json) 和 [`bun.lock`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/bun.lock) 为准。
+这组数值只对应 2026-12-07 的维护记录；迁移前的 `bun.lock` 可在 [5525a780 历史基线](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/5525a78031d4ec392d4899f96cdf73d6fa8673b2/bun.lock) 查看，当前覆盖项与传递依赖以 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json) 和 [`pnpm-lock.yaml`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/pnpm-lock.yaml) 为准。
 
 版本号只是入口。真正需要证明的是父依赖所调用的 CommonJS/ESM 接口、Stylus 与 EJS 的实际执行路径，以及 Hexo 构建仍能完成。跨主版本 override 会缩窄未来的依赖解析空间，因此它属于有理由、有验证、需要持续观察的技术债，不应被当成永久修复。
 
 ## 本地和 CI 必须从同一份锁开始
 
-本博客坚持 Bun-first，但“运行环境是 Bun”不等于所有第三方代码都能跳过 Node 兼容性检查。构建阶段使用冻结安装：
+> 以下命令、Bun-first 原则和双层类型检查属于 2026-12-07 的历史快照；2026-12-26 的工具链迁移与当前入口见文末“2026-12-26 后续更新”。
+
+当时的博客工程采用 Bun-first，但“运行环境是 Bun”不等于所有第三方代码都能跳过 Node 兼容性检查。构建阶段使用冻结安装：
 
 ```bash
 bun install --frozen-lockfile
@@ -65,11 +67,11 @@ bun run check
 bun run build
 ```
 
-`--frozen-lockfile` 让本地安装和 CI 从相同解析结果开始；没有它，验证可能在无意中改写锁文件，随后测到的只是本机新解析出的依赖图。项目还保留两层不同的类型检查：
+`--frozen-lockfile` 让本地安装和 CI 从相同解析结果开始；没有它，验证可能在无意中改写锁文件，随后测到的只是本机新解析出的依赖图。当时项目还保留两层不同的类型检查：
 
 - TypeScript CLI 的 `tsc --noEmit` 属于标准门禁；
-- Bun 原生 `bun check --no-script --no-pretty` 用于快速检查；
-- parity 测试比较关键诊断，防止两种检查方式悄悄出现分歧。
+- Bun 原生 `bun check --no-script --no-pretty` 用于当时的快速检查；
+- 当时的 parity 测试比较关键诊断，防止两种检查方式悄悄出现分歧。
 
 这些命令回答的问题不同，不能让较快的检查替代标准门禁。项目仍把 Hexo、Kratos-Rebirth 与 Twikoo 当作上游 JavaScript 依赖，只为博客自有 TypeScript 建立模块和检查边界，没有为了“统一语言”去 fork 整条上游链。
 
@@ -177,7 +179,21 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 
 2026 年 12 月 18 日，Twikoo 客户端与 `twikoo-netlify` 后端进一步升级到 2.0.20，分别通过[博客 PR #81](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/pull/81) 与[后端 PR #3](https://github.com/Cyberl-ty02/twikoo-netlify/pull/3)进入各自 `main`。后端先发布，随后更新博客固定客户端和缓存版本；原生 Turnstile 继续保留，固定版本源码复核显示相关路径未变。Twikoo 2.0.20 的[发布记录](https://github.com/twikoojs/twikoo/releases/tag/2.0.20)主要涉及 Server 酱 Max 推送与内部依赖维护，运维边界继续记录在 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。本文的四组 2.0.15/2.0.19 矩阵保持为历史证据，不冒充 2.0.20 的测试结果；生产 2.0.20 同样没有进行真实评论写入、删除或完整 token 生命周期验收。
 
-博客侧的 Bun 管理也进一步收敛：`package.json` 声明 `packageManager: bun@1.4.5`，脚本统一使用 `bun x`；`bunfig.toml` 指向 npm 官方 Registry，并启用 `saveTextLockfile = true` 维护文本 `bun.lock`。当前 TypeScript 为 7.1.2，`overrides` 已更新为 `brace-expansion 5.1.6`、`dompurify 3.5.1`、`fast-xml-parser 5.12.1`、`form-data 4.0.7`、`glob 15.0.8`、`minimatch 11.0.18`、`ws 8.23.3` 等兼容版本；完整集合和传递依赖以 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/package.json) 与 [`bun.lock`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/bun.lock) 为准。与 Hexo 当前依赖范围或日期语义不兼容的 `hexo-front-matter` 5.x、`cross-spawn` 8.x 和 `js-yaml` 5.x 没有强行升级。
+截至 2026 年 12 月 18 日的 Bun 历史快照中，博客侧管理进一步收敛：`package.json` 声明 `packageManager: bun@1.4.5`，脚本统一使用 `bun x`；`bunfig.toml` 指向 npm 官方 Registry，并启用 `saveTextLockfile = true` 维护文本 `bun.lock`。当时 TypeScript 为 7.1.2，`overrides` 已更新为 `brace-expansion 5.1.6`、`dompurify 3.5.1`、`fast-xml-parser 5.12.1`、`form-data 4.0.7`、`glob 15.0.8`、`minimatch 11.0.18`、`ws 8.23.3` 等兼容版本；完整集合和传递依赖以当时 [`package.json`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/5525a78031d4ec392d4899f96cdf73d6fa8673b2/package.json) 与 [`bun.lock`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/5525a78031d4ec392d4899f96cdf73d6fa8673b2/bun.lock) 为准。与 Hexo 当时依赖范围或日期语义不兼容的 `hexo-front-matter` 5.x、`cross-spawn` 8.x 和 `js-yaml` 5.x 没有强行升级。
+
+## 2026-12-26 后续更新
+
+博客构建现已迁移到原生 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 与 esbuild 0.28.2。当前唯一 npm 生态锁文件是 [`pnpm-lock.yaml`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/pnpm-lock.yaml)，冻结安装与审计入口为：
+
+```bash
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run check
+pnpm audit
+pnpm audit signatures
+pnpm audit engines
+```
+
+在 2026-12-26 的本地候选审计中，`pnpm audit` 未发现已知漏洞，`pnpm audit signatures` 核验了 295 个包的 registry 签名，`pnpm audit engines` 未发现不兼容包。这些结果是当时的审计快照，不代表未来不会出现新公告。旧的 Bun 检查、parity 结论与锁文件仅代表迁移前历史；测试已改用 `node:test` 与 `node:assert/strict`，类型检查只保留 `pnpm run check:types`，11 项严格编译器诊断作为 `pnpm run test:typecheck-diagnostics` 保留。更完整的演进说明见[Phase 7 工程的 2026-12-26 后续演进](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。
 
 ## 公开参考
 
@@ -190,7 +206,7 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 - [Twikoo Netlify 的 Turnstile 运维说明](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)
 - [Cloudflare Turnstile 服务端验证](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Netlify Functions 文档](https://docs.netlify.com/build/functions/overview/)
-- [Bun 锁文件与冻结安装说明](https://bun.sh/docs/pm/lockfile)
+- [历史参考：Bun 锁文件与冻结安装说明](https://bun.sh/docs/pm/lockfile)
 - [Hexo 文档](https://hexo.io/docs/)
 - [`GHSA-w5hq-g745-h8pq`](https://github.com/advisories/GHSA-w5hq-g745-h8pq)
 

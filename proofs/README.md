@@ -13,7 +13,14 @@ Node-API, FFI, a remote proof service, or browser Lean runtime resources.
 
 `lean-toolchain` pins `leanprover/lean4:v4.37.1`. Install that official Lean 4
 release (for example with Elan) so `lean` and `lake` are available on `PATH`,
+verify that all three commands resolve to the same official distribution,
 then run:
+
+```bash
+lean --version
+lake --version
+lean --print-prefix
+```
 
 ```bash
 pnpm run check:proofs
@@ -25,9 +32,10 @@ does not provide Lean 4 or Lake.
 
 Upstream Lean Linux binaries are glibc-linked. On a musl host, run them in an
 isolated glibc-compatible runtime or through a glibc loader rather than
-installing a second system libc. Confirm that `lean --print-prefix` reports the
-extracted Lean distribution and that `lake` resolves the same toolchain before
-running the proof check.
+installing a second system libc. Confirm that `lean --version` and `lake
+--version` report 4.37.1, that `lean --print-prefix` reports the extracted Lean
+distribution, and that `lake` resolves the same toolchain before running the
+proof check. Do not export a glibc loader path into system musl tools.
 
 The proof project has no external Lake packages. `lake-manifest.json` therefore
 has an empty `packages` list. `.lake/`, compiled `.olean` files, executables,

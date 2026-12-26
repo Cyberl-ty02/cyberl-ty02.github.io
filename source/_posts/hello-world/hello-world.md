@@ -1,7 +1,7 @@
 ---
 title: 你好，世界！
 date: 2025-01-07 11:32:57
-updated: 2026-12-20 00:00:00
+updated: 2026-12-26 00:00:00
 donate: false
 categories: 随笔与摘录
 tags:
@@ -20,7 +20,7 @@ toc: true
 - Gentoo、Windows、WSL、编辑器和开发工具链的实际配置与迁移记录。
 - Hexo 静态博客的构建、评论系统和长期维护经验。
 
-博客目前使用 [Hexo](https://hexo.io/) 生成静态页面，主题为 [Kratos : Rebirth](https://github.com/Candinya/Kratos-Rebirth)，部署在 GitHub Pages 上。仓库以 [Bun](https://bun.sh/) 和 TypeScript 负责站内自有构建与检查，Hexo 和主题继续沿用上游接口。数学内容由 KaTeX 渲染；教学图使用本地 SVG，部分专题还提供可选交互面板，并在 JavaScript 不可用时保留静态说明。完整工程过程见[个人博客工程现代化与可复现构建实践](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。
+博客目前使用 [Hexo](https://hexo.io/) 生成静态页面，主题为 [Kratos : Rebirth](https://github.com/Candinya/Kratos-Rebirth)，部署在 GitHub Pages 上。仓库以 Node.js 和 [pnpm](https://pnpm.io/) 管理依赖、运行 TypeScript 工具并执行检查，esbuild 负责浏览器资源与 Hexo 兼容包的打包，Hexo 和主题继续沿用上游接口。数学内容由 KaTeX 渲染；教学图使用本地 SVG，部分专题还提供可选交互面板，并在 JavaScript 不可用时保留静态说明。完整工程过程见[个人博客工程现代化与可复现构建实践](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。
 
 评论系统目前使用 [Twikoo](https://twikoo.js.org/)，前端客户端版本在博客仓库中锁定，后端由独立的 Netlify Functions 仓库维护。本站早期使用 Gitalk，后来迁到 Waline；原 Waline 服务退役后，又将经原始资料核验的历史评论重建到 Twikoo。完整过程见[从 Gitalk、Waline 到 Twikoo：Hexo 博客评论迁移与数据修复实践](/posts/gitalk-waline-twikoo-migration/gitalk-waline-twikoo-migration/)。
 
@@ -39,4 +39,4 @@ toc: true
 
 这些路径是阅读顺序建议，不对应任何私人课程编号或考试范围。页面之间的推荐链接用于保持知识连续性，各篇仍可独立查阅。
 
-截至 2026 年 12 月 20 日，仓库锁定的 Bun 为 1.4.5，TypeScript 为 7.1.2，KaTeX 为 0.19.1；`bunfig.toml` 指向 npm 官方 Registry，并通过 `saveTextLockfile = true` 维护文本 `bun.lock`。评论客户端与独立的 [twikoo-netlify](https://github.com/Cyberl-ty02/twikoo-netlify) 后端均升级到 Twikoo 2.0.20，继续使用原生 Cloudflare Turnstile，运维边界见 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。后续版本和配置以 `package.json`、`bun.lock` 与 `tools/runtime-artifacts.ts` 为准；相关设计与取舍见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。
+截至 2026 年 12 月 20 日的快照中，博客曾锁定 Bun 1.4.5，并使用 `bunfig.toml` 与 `bun.lock`；该配置保留在 Git 历史中。2026 年 12 月 26 日起，仓库已迁移到 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 与 KaTeX 0.19.1，唯一 npm 生态锁文件改为 `pnpm-lock.yaml`，继续通过冻结安装与禁用安装脚本保持可复现。评论客户端与独立的 [twikoo-netlify](https://github.com/Cyberl-ty02/twikoo-netlify) 后端均升级到 Twikoo 2.0.20，继续使用原生 Cloudflare Turnstile，运维边界见 [TURNSTILE.md](https://github.com/Cyberl-ty02/twikoo-netlify/blob/main/TURNSTILE.md)。后续版本和配置以 `package.json`、`pnpm-lock.yaml` 与 `tools/runtime-artifacts.ts` 为准；相关设计与取舍见[从依赖审计到受控发布](/posts/hexo-dependency-security-and-controlled-release/hexo-dependency-security-and-controlled-release/)。

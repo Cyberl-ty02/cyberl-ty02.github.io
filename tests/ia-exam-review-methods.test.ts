@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains, assertNotContains } from "./assertions.ts";
 import { readText } from "../tools/runtime-io.ts";
 
 import {
@@ -41,12 +42,10 @@ describe("IA exam-review mathematics", () => {
             actions,
             action => coordinationPayoff(action, k, b, c),
           );
-          expect(independent).toEqual([k]);
-          expect(discreteCoordinationBestResponse(k, n, b, c, 0)).toEqual([k]);
-          expect(
-            bestActions(actions, action =>
-              discreteCoordinationPayoff(action, k, b, c, 0)),
-          ).toEqual([k]);
+          assert.deepStrictEqual(independent, [k]);
+          assert.deepStrictEqual(discreteCoordinationBestResponse(k, n, b, c, 0), [k]);
+          assert.deepStrictEqual(bestActions(actions, action =>
+              discreteCoordinationPayoff(action, k, b, c, 0)), [k]);
         }
 
         for (const own of actions) {
@@ -61,7 +60,7 @@ describe("IA exam-review mathematics", () => {
             );
             const isNash =
               rowBest.includes(own) && columnBest.includes(opponent);
-            expect(isNash).toBe(own === opponent);
+            assert.strictEqual(isNash, own === opponent);
           }
         }
       }
@@ -73,23 +72,23 @@ describe("IA exam-review mathematics", () => {
       [[6, 6], [6, 3]],
       [[3, 6], [8, 8]],
     ] as const;
-    expect(symmetricCoordinationPayoffs).toEqual(independentMatrix);
-    expect(symmetricCoordinationPayoffs[1][1]).toEqual([8, 8]);
-    expect(symmetricCoordinationPayoffs[0][1][0]).toBe(6);
-    expect(symmetricCoordinationPayoffs[1][0][1]).toBe(6);
-    expect(symmetricCoordinationPayoffs[0][0]).toEqual([6, 6]);
-    expect(symmetricCoordinationPayoffs[1][0][0]).toBe(3);
-    expect(symmetricCoordinationPayoffs[0][1][1]).toBe(3);
+    assert.deepStrictEqual(symmetricCoordinationPayoffs, independentMatrix);
+    assert.deepStrictEqual(symmetricCoordinationPayoffs[1][1], [8, 8]);
+    assert.strictEqual(symmetricCoordinationPayoffs[0][1][0], 6);
+    assert.strictEqual(symmetricCoordinationPayoffs[1][0][1], 6);
+    assert.deepStrictEqual(symmetricCoordinationPayoffs[0][0], [6, 6]);
+    assert.strictEqual(symmetricCoordinationPayoffs[1][0][0], 3);
+    assert.strictEqual(symmetricCoordinationPayoffs[0][1][1], 3);
 
     const rowA = 6;
     const rowB = (q: number) => 8 - 5 * q;
     const columnA = 6;
     const columnB = (p: number) => 8 - 5 * p;
 
-    expect(rowA).toBe(rowB(2 / 5));
-    expect(columnA).toBe(columnB(2 / 5));
-    expect(rowA).toBeGreaterThan(rowB(0.5));
-    expect(columnA).toBeGreaterThan(columnB(0.5));
+    assert.strictEqual(rowA, rowB(2 / 5));
+    assert.strictEqual(columnA, columnB(2 / 5));
+    assert.ok(rowA > rowB(0.5));
+    assert.ok(columnA > columnB(0.5));
 
     const candidates = [
       [0, 0],
@@ -104,20 +103,17 @@ describe("IA exam-review mathematics", () => {
       const columnMaximum = Math.max(...columnPayoffs);
       const rowSupport = p === 0 ? [1] : p === 1 ? [0] : [0, 1];
       const columnSupport = q === 0 ? [1] : q === 1 ? [0] : [0, 1];
-      expect(rowSupport.every(action => rowPayoffs[action] === rowMaximum))
-        .toBe(true);
-      expect(
-        columnSupport.every(action => columnPayoffs[action] === columnMaximum),
-      ).toBe(true);
+      assert.strictEqual(rowSupport.every(action => rowPayoffs[action] === rowMaximum), true);
+      assert.strictEqual(columnSupport.every(action => columnPayoffs[action] === columnMaximum), true);
     }
 
     // Boundary support check: a pure q forces a unique pure p, and vice versa.
-    expect(rowA).toBeGreaterThan(rowB(1));
-    expect(rowB(0)).toBeGreaterThan(rowA);
-    expect(columnA).toBeGreaterThan(columnB(1));
-    expect(columnB(0)).toBeGreaterThan(columnA);
-    expect(rowB(2 / 5)).toBe(6);
-    expect(columnB(2 / 5)).toBe(6);
+    assert.ok(rowA > rowB(1));
+    assert.ok(rowB(0) > rowA);
+    assert.ok(columnA > columnB(1));
+    assert.ok(columnB(0) > columnA);
+    assert.strictEqual(rowB(2 / 5), 6);
+    assert.strictEqual(columnB(2 / 5), 6);
   });
 
   test("the two-subgame tree has exactly two pure SPE and no additional NE", () => {
@@ -127,7 +123,7 @@ describe("IA exam-review mathematics", () => {
       RX: [2, 3],
       RY: [5, 0],
     } as const;
-    expect(multipleSpeOutcomes).toEqual(outcomes);
+    assert.deepStrictEqual(multipleSpeOutcomes, outcomes);
 
     type P1Action = "L" | "R";
     type P2Action = "X" | "Y";
@@ -178,8 +174,8 @@ describe("IA exam-review mathematics", () => {
       }
     }
 
-    expect(pureNE).toEqual(["L,XX", "R,YX"]);
-    expect(pureSPE).toEqual(["L,XX", "R,YX"]);
+    assert.deepStrictEqual(pureNE, ["L,XX", "R,YX"]);
+    assert.deepStrictEqual(pureSPE, ["L,XX", "R,YX"]);
   });
 
   test("second-price auction table uses unconditional EP and exact EU", () => {
@@ -198,30 +194,29 @@ describe("IA exam-review mathematics", () => {
           eu += (value - opponent) * probability;
         }
       }
-      expect(ep + eu).toBe(value * f);
+      assert.strictEqual(ep + eu, value * f);
       rows.push({ bid, f, ep, eu });
     }
 
-    expect(rows.find(row => row.bid === 10)).toEqual({
+    assert.deepStrictEqual(rows.find(row => row.bid === 10), {
       bid: 10,
       f: 60,
       ep: 500,
       eu: 100,
     });
-    expect(rows.find(row => row.bid === 11)).toEqual({
+    assert.deepStrictEqual(rows.find(row => row.bid === 11), {
       bid: 11,
       f: 85,
       ep: 750,
       eu: 100,
     });
-    expect(rows.find(row => row.bid === 12)).toEqual({
+    assert.deepStrictEqual(rows.find(row => row.bid === 12), {
       bid: 12,
       f: 100,
       ep: 915,
       eu: 85,
     });
-    expect(rows.filter(row => row.eu === 100).map(row => row.bid))
-      .toEqual([10, 11]);
+    assert.deepStrictEqual(rows.filter(row => row.eu === 100).map(row => row.bid), [10, 11]);
 
     // If ties favor the bidder, the winning event and payment change as well.
     const favorableAtTen = mass
@@ -234,7 +229,7 @@ describe("IA exam-review mathematics", () => {
         }),
         { f: 0, ep: 0, eu: 0 },
       );
-    expect(favorableAtTen).toEqual({ f: 85, ep: 750, eu: 100 });
+    assert.deepStrictEqual(favorableAtTen, { f: 85, ep: 750, eu: 100 });
   });
 
   test("two-round continuation value and all 121 quote pairs reconcile", () => {
@@ -251,12 +246,10 @@ describe("IA exam-review mathematics", () => {
         winPercent * (9 - bid) * 10 +
         (100 - winPercent) * continuationNumeratorPerFailurePercent;
       exactTotals.push(total);
-      expect(total).toBe(
-        winPercent * (9 - bid) * 10 +
-        (100 - winPercent) * continuationNumeratorPerFailurePercent,
-      );
+      assert.strictEqual(total, winPercent * (9 - bid) * 10 +
+        (100 - winPercent) * continuationNumeratorPerFailurePercent);
     }
-    expect(exactTotals).toEqual([
+    assert.deepStrictEqual(exactTotals, [
       2100, 3575, 4060, 3660, 3260, 3525, 2775, 2025, 1275, 0, -1000,
     ]);
 
@@ -287,8 +280,8 @@ describe("IA exam-review mathematics", () => {
         }
       }
     }
-    expect(maximum).toBe(40600);
-    expect(maximizingPairs).toEqual([[2, 6]]);
+    assert.strictEqual(maximum, 40600);
+    assert.deepStrictEqual(maximizingPairs, [[2, 6]]);
   });
 });
 
@@ -307,72 +300,66 @@ describe("IA exam-review article consistency", () => {
       let wrapperOpen = false;
       for (const line of text.split(/\r?\n/u)) {
         if (line.startsWith('<div class="study-table-scroll"')) {
-          expect(wrapperOpen).toBe(false);
+          assert.strictEqual(wrapperOpen, false);
           wrapperOpen = true;
         } else if (line === "</div>") {
-          expect(wrapperOpen).toBe(true);
+          assert.strictEqual(wrapperOpen, true);
           wrapperOpen = false;
         } else if (/^#{1,6}\s/u.test(line)) {
-          expect(wrapperOpen).toBe(false);
+          assert.strictEqual(wrapperOpen, false);
         }
       }
-      expect(wrapperOpen).toBe(false);
+      assert.strictEqual(wrapperOpen, false);
     }
   });
 
   test("all five articles contain their new methods and figures", async () => {
     const bestResponse = await readText(files[0]);
-    expect(bestResponse).toContain("## 离散协调博弈：匹配对手行动是唯一最佳回应");
-    expect(bestResponse).toContain("/figures/discrete-coordination-best-response.svg");
-    expect(bestResponse).toContain("选少了，共同收益下降");
-    expect(bestResponse).toContain("#候选完整策略怎样逐个子博弈检查");
-    expect(
-      bestResponse.split("#候选完整策略怎样逐个子博弈检查").length - 1,
-    ).toBe(1);
+    assertContains(bestResponse, "## 离散协调博弈：匹配对手行动是唯一最佳回应");
+    assertContains(bestResponse, "/figures/discrete-coordination-best-response.svg");
+    assertContains(bestResponse, "选少了，共同收益下降");
+    assertContains(bestResponse, "#候选完整策略怎样逐个子博弈检查");
+    assert.strictEqual(bestResponse.split("#候选完整策略怎样逐个子博弈检查").length - 1, 1);
 
     const mixed = await readText(files[1]);
-    expect(mixed).toContain("## 协调博弈的对角线不是整条混合均衡集合");
-    expect(mixed).toContain("/figures/mixed-coordination-indifference.svg");
-    expect(mixed).toContain("/figures/mixed-coordination-probability-space.svg");
-    expect(mixed).toContain("\\left(\\frac25,\\frac25\\right)");
-    expect(mixed).toContain("#给定分布比较两种支付机制的最优报价");
-    expect(mixed).toContain("任一方单独改选 $A$ 都会从 8 降到 6");
-    expect(mixed).toContain("任一方单独改选 $B$ 都会从 6 降到 3");
-    expect(mixed).not.toContain("从 8 降到 3");
+    assertContains(mixed, "## 协调博弈的对角线不是整条混合均衡集合");
+    assertContains(mixed, "/figures/mixed-coordination-indifference.svg");
+    assertContains(mixed, "/figures/mixed-coordination-probability-space.svg");
+    assertContains(mixed, "\\left(\\frac25,\\frac25\\right)");
+    assertContains(mixed, "#给定分布比较两种支付机制的最优报价");
+    assertContains(mixed, "任一方单独改选 $A$ 都会从 8 降到 6");
+    assertContains(mixed, "任一方单独改选 $B$ 都会从 6 降到 3");
+    assertNotContains(mixed, "从 8 降到 3");
 
     const extensive = await readText(files[2]);
-    expect(extensive).toContain("## 候选完整策略怎样逐个子博弈检查");
-    expect(extensive).toContain("/figures/multiple-spe-equilibria.svg");
-    expect(extensive).toContain("\\bigl(L,(X,X)\\bigr)");
-    expect(extensive).toContain("\\bigl(R,(Y,X)\\bigr)");
-    expect(extensive).toContain(
-      "完整策略在所有子博弈（包括整个原博弈）中都构成 NE",
-    );
-    expect(extensive).toContain(
-      "The complete strategy profile must be a Nash equilibrium in every subgame",
-    );
-    expect(extensive).not.toContain("At every proper subgame");
+    assertContains(extensive, "## 候选完整策略怎样逐个子博弈检查");
+    assertContains(extensive, "/figures/multiple-spe-equilibria.svg");
+    assertContains(extensive, "\\bigl(L,(X,X)\\bigr)");
+    assertContains(extensive, "\\bigl(R,(Y,X)\\bigr)");
+    assertContains(extensive, "完整策略在所有子博弈（包括整个原博弈）中都构成 NE");
+    assertContains(extensive, "The complete strategy profile must be a Nash equilibrium in every subgame");
+    assertNotContains(extensive, "At every proper subgame");
 
     const auction = await readText(files[3]);
-    expect(auction).toContain("### 二价拍卖的独立五列速算与全部最优报价");
-    expect(auction).toContain("| 10 | 0.60 | 5.00 | 1.00 | 6.00 |");
-    expect(auction).toContain("| 11 | 0.85 | 7.50 | 1.00 | 8.50 |");
-    expect(auction).toContain("报价 11 额外覆盖");
-    expect(auction).toContain("失败分支贡献 $(1-F_1)W$");
-    expect(auction).toContain("也就是平局对自身不利，因此");
-    expect(auction).toContain("若改为平局优先自身或随机破平");
-    expect(auction).not.toContain("若平局对自身不利或平局时随机");
+    assertContains(auction, "### 二价拍卖的独立五列速算与全部最优报价");
+    assertContains(auction, "| 10 | 0.60 | 5.00 | 1.00 | 6.00 |");
+    assertContains(auction, "| 11 | 0.85 | 7.50 | 1.00 | 8.50 |");
+    assertContains(auction, "报价 11 额外覆盖");
+    assertContains(auction, "失败分支贡献 $(1-F_1)W$");
+    assertContains(auction, "也就是平局对自身不利，因此");
+    assertContains(auction, "若改为平局优先自身或随机破平");
+    assertNotContains(auction, "若平局对自身不利或平局时随机");
 
     const strategic = await readText(files[4]);
-    expect(strategic).toContain("### 先确认比较的是哪一位玩家的收益");
-    expect(strategic).toContain("| $U$ | $(5,1)$ | $(4,1)$ |");
-    expect(strategic).toContain("## 考场书写：精确值、舍入与多解");
+    assertContains(strategic, "### 先确认比较的是哪一位玩家的收益");
+    assertContains(strategic, "| $U$ | $(5,1)$ | $(4,1)$ |");
+    assertContains(strategic, "## 考场书写：精确值、舍入与多解");
 
     const index = await readText("source/knowledge/index.md");
-    expect(index).toContain("### 题型到第一反应");
-    expect(index).toContain("| Sequential Auction |");
-    expect(index).toContain("| Strategy Profile |");
-    expect(index).toContain("所有子博弈（包括整个原博弈）");
-    expect(index).not.toContain("每个适当子博弈都满足 NE");
+    assertContains(index, "### 题型到第一反应");
+    assertContains(index, "| Sequential Auction |");
+    assertContains(index, "| Strategy Profile |");
+    assertContains(index, "所有子博弈（包括整个原博弈）");
+    assertNotContains(index, "每个适当子博弈都满足 NE");
   });
 });

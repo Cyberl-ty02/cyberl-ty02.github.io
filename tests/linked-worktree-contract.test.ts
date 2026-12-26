@@ -1,5 +1,5 @@
 import { afterEach, describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -106,7 +106,7 @@ describe("linked-worktree build contract", () => {
     const normal = snapshot(24);
     const linked = structuredClone(normal);
 
-    expect(() => compareSnapshots(normal, linked)).not.toThrow();
+    assert.doesNotThrow(() => compareSnapshots(normal, linked));
   });
 
   test("rejects missing, changed, empty, or duplicate article results", () => {
@@ -117,16 +117,10 @@ describe("linked-worktree build contract", () => {
     const duplicate = structuredClone(normal);
     duplicate.articles[1]!.path = duplicate.articles[0]!.path;
 
-    expect(() => compareSnapshots(normal, missing)).toThrow("Article count differs");
-    expect(() => compareSnapshots(normal, changedDate)).toThrow(
-      "different article paths or dates",
-    );
-    expect(() => compareSnapshots(normal, { ...normal, articles: [] })).toThrow(
-      "produced no article pages",
-    );
-    expect(() => compareSnapshots(normal, duplicate)).toThrow(
-      "duplicate article paths",
-    );
+    assert.throws(() => compareSnapshots(normal, missing), { message: /Article count differs/u });
+    assert.throws(() => compareSnapshots(normal, changedDate), { message: /different article paths or dates/u });
+    assert.throws(() => compareSnapshots(normal, { ...normal, articles: [] }), { message: /produced no article pages/u });
+    assert.throws(() => compareSnapshots(normal, duplicate), { message: /duplicate article paths/u });
   });
 
   test("removes only the managed worktree and preserves another registration", () => {
@@ -141,18 +135,17 @@ describe("linked-worktree build contract", () => {
 
     cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, target);
 
-    expect(isRegistered(fixture.repository, target)).toBeFalse();
-    expect(fs.existsSync(target)).toBeFalse();
-    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
-    expect(fs.existsSync(fixture.sentinel)).toBeTrue();
-    expect(() =>
+    assert.strictEqual(isRegistered(fixture.repository, target), false);
+    assert.strictEqual(fs.existsSync(target), false);
+    assert.strictEqual(isRegistered(fixture.repository, fixture.sentinel), true);
+    assert.strictEqual(fs.existsSync(fixture.sentinel), true);
+    assert.throws(() =>
       cleanupManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         fixture.sentinel,
-      ),
-    ).toThrow("outside its controlled directory");
-    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
+      ), { message: /outside its controlled directory/u });
+    assert.strictEqual(isRegistered(fixture.repository, fixture.sentinel), true);
   });
 
   test("rejects the controlled root, its parent, and missing controlled directories", () => {
@@ -162,19 +155,17 @@ describe("linked-worktree build contract", () => {
       path.dirname(fixture.controlledRoot),
       path.join(fixture.controlledRoot, "..", "escape"),
     ]) {
-      expect(() =>
-        cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, target)
-      ).toThrow("outside its controlled directory");
+      assert.throws(() =>
+        cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, target), { message: /outside its controlled directory/u });
     }
 
     const missingRoot = path.join(fixture.root, "missing controlled root");
-    expect(() =>
+    assert.throws(() =>
       cleanupManagedWorktree(
         fixture.repository,
         missingRoot,
         path.join(missingRoot, "target"),
-      )
-    ).toThrow("does not exist");
+      ), { message: /does not exist/u });
   });
 
   test("rejects symbolic link targets and symlink traversal outside the controlled directory", () => {
@@ -188,49 +179,44 @@ describe("linked-worktree build contract", () => {
     const linkType = process.platform === "win32" ? "junction" : "dir";
     const linkedDirectory = path.join(fixture.controlledRoot, "linked");
     fs.symlinkSync(outside, linkedDirectory, linkType);
-    expect(() =>
+    assert.throws(() =>
       cleanupManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         path.join(linkedDirectory, "escape"),
-      )
-    ).toThrow(/symbolic link|resolves outside/iu);
-    expect(() =>
+      ), /symbolic link|resolves outside/iu);
+    assert.throws(() =>
       addManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         path.join(linkedDirectory, "new"),
         fixture.revision,
-      )
-    ).toThrow(/symbolic link|resolves outside/iu);
-    expect(fs.readFileSync(sentinelFile, "utf8")).toBe("keep\n");
+      ), /symbolic link|resolves outside/iu);
+    assert.strictEqual(fs.readFileSync(sentinelFile, "utf8"), "keep\n");
 
     const linkedTarget = path.join(fixture.controlledRoot, "target-link");
     fs.symlinkSync(outside, linkedTarget, linkType);
-    expect(() =>
-      cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, linkedTarget)
-    ).toThrow("must not be a symbolic link");
-    expect(fs.readFileSync(sentinelFile, "utf8")).toBe("keep\n");
-    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
+    assert.throws(() =>
+      cleanupManagedWorktree(fixture.repository, fixture.controlledRoot, linkedTarget), { message: /must not be a symbolic link/u });
+    assert.strictEqual(fs.readFileSync(sentinelFile, "utf8"), "keep\n");
+    assert.strictEqual(isRegistered(fixture.repository, fixture.sentinel), true);
   });
 
   test("cleans the managed worktree after a contract failure", async () => {
     const fixture = createRepositoryFixture();
     const target = path.join(fixture.controlledRoot, "failing contract");
 
-    await expect(
-      withManagedWorktree(
+    await assert.rejects(withManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         target,
         fixture.revision,
         async () => compareSnapshots(snapshot(24), snapshot(23)),
-      ),
-    ).rejects.toThrow("Article count differs");
+      ), { message: /Article count differs/u });
 
-    expect(isRegistered(fixture.repository, target)).toBeFalse();
-    expect(fs.existsSync(target)).toBeFalse();
-    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
+    assert.strictEqual(isRegistered(fixture.repository, target), false);
+    assert.strictEqual(fs.existsSync(target), false);
+    assert.strictEqual(isRegistered(fixture.repository, fixture.sentinel), true);
   });
 
   test("cleans partial add failures and reports Git command failures", () => {
@@ -238,32 +224,30 @@ describe("linked-worktree build contract", () => {
     const failedTarget = path.join(fixture.controlledRoot, "failed add");
     fs.mkdirSync(failedTarget);
 
-    expect(() =>
+    assert.throws(() =>
       addManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         failedTarget,
         "refs/heads/does-not-exist",
-      ),
-    ).toThrow();
-    expect(isRegistered(fixture.repository, failedTarget)).toBeFalse();
-    expect(fs.existsSync(failedTarget)).toBeFalse();
-    expect(isRegistered(fixture.repository, fixture.sentinel)).toBeTrue();
+      ));
+    assert.strictEqual(isRegistered(fixture.repository, failedTarget), false);
+    assert.strictEqual(fs.existsSync(failedTarget), false);
+    assert.strictEqual(isRegistered(fixture.repository, fixture.sentinel), true);
 
     const commandFailureTarget = path.join(fixture.controlledRoot, "command failure");
     fs.mkdirSync(commandFailureTarget);
     const failingRunner: CommandRunner = () => {
       throw new Error("synthetic Git failure");
     };
-    expect(() =>
+    assert.throws(() =>
       cleanupManagedWorktree(
         fixture.repository,
         fixture.controlledRoot,
         commandFailureTarget,
         failingRunner,
-      ),
-    ).toThrow("synthetic Git failure");
-    expect(fs.existsSync(commandFailureTarget)).toBeTrue();
+      ), { message: /synthetic Git failure/u });
+    assert.strictEqual(fs.existsSync(commandFailureTarget), true);
     cleanupManagedWorktree(
       fixture.repository,
       fixture.controlledRoot,

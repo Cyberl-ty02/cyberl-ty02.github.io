@@ -2,20 +2,18 @@ import { describe, test } from "node:test";
 
 import { runCommand } from "../tools/check-linked-worktree.ts";
 import { which } from "../tools/runtime-io.ts";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
 
 describe("Node runtime command helpers", () => {
   test("resolves absolute executables and reports missing commands", () => {
     const resolved = which(process.execPath);
-    expect(resolved).not.toBeNull();
+    assert.notStrictEqual(resolved, null);
     if (resolved !== null) {
-      expect(
-        process.platform === "win32"
+      assert.strictEqual(process.platform === "win32"
           ? resolved.toLowerCase() === process.execPath.toLowerCase()
-          : resolved === process.execPath,
-      ).toBeTrue();
+          : resolved === process.execPath, true);
     }
-    expect(which("cyberl-command-that-does-not-exist-7d8a40")).toBeNull();
+    assert.strictEqual(which("cyberl-command-that-does-not-exist-7d8a40"), null);
   });
 
   test("captures quiet output and preserves nonzero exit failures", () => {
@@ -25,9 +23,9 @@ describe("Node runtime command helpers", () => {
       process.cwd(),
       { quiet: true },
     );
-    expect(captured.exitCode).toBe(0);
-    expect(captured.stdout).toBe("captured");
-    expect(captured.stderr).toBe("");
+    assert.strictEqual(captured.exitCode, 0);
+    assert.strictEqual(captured.stdout, "captured");
+    assert.strictEqual(captured.stderr, "");
 
     const allowed = runCommand(
       process.execPath,
@@ -35,14 +33,13 @@ describe("Node runtime command helpers", () => {
       process.cwd(),
       { quiet: true, allowFailure: true },
     );
-    expect(allowed.exitCode).toBe(3);
-    expect(() =>
+    assert.strictEqual(allowed.exitCode, 3);
+    assert.throws(() =>
       runCommand(
         process.execPath,
         ["-e", "process.exit(3)"],
         process.cwd(),
         { quiet: true },
-      )
-    ).toThrow("exit code 3");
+      ), { message: /exit code 3/u });
   });
 });

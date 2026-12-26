@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains, assertNotContains } from "./assertions.ts";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 import {
@@ -34,7 +35,7 @@ function setup() {
   }
   const opened: string[] = [];
   Object.defineProperty(window, "open", { value: (url: string, target: string, features: string) => {
-    expect(target).toBe("_blank"); expect(features).toBe("noopener,noreferrer"); opened.push(url); return null;
+    assert.strictEqual(target, "_blank"); assert.strictEqual(features, "noopener,noreferrer"); opened.push(url); return null;
   } });
   const stop = installShareRuntime(window);
   const click = (name: string) => Array.from(doc.querySelectorAll<HTMLButtonElement>(".kr-share-platform-button")).find(x => x.title === name)!.click();
@@ -65,33 +66,33 @@ describe("share link contracts", () => {
   test("every configured direct endpoint preserves URL, Unicode and reserved characters exactly once", () => {
     for (const platform of config.share.platforms.filter(x => !x.link.startsWith("#"))) {
       const url = new URL(expandShareUrl(platform.link, data));
-      if (platform.name === "Bluesky") expect(url.searchParams.get("text")).toBe(shareText(data));
+      if (platform.name === "Bluesky") assert.strictEqual(url.searchParams.get("text"), shareText(data));
       else {
-        expect(url.searchParams.get(platform.name === "Facebook" ? "u" : "url")).toBe(data.url);
-        if (platform.name !== "Facebook") expect(url.searchParams.get("title")).toBe(data.title);
+        assert.strictEqual(url.searchParams.get(platform.name === "Facebook" ? "u" : "url"), data.url);
+        if (platform.name !== "Facebook") assert.strictEqual(url.searchParams.get("title"), data.title);
       }
-      expect(url.hash).toBe("");
+      assert.strictEqual(url.hash, "");
     }
   });
   test("does not navigate to injected or obsolete arbitrary endpoints", () => {
-    expect(config.share.platforms.some(platform => /twitter|x\.com/iu.test(platform.name + platform.link + platform.icon))).toBeFalse();
+    assert.strictEqual(config.share.platforms.some(platform => /twitter|x\.com/iu.test(platform.name + platform.link + platform.icon)), false);
     for (const template of [
       "javascript:alert(1)", "https://example.com/?url=$URL",
       "http://twitter.com/intent/tweet?text=$TITLE",
       "https://twitter.com/intent/tweet?text=$TITLE&url=$URL",
       "https://x.com/intent/tweet?text=$TITLE&url=$URL",
     ]) {
-      expect(() => expandShareUrl(template, data)).toThrow();
+      assert.throws(() => expandShareUrl(template, data));
     }
   });
   test("supports independent Misskey-compatible instances without changing share text", () => {
     for (const instance of ["misskey.example", "https://sharkey.example/", "https://例子.example"]) {
       const url = new URL(misskeyShareUrl(instance, data));
-      expect(url.pathname).toBe("/share"); expect(url.searchParams.get("title")).toBe(data.title);
-      expect(url.searchParams.get("url")).toBe(data.url);
+      assert.strictEqual(url.pathname, "/share"); assert.strictEqual(url.searchParams.get("title"), data.title);
+      assert.strictEqual(url.searchParams.get("url"), data.url);
     }
     for (const value of ["", "http://instance.example", "javascript:alert(1)", "https://user@instance.example", "https://instance.example/path", "https://instance.example/?redirect=1", "https://instance.example/#x"]) {
-      expect(() => misskeyShareUrl(value, data)).toThrow();
+      assert.throws(() => misskeyShareUrl(value, data));
     }
   });
 });
@@ -99,15 +100,15 @@ describe("share link contracts", () => {
 describe("theme share adapter", () => {
   test("labels all platforms, uses the current canonical page after PJAX, and installs once", () => {
     const s = setup();
-    expect(installShareRuntime(s.window)).toBe(s.stop);
-    s.click("QQ"); expect(s.opened).toHaveLength(1);
-    expect(s.doc.querySelectorAll(".blog-share-label")).toHaveLength(config.share.platforms.length);
+    assert.strictEqual(installShareRuntime(s.window), s.stop);
+    s.click("QQ"); assert.strictEqual(s.opened.length, 1);
+    assert.strictEqual(s.doc.querySelectorAll(".blog-share-label").length, config.share.platforms.length);
     const canonical = s.doc.createElement("link"); canonical.rel = "canonical";
     canonical.href = "https://kagaranakaki.top/posts/second/#section"; s.doc.head.append(canonical);
     s.window.dispatchEvent(new (s.window as unknown as { Event: typeof Event }).Event("pjax:complete"));
     s.click("微博");
-    expect(new URL(s.opened[1]!).searchParams.get("url")).toBe("https://kagaranakaki.top/posts/second/");
-    expect(s.opened).toHaveLength(2); s.stop();
+    assert.strictEqual(new URL(s.opened[1]!).searchParams.get("url"), "https://kagaranakaki.top/posts/second/");
+    assert.strictEqual(s.opened.length, 2); s.stop();
   });
   test("uses current PJAX metadata when the theme leaves the preceding canonical link behind", () => {
     const s = setup();
@@ -116,22 +117,22 @@ describe("theme share adapter", () => {
     s.doc.querySelector<HTMLMetaElement>('meta[property="og:url"]')!.content = "https://kagaranakaki.top/posts/first/index.html";
     s.window.dispatchEvent(new (s.window as unknown as { Event: typeof Event }).Event("pjax:complete"));
     s.click("微博");
-    expect(new URL(s.opened[0]!).searchParams.get("url")).toBe("https://kagaranakaki.top/posts/first/");
-    expect(s.opened).toHaveLength(1); s.stop();
+    assert.strictEqual(new URL(s.opened[0]!).searchParams.get("url"), "https://kagaranakaki.top/posts/first/");
+    assert.strictEqual(s.opened.length, 1); s.stop();
   });
   test("Bilibili uses an explicit copy-and-compose flow, never an invented prefill API", () => {
     const s = setup(); s.click("B站动态");
-    expect(s.opened).toHaveLength(0);
-    expect((s.doc.getElementById("blog-share-text") as HTMLTextAreaElement).value).toBe(shareText(data));
+    assert.strictEqual(s.opened.length, 0);
+    assert.strictEqual((s.doc.getElementById("blog-share-text") as HTMLTextAreaElement).value, shareText(data));
     const link = s.doc.querySelector<HTMLAnchorElement>("[data-bilibili]")!;
-    expect(link.href).toBe("https://t.bilibili.com/"); expect(link.hidden).toBeFalse();
-    expect(s.doc.getElementById("blog-share-status")?.textContent).toContain("自行发布"); s.stop();
+    assert.strictEqual(link.href, "https://t.bilibili.com/"); assert.strictEqual(link.hidden, false);
+    assertContains(s.doc.getElementById("blog-share-status")?.textContent, "自行发布"); s.stop();
   });
   test("copy falls back to a selected readable link when clipboard permission is absent", async () => {
     const s = setup(); s.click("复制链接"); await Promise.resolve();
     const field = s.doc.getElementById("blog-share-text") as HTMLTextAreaElement;
-    expect(field.value).toBe(data.url); expect(field.selectionEnd).toBe(data.url.length);
-    expect(s.doc.getElementById("blog-share-status")?.textContent).toContain("Ctrl/Cmd+C"); s.stop();
+    assert.strictEqual(field.value, data.url); assert.strictEqual(field.selectionEnd, data.url.length);
+    assertContains(s.doc.getElementById("blog-share-status")?.textContent, "Ctrl/Cmd+C"); s.stop();
   });
   test("instance form opens only a validated target and reads current article metadata", () => {
     const s = setup(); s.click("Misskey / 分支");
@@ -140,9 +141,9 @@ describe("theme share adapter", () => {
     input.value = "https://sharkey.example";
     const EventType = (s.window as unknown as { Event: typeof Event }).Event;
     form.dispatchEvent(new EventType("submit", { cancelable: true }));
-    expect(s.opened).toHaveLength(1); expect(new URL(s.opened[0]!).searchParams.get("url")).toBe(data.url);
+    assert.strictEqual(s.opened.length, 1); assert.strictEqual(new URL(s.opened[0]!).searchParams.get("url"), data.url);
     input.value = "https://user@bad.example"; form.dispatchEvent(new EventType("submit", { cancelable: true }));
-    expect(s.opened).toHaveLength(1); s.stop();
+    assert.strictEqual(s.opened.length, 1); s.stop();
   });
   test("WeChat QR is rendered locally from the canonical URL without a share redirect", () => {
     const s = setup(); let encoded = "";
@@ -150,14 +151,14 @@ describe("theme share adapter", () => {
       constructor(options: { data: string }) { encoded = options.data; }
       append() {}
     } });
-    s.click("微信"); expect(encoded).toBe(data.url); expect(s.opened).toHaveLength(0);
-    expect(s.doc.getElementById("kr-share-modal")?.classList.contains("share-show-qr")).toBeTrue(); s.stop();
+    s.click("微信"); assert.strictEqual(encoded, data.url); assert.strictEqual(s.opened.length, 0);
+    assert.strictEqual(s.doc.getElementById("kr-share-modal")?.classList.contains("share-show-qr"), true); s.stop();
   });
   test("clipboard success copies only the canonical URL", async () => {
     const s = setup(); let copied = "";
     Object.defineProperty(s.window.navigator, "clipboard", { value: { writeText: async (text: string) => { copied = text; } } });
     s.click("复制链接"); await Promise.resolve();
-    expect(copied).toBe(data.url); expect(s.doc.getElementById("blog-share-status")?.textContent).toContain("已复制"); s.stop();
+    assert.strictEqual(copied, data.url); assertContains(s.doc.getElementById("blog-share-status")?.textContent, "已复制"); s.stop();
   });
   test("only the most recent copy in the same panel can set its status", async () => {
     const session = setup();
@@ -171,7 +172,7 @@ describe("theme share adapter", () => {
     await settleShare();
     first.reject(new Error("late failure"));
     await settleShare();
-    expect(session.doc.getElementById("blog-share-status")?.textContent).toContain("已复制");
+    assertContains(session.doc.getElementById("blog-share-status")?.textContent, "已复制");
     session.stop();
   });
   test("ignores delayed clipboard outcomes after a panel change, close, cleanup or PJAX", async () => {
@@ -198,9 +199,9 @@ describe("theme share adapter", () => {
       }
       pending.resolve();
       await settleShare();
-      expect(s.doc.getElementById("blog-share-status")?.textContent).toBe("");
+      assert.strictEqual(s.doc.getElementById("blog-share-status")?.textContent, "");
       if (transition === "switch") {
-        expect(s.doc.querySelector<HTMLElement>('[data-share-panel="instance"]')?.hidden).toBeFalse();
+        assert.strictEqual(s.doc.querySelector<HTMLElement>('[data-share-panel="instance"]')?.hidden, false);
       }
       s.stop();
     }
@@ -211,8 +212,8 @@ describe("theme share adapter", () => {
       draft = value; const error = new Error("cancelled"); error.name = "AbortError"; throw error;
     } });
     s.click("系统分享"); await Promise.resolve();
-    expect(draft).toEqual({ title: data.title, url: data.url });
-    expect(s.opened).toHaveLength(0); expect(s.doc.getElementById("blog-share-status")?.textContent).toBe(""); s.stop();
+    assert.deepStrictEqual(draft, { title: data.title, url: data.url });
+    assert.strictEqual(s.opened.length, 0); assert.strictEqual(s.doc.getElementById("blog-share-status")?.textContent, ""); s.stop();
   });
   test("native sharing reports current failures and completion without stale status updates", async () => {
     const failed = setup();
@@ -222,7 +223,7 @@ describe("theme share adapter", () => {
     });
     failed.click("系统分享");
     await settleShare();
-    expect(failed.doc.getElementById("blog-share-status")?.textContent).toContain("系统分享暂不可用");
+    assertContains(failed.doc.getElementById("blog-share-status")?.textContent, "系统分享暂不可用");
     failed.stop();
 
     const completed = setup();
@@ -234,7 +235,7 @@ describe("theme share adapter", () => {
     completed.click("系统分享");
     completion.resolve();
     await settleShare();
-    expect(completed.doc.getElementById("blog-share-status")?.textContent).toBe("");
+    assert.strictEqual(completed.doc.getElementById("blog-share-status")?.textContent, "");
     completed.stop();
 
     for (const transition of ["switch", "close", "pjax"] as const) {
@@ -259,23 +260,23 @@ describe("theme share adapter", () => {
       }
       pending.reject(new Error("late failure"));
       await settleShare();
-      expect(stale.doc.getElementById("blog-share-status")?.textContent).toBe("");
+      assert.strictEqual(stale.doc.getElementById("blog-share-status")?.textContent, "");
       stale.stop();
     }
   });
   test("canonical metadata rejects executable protocols", () => {
     const s = setup(); const link = s.doc.createElement("link"); link.rel = "canonical"; link.href = "javascript:alert(1)"; s.doc.head.append(link);
-    expect(() => readSharePayload(s.doc, s.window.location.href)).toThrow(); s.stop();
+    assert.throws(() => readSharePayload(s.doc, s.window.location.href)); s.stop();
   });
 });
 
 describe("donation defaults", () => {
   test("theme and new-content scaffolds keep donations disabled without example payment codes", async () => {
-    expect(config.donate.enable).toBeFalse(); expect(config.donate.platforms).toEqual([]);
+    assert.strictEqual(config.donate.enable, false); assert.deepStrictEqual(config.donate.platforms, []);
     for (const name of ["post", "draft", "page"]) {
       const scaffold = await readText(`scaffolds/${name}.md`);
-      expect(scaffold).toMatch(/^donate: false$/m);
+      assert.match(String(scaffold), /^donate: false$/m);
     }
-    expect(await readText("_config.kratos-rebirth.yml")).not.toContain("example_payment");
+    assertNotContains(await readText("_config.kratos-rebirth.yml"), "example_payment");
   });
 });

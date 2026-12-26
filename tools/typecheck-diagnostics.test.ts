@@ -1,6 +1,6 @@
 import { after, describe, test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { expect } from "../tests/expect.ts";
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,7 +30,7 @@ interface CheckResult {
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const tscEntrypoint = path.join(repositoryRoot, "node_modules", "typescript", "bin", "tsc");
-const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-typecheck-parity-"));
+const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-typecheck-diagnostics-"));
 
 const baseConfig = {
   compilerOptions: {
@@ -264,13 +264,11 @@ describe("TypeScript strict diagnostic contract", () => {
       );
 
       // TypeScript 7.1's native CLI uses a nonzero status for compilation errors.
-      expect(typescript.exitCode).toBeGreaterThan(0);
-      expect([...new Set(typescript.diagnostics.map(({ code }) => code))].sort()).toEqual(
-        scenario.expectedCodes,
-      );
+      assert.ok(typescript.exitCode > 0);
+      assert.deepStrictEqual([...new Set(typescript.diagnostics.map(({ code }) => code))].sort(), scenario.expectedCodes);
 
       if (scenario.name === "declaration-file") {
-        expect(typescript.diagnostics.some(({ code }) => code === "TS2304")).toBeFalse();
+        assert.strictEqual(typescript.diagnostics.some(({ code }) => code === "TS2304"), false);
       }
     });
   }

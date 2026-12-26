@@ -358,7 +358,7 @@ bun run build
 
 ### Bun/npm 国内镜像
 
-> 本节记录 2026-09-01 的用户级网络配置。当前博客仓库已经在 `bunfig.toml` 中固定使用 npm 官方 Registry；用户主目录中的镜像设置不是仓库事实来源，也不应覆盖 CI 的可复现依赖来源。
+> 本节记录 2026-09-01 的用户级网络配置。当时博客仓库已经在 `bunfig.toml` 中固定使用 npm 官方 Registry（2026-12-26 迁回 Node.js + pnpm 后，相应职责由 `.npmrc` 与 `pnpm-lock.yaml` 承担）；用户主目录中的镜像设置不是仓库事实来源，也不应覆盖 CI 的可复现依赖来源。
 
 当前用户级配置让 Bun 与 npm 都使用 CERNET npm 入口：
 

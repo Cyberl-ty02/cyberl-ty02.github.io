@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains } from "./assertions.ts";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
@@ -30,33 +31,32 @@ function tables(source: string) {
 
 describe("IA models stay tied to the published original examples", () => {
   test("reproduces both split payoff tables and all published best responses", () => {
-    expect(auctionPost).toContain("$v_A=3,v_B=8$");
-    expect(auctionPost).toContain("$\\{0,3,8,11\\}$");
-    expect(auctionValues).toEqual([3, 8]);
-    expect(auctionBids).toEqual([0, 3, 8, 11]);
+    assertContains(auctionPost, "$v_A=3,v_B=8$");
+    assertContains(auctionPost, "$\\{0,3,8,11\\}$");
+    assert.deepStrictEqual(auctionValues, [3, 8]);
+    assert.deepStrictEqual(auctionBids, [0, 3, 8, 11]);
     const split = tables(auctionPost).filter(table => table[0]![0] === "$a\\backslash b$");
-    expect(split).toHaveLength(2);
+    assert.strictEqual(split.length, 2);
     const matrix = auctionMatrix();
     matrix.forEach((row, i) => {
       const published = split.flatMap(table => table[i + 1]!.slice(1).map(cell => {
         const match = cell.match(/^\$\((-?\d+),(-?\d+)\)\$$/)!;
         return [Number(match[1]), Number(match[2])];
       }));
-      expect(row.map(cell => cell.utilities)).toEqual(published);
+      assert.deepStrictEqual(row.map(cell => cell.utilities), published);
     });
     const responseTables = tables(auctionPost).filter(table => table[0]![0] === "对方报价");
-    expect(responseTables).toHaveLength(2);
+    assert.strictEqual(responseTables.length, 2);
     responseTables.forEach((table, player) => table.slice(1).forEach((row, i) => {
       const published = row[1]!.split("、").map(Number);
       const computed = player === 0
         ? matrix.flatMap((r, j) => r[i]!.rowBest ? [auctionBids[j]] : [])
         : matrix[i]!.flatMap(cell => cell.colBest ? [cell.b] : []);
-      expect(computed).toEqual(published);
+      assert.deepStrictEqual(computed, published);
     }));
     const profiles = matrix.flat().filter(cell => cell.ne).map(cell => [cell.a, cell.b]);
-    expect(profiles).toEqual([[0, 3], [0, 8], [0, 11], [3, 8], [3, 11], [8, 0], [8, 3], [8, 11], [11, 0], [11, 3]]);
-    expect(matrix.flat().filter(cell => cell.ef).map(cell => [cell.a, cell.b]))
-      .toEqual([[3, 8], [3, 11], [8, 11]]);
+    assert.deepStrictEqual(profiles, [[0, 3], [0, 8], [0, 11], [3, 8], [3, 11], [8, 0], [8, 3], [8, 11], [11, 0], [11, 3]]);
+    assert.deepStrictEqual(matrix.flat().filter(cell => cell.ef).map(cell => [cell.a, cell.b]), [[3, 8], [3, 11], [8, 11]]);
   });
 
   test("enumerates all deviations under each priority rule, including zero-utility and losing outcomes", () => {
@@ -65,33 +65,38 @@ describe("IA models stay tied to the published original examples", () => {
     for (const priority of ["A", "B"] as const) {
       const matrix = auctionMatrix(priority);
       for (const row of matrix) for (const cell of row) {
-        expect(cell.utilities).toEqual(oracle(cell.a, cell.b, priority));
+        assert.deepStrictEqual(cell.utilities, oracle(cell.a, cell.b, priority));
         const aBest = auctionBids.every(bid => oracle(bid, cell.b, priority)[0]! <= cell.utilities[0]!);
         const bBest = auctionBids.every(bid => oracle(cell.a, bid, priority)[1]! <= cell.utilities[1]!);
-        expect([cell.rowBest, cell.colBest, cell.ne]).toEqual([aBest, bBest, aBest && bBest]);
-        expect(cell.ef).toBe(cell.winner === "B" && cell.a >= 3 && cell.a <= 8);
-        expect(cell.utilities.map((own, i) => own >= cell.swapped[i]!)).toEqual(
-          cell.winner === "A" ? [cell.b <= 3, cell.b >= 8] : [cell.a >= 3, cell.a <= 8],
-        );
+        assert.deepStrictEqual([cell.rowBest, cell.colBest, cell.ne], [aBest, bBest, aBest && bBest]);
+        assert.strictEqual(cell.ef, cell.winner === "B" && cell.a >= 3 && cell.a <= 8);
+        assert.deepStrictEqual(cell.utilities.map((own, i) => own >= cell.swapped[i]!), cell.winner === "A" ? [cell.b <= 3, cell.b >= 8] : [cell.a >= 3, cell.a <= 8]);
       }
     }
     const alternate = auctionMatrix("B").flat();
-    expect(alternate.filter(cell => cell.ne)).toHaveLength(12);
-    expect(alternate.filter(cell => cell.ef).map(cell => [cell.a, cell.b]))
-      .toEqual([[3, 3], [3, 8], [3, 11], [8, 8], [8, 11]]);
-    expect(auctionOutcome(8, 3, "A")).toMatchObject({ winner: "A", payment: 3, utilities: [0, 0], ef: false });
-    expect(auctionOutcome(5, 5, "A")).toMatchObject({ utilities: [-2, 0], ef: false });
-    expect(auctionOutcome(5, 5, "B")).toMatchObject({ utilities: [0, 3], ef: true });
+    assert.strictEqual(alternate.filter(cell => cell.ne).length, 12);
+    assert.deepStrictEqual(alternate.filter(cell => cell.ef).map(cell => [cell.a, cell.b]), [[3, 3], [3, 8], [3, 11], [8, 8], [8, 11]]);
+    const highAuction = auctionOutcome(8, 3, "A");
+    assert.strictEqual(highAuction.winner, "A");
+    assert.strictEqual(highAuction.payment, 3);
+    assert.deepStrictEqual(highAuction.utilities, [0, 0]);
+    assert.strictEqual(highAuction.ef, false);
+    const lowA = auctionOutcome(5, 5, "A");
+    assert.deepStrictEqual(lowA.utilities, [-2, 0]);
+    assert.strictEqual(lowA.ef, false);
+    const lowB = auctionOutcome(5, 5, "B");
+    assert.deepStrictEqual(lowB.utilities, [0, 3]);
+    assert.strictEqual(lowB.ef, true);
   });
 
   test("the new SVG uses all computed marks and leaves the existing figure set intact", () => {
     const drawing = figures()["auction-equilibrium-matrix.svg"]!;
     const matrix = auctionMatrix().flat();
-    expect((drawing.match(/>★(?: ◆)?<\/text>/g) ?? []).length).toBe(matrix.filter(cell => cell.ne).length);
-    expect((drawing.match(/>★ ◆<\/text>/g) ?? []).length).toBe(matrix.filter(cell => cell.ne && cell.ef).length);
-    expect(drawing).toContain("赢家付对手报价");
-    expect(auctionPost).toContain("/figures/auction-equilibrium-matrix.svg");
-    expect(auctionPost).toContain("/figures/sequential-auction-decision-tree.svg");
+    assert.strictEqual((drawing.match(/>★(?: ◆)?<\/text>/g) ?? []).length, matrix.filter(cell => cell.ne).length);
+    assert.strictEqual((drawing.match(/>★ ◆<\/text>/g) ?? []).length, matrix.filter(cell => cell.ne && cell.ef).length);
+    assertContains(drawing, "赢家付对手报价");
+    assertContains(auctionPost, "/figures/auction-equilibrium-matrix.svg");
+    assertContains(auctionPost, "/figures/sequential-auction-decision-tree.svg");
   });
 
   test("derives the distributions from the published tables and checks all 121 strategies by event enumeration", () => {
@@ -100,8 +105,8 @@ describe("IA models stay tied to the published original examples", () => {
     const firstMass = first[0]!.slice(1).map((bid, i) => [Number(bid), Math.round(100 * Number(first[1]![i + 1]))]);
     const second = sourceTables.find(table => table[0]![0] === "$k$")!;
     const secondMass = second[0]!.slice(1).map((bid, i) => [Number(bid), Math.round(100 * Number(second[1]![i + 1]))]);
-    expect<number[][]>(firstRoundMass.map(([bid, probability]) => [bid, probability])).toEqual(firstMass);
-    expect<number[][]>(auctionMass.map(([bid, probability]) => [bid, probability])).toEqual(secondMass);
+    assert.deepStrictEqual(firstRoundMass.map(([bid, probability]) => [bid, probability]), firstMass);
+    assert.deepStrictEqual(auctionMass.map(([bid, probability]) => [bid, probability]), secondMass);
     const observed: ReturnType<typeof sequentialAuction>[] = [];
     for (let b1 = 0; b1 <= 10; b1++) for (let b2 = 0; b2 <= 10; b2++) {
       const paths = [0, 0, 0];
@@ -113,19 +118,29 @@ describe("IA models stay tied to the published original examples", () => {
         total += probability * (path === 0 ? 9 - b1 : path === 1 ? 9 - b2 : 0);
       }
       const d = sequentialAuction(b1, b2);
-      expect(d.value10000).toBe(total);
-      expect(d.paths10000).toEqual(paths);
-      expect(paths.reduce((sum, value) => sum + value)).toBe(10000);
-      expect(d.conditional100).toBe(secondMass.reduce((sum, [y, p]) => sum + (b2 > y! ? (9 - b2) * p! : 0), 0));
+      assert.strictEqual(d.value10000, total);
+      assert.deepStrictEqual(d.paths10000, paths);
+      assert.strictEqual(paths.reduce((sum, value) => sum + value), 10000);
+      assert.strictEqual(d.conditional100, secondMass.reduce((sum, [y, p]) => sum + (b2 > y! ? (9 - b2) * p! : 0), 0));
       observed.push(d);
     }
     const optima = observed.filter(row => row.value10000 === Math.max(...observed.map(row => row.value10000)));
-    expect(sequentialOptima()).toEqual(optima);
-    expect(optima).toEqual([expect.objectContaining({
-      b1: 2, b2: 6, conditional100: 210, value10000: 40600, paths10000: [4000, 4200, 1800],
-    })]);
-    expect(sequentialAuction(0, 0)).toMatchObject({ value10000: 0, conditional100: 0, paths10000: [0, 0, 10000] });
-    expect(sequentialAuction(10, 10)).toMatchObject({ value10000: -10000, conditional100: -100, paths10000: [10000, 0, 0] });
+    assert.deepStrictEqual(sequentialOptima(), optima);
+    assert.strictEqual(optima.length, 1);
+    const optimum = optima[0]!;
+    assert.strictEqual(optimum.b1, 2);
+    assert.strictEqual(optimum.b2, 6);
+    assert.strictEqual(optimum.conditional100, 210);
+    assert.strictEqual(optimum.value10000, 40600);
+    assert.deepStrictEqual(optimum.paths10000, [4000, 4200, 1800]);
+    const zeroBids = sequentialAuction(0, 0);
+    assert.strictEqual(zeroBids.value10000, 0);
+    assert.strictEqual(zeroBids.conditional100, 0);
+    assert.deepStrictEqual(zeroBids.paths10000, [0, 0, 10000]);
+    const highBids = sequentialAuction(10, 10);
+    assert.strictEqual(highBids.value10000, -10000);
+    assert.strictEqual(highBids.conditional100, -100);
+    assert.deepStrictEqual(highBids.paths10000, [10000, 0, 0]);
   });
 
   test("computes every rule from the three public profiles, preserving raw ties before fixed-order selection", () => {
@@ -134,7 +149,7 @@ describe("IA models stay tied to the published original examples", () => {
         table.slice(1).every(row => (row[1]?.match(/[A-D]/g) ?? []).length === 3))
       .map(table =>
         table.slice(1).map(row => [Number(row[0]), row[1]!.match(/[ABC]/g)!] as const));
-    expect<readonly VotingProfile[]>(votingProfiles.map(profile => profile.groups)).toEqual(publicProfiles);
+    assert.deepStrictEqual(votingProfiles.map(profile => profile.groups), publicProfiles);
     const expected = [
       { plurality: [5, 4, 3], copeland: [-2, 2, 0], borda: [22, 28, 22], winners: ["A", "B", "B"], condorcet: "B" },
       { plurality: [4, 6, 5], copeland: [0, 0, 0], borda: [28, 31, 31], winners: ["B", "A", "B"], condorcet: undefined },
@@ -144,19 +159,19 @@ describe("IA models stay tied to the published original examples", () => {
       const ballots = profile.groups.flatMap(([count, order]) => Array.from({ length: count }, () => order));
       for (const [j, rule] of votingRules.entries()) {
         const d = votingOutcome(profile.groups, rule);
-        expect(d.scores.map(row => row[rule])).toEqual(expected[i]![rule]);
-        expect(d.winner).toBe(expected[i]!.winners[j]!);
-        expect(d.scores.find(row => row.condorcet)?.name).toBe(expected[i]!.condorcet);
+        assert.deepStrictEqual(d.scores.map(row => row[rule]), expected[i]![rule]);
+        assert.strictEqual(d.winner, expected[i]!.winners[j]!);
+        assert.strictEqual(d.scores.find(row => row.condorcet)?.name, expected[i]!.condorcet);
         for (const a of ["A", "B", "C"]) for (const b of ["A", "B", "C"].filter(name => name !== a)) {
-          expect(d.majority(a, b)).toBe(ballots.filter(order => order.indexOf(a as "A") < order.indexOf(b as "A")).length);
+          assert.strictEqual(d.majority(a, b), ballots.filter(order => order.indexOf(a as "A") < order.indexOf(b as "A")).length);
         }
-        expect(d.scores.reduce((sum, row) => sum + row.copeland, 0)).toBe(0);
-        expect(d.scores.reduce((sum, row) => sum + row.borda, 0)).toBe(ballots.length * 6);
+        assert.strictEqual(d.scores.reduce((sum, row) => sum + row.copeland, 0), 0);
+        assert.strictEqual(d.scores.reduce((sum, row) => sum + row.borda, 0), ballots.length * 6);
       }
     });
-    expect(votingOutcome(votingProfiles[1].groups, "copeland").ranks).toEqual([["A", "B", "C"]]);
-    expect(votingOutcome(votingProfiles[1].groups, "borda").ranks).toEqual([["B", "C"], ["A"]]);
-    expect(votingOutcome(votingProfiles[0].groups, "borda").ranks).toEqual([["B"], ["A", "C"]]);
+    assert.deepStrictEqual(votingOutcome(votingProfiles[1].groups, "copeland").ranks, [["A", "B", "C"]]);
+    assert.deepStrictEqual(votingOutcome(votingProfiles[1].groups, "borda").ranks, [["B", "C"], ["A"]]);
+    assert.deepStrictEqual(votingOutcome(votingProfiles[0].groups, "borda").ranks, [["B"], ["A", "C"]]);
   });
 });
 
@@ -181,76 +196,76 @@ describe("IA controls and retained fallbacks", () => {
     ]) {
       const { root } = widget(name);
       enhanceStudy(root);
-      expect(root.querySelectorAll(".study-controls")).toHaveLength(1);
-      expect(root.textContent).toContain("静态计算仍保留");
+      assert.strictEqual(root.querySelectorAll(".study-controls").length, 1);
+      assertContains(root.textContent, "静态计算仍保留");
     }
   });
 
   test("changes priority, calculates the selected payment, toggles independent markings and restores the original case", () => {
     const { root, dom, input, text } = widget("auction-matrix");
     const [priority, a, b] = root.querySelectorAll("select");
-    expect(text()).toContain("10 个纯策略 NE，3 个 EF，交集 3 个");
-    expect(root.querySelectorAll(".study-ne")).toHaveLength(10);
-    expect(root.querySelectorAll(".study-ef")).toHaveLength(3);
-    expect(root.querySelectorAll("[data-row-best]").length).toBeGreaterThan(0);
-    expect(root.querySelectorAll("[data-column-best]").length).toBeGreaterThan(0);
+    assertContains(text(), "10 个纯策略 NE，3 个 EF，交集 3 个");
+    assert.strictEqual(root.querySelectorAll(".study-ne").length, 10);
+    assert.strictEqual(root.querySelectorAll(".study-ef").length, 3);
+    assert.ok(root.querySelectorAll("[data-row-best]").length > 0);
+    assert.ok(root.querySelectorAll("[data-column-best]").length > 0);
     input(priority!, "B 优先");
-    expect(text()).toContain("12 个纯策略 NE，5 个 EF，交集 5 个");
+    assertContains(text(), "12 个纯策略 NE，5 个 EF，交集 5 个");
     input(a!, "3"); input(b!, "3");
-    expect(text()).toContain("B 获胜，支付 3；收益 (0,5)；是 NE，是 EF");
+    assertContains(text(), "B 获胜，支付 3；收益 (0,5)；是 NE，是 EF");
     const marks = [...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     marks.forEach(control => { control.checked = false; });
     marks[4]!.checked = true;
     marks[4]!.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-    expect(root.querySelectorAll(".study-ne")).toHaveLength(5);
-    expect(root.querySelectorAll(".study-ef")).toHaveLength(5);
-    expect(root.querySelector("[data-row-best]")).toBeNull();
-    expect(root.querySelector("[data-column-best]")).toBeNull();
+    assert.strictEqual(root.querySelectorAll(".study-ne").length, 5);
+    assert.strictEqual(root.querySelectorAll(".study-ef").length, 5);
+    assert.strictEqual(root.querySelector("[data-row-best]"), null);
+    assert.strictEqual(root.querySelector("[data-column-best]"), null);
     root.querySelector<HTMLButtonElement>('button[aria-label^="A 报价 11，B 报价 11"]')!.click();
-    expect(text()).toContain("B 获胜，支付 11；收益 (0,-3)；不是 NE，不是 EF");
+    assertContains(text(), "B 获胜，支付 11；收益 (0,-3)；不是 NE，不是 EF");
     const reset = [...root.querySelectorAll("button")].find(button => button.textContent === "恢复原始案例")!;
     reset.click();
-    expect(priority!.selectedIndex).toBe(0);
-    expect([a!.value, b!.value]).toEqual(["3", "8"]);
-    expect(marks.every(control => control.checked)).toBe(true);
-    expect(root.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    assert.strictEqual(priority!.selectedIndex, 0);
+    assert.deepStrictEqual([a!.value, b!.value], ["3", "8"]);
+    assert.strictEqual(marks.every(control => control.checked), true);
+    assert.strictEqual(root.querySelectorAll('[aria-pressed="true"]').length, 1);
   });
 
   test("keeps current conditional utility separate from V2 at both boundaries and resets to the unique optimum", () => {
     const { root, input, text } = widget("sequential-auction");
     const [first, second] = root.querySelectorAll("input");
-    expect(text()).toContain("EU(2,6)=4.06");
-    expect(text()).toContain("第二轮赢 42.00%");
+    assertContains(text(), "EU(2,6)=4.06");
+    assertContains(text(), "第二轮赢 42.00%");
     input(first!, "0"); input(second!, "0");
-    expect(text()).toContain("U₂(0)=0.00；优化后的续局值 V₂=2.10");
-    expect(text()).toContain("EU(0,0)=0.00");
+    assertContains(text(), "U₂(0)=0.00；优化后的续局值 V₂=2.10");
+    assertContains(text(), "EU(0,0)=0.00");
     input(first!, "10"); input(second!, "10");
-    expect(text()).toContain("U₂(10)=-1.00");
-    expect(text()).toContain("EU(10,10)=-1.00");
+    assertContains(text(), "U₂(10)=-1.00");
+    assertContains(text(), "EU(10,10)=-1.00");
     root.querySelector("button")!.click();
-    expect([first!.value, second!.value]).toEqual(["2", "6"]);
-    expect(text()).toContain("EU(2,6)=4.06");
+    assert.deepStrictEqual([first!.value, second!.value], ["2", "6"]);
+    assertContains(text(), "EU(2,6)=4.06");
   });
 
   test("preserves raw ties, fixed-order winners and negative Copeland bars when profiles and rules change", () => {
     const { root, input, text } = widget("voting");
     const [profile, rule] = root.querySelectorAll("select");
-    expect(text()).toContain("原始排序：A = B = C");
-    expect(text()).toContain("赢家：A");
-    expect(text()).toContain("Condorcet 赢家：不存在");
+    assertContains(text(), "原始排序：A = B = C");
+    assertContains(text(), "赢家：A");
+    assertContains(text(), "Condorcet 赢家：不存在");
     input(rule!, "Borda");
-    expect(text()).toContain("原始领先并列：B、C");
-    expect(text()).toContain("赢家：B");
+    assertContains(text(), "原始领先并列：B、C");
+    assertContains(text(), "赢家：B");
     input(profile!, votingProfiles[2].label);
     input(rule!, "Copeland");
-    expect(text()).toContain("Condorcet 赢家：A");
+    assertContains(text(), "Condorcet 赢家：A");
     const negative = root.querySelector('rect[data-score="-2"]')!;
     const positive = root.querySelector('rect[data-score="2"]')!;
-    expect(Number(negative.getAttribute("x"))).toBeLessThan(Number(positive.getAttribute("x")));
-    expect(Number(negative.getAttribute("width"))).toBeGreaterThan(0);
-    expect(root.querySelectorAll("tbody")[1]!.textContent).toContain("-2");
+    assert.ok(Number(negative.getAttribute("x")) < Number(positive.getAttribute("x")));
+    assert.ok(Number(negative.getAttribute("width")) > 0);
+    assertContains(root.querySelectorAll("tbody")[1]!.textContent, "-2");
     root.querySelector("button")!.click();
-    expect([profile!.selectedIndex, rule!.selectedIndex]).toEqual([1, 1]);
-    expect(text()).toContain("原始排序：A = B = C");
+    assert.deepStrictEqual([profile!.selectedIndex, rule!.selectedIndex], [1, 1]);
+    assertContains(text(), "原始排序：A = B = C");
   });
 });

@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains } from "./assertions.ts";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
@@ -19,35 +20,35 @@ describe("search algorithm teaching models", () => {
   test("initializes every strategy with S in the frontier and nothing expanded", () => {
     for (const strategy of ["bfs-tree", "dfs-tree", "ids-tree"] as const) {
       const initial = searchTrace(strategy)[0]!;
-      expect(initial.frontier.map(entry => entry.state)).toEqual(["S"]);
-      expect(initial.generated).toBe(1);
-      expect(initial.expanded).toBe(0);
-      expect(initial.discovered).toBeNull();
+      assert.deepStrictEqual(initial.frontier.map(entry => entry.state), ["S"]);
+      assert.strictEqual(initial.generated, 1);
+      assert.strictEqual(initial.expanded, 0);
+      assert.strictEqual(initial.discovered, null);
     }
 
     const graph = searchTrace("bfs-graph")[0]!;
-    expect(graph.frontier.map(entry => entry.state)).toEqual(["S"]);
-    expect(graph.generated).toBe(1);
-    expect(graph.expanded).toBe(0);
-    expect(graph.discovered).toEqual(["S"]);
+    assert.deepStrictEqual(graph.frontier.map(entry => entry.state), ["S"]);
+    assert.strictEqual(graph.generated, 1);
+    assert.strictEqual(graph.expanded, 0);
+    assert.deepStrictEqual(graph.discovered, ["S"]);
   });
 
   test("reproduces deterministic BFS and DFS tree-search orders", () => {
-    expect(visitedStates("bfs-tree")).toEqual(["S", "A", "B", "C", "D", "D", "G"]);
-    expect(visitedStates("dfs-tree")).toEqual(["S", "A", "C", "G"]);
-    expect(searchTrace("bfs-tree").at(-1)?.discovered).toBeNull();
+    assert.deepStrictEqual(visitedStates("bfs-tree"), ["S", "A", "B", "C", "D", "D", "G"]);
+    assert.deepStrictEqual(visitedStates("dfs-tree"), ["S", "A", "C", "G"]);
+    assert.strictEqual(searchTrace("bfs-tree").at(-1)?.discovered, null);
   });
 
   test("BFS graph search filters states already in the discovered set", () => {
     const final = searchTrace("bfs-graph").at(-1)!;
-    expect(visitedStates("bfs-graph")).toEqual(["S", "A", "B", "C", "D", "G"]);
-    expect(final.filtered.map(item => [item.path.join(" > "), item.state])).toEqual([
+    assert.deepStrictEqual(visitedStates("bfs-graph"), ["S", "A", "B", "C", "D", "G"]);
+    assert.deepStrictEqual(final.filtered.map(item => [item.path.join(" > "), item.state]), [
       ["S > B > D", "D"],
       ["S > A > C > G", "G"],
       ["S > A > D > C", "C"],
     ]);
-    expect(final.discovered).toEqual(["S", "A", "B", "C", "D", "G"]);
-    expect(final.foundPath).toEqual(["S", "B", "G"]);
+    assert.deepStrictEqual(final.discovered, ["S", "A", "B", "C", "D", "G"]);
+    assert.deepStrictEqual(final.foundPath, ["S", "B", "G"]);
   });
 
   test("IDS restarts from depth zero and keeps cumulative generation counts", () => {
@@ -57,18 +58,18 @@ describe("search algorithm teaching models", () => {
       .filter(frame => frame.depthLimit === limit && frame.selected !== null)
       .map(frame => frame.selected!.state));
     const final = frames.at(-1)!;
-    expect(limits).toEqual([0, 1, 2]);
-    expect(selectedByLimit).toEqual([
+    assert.deepStrictEqual(limits, [0, 1, 2]);
+    assert.deepStrictEqual(selectedByLimit, [
       ["S"],
       ["S", "A", "B"],
       ["S", "A", "C", "D", "B", "D", "G"],
     ]);
-    expect(visitedStates("ids-tree")).toEqual(["S", "S", "A", "B", "S", "A", "C", "D", "B", "D", "G"]);
-    expect(final.generated).toBe(11);
-    expect(final.expanded).toBe(4);
-    expect(final.depthLimit).toBe(2);
-    expect(final.foundPath).toEqual(["S", "B", "G"]);
-    expect(final.discovered).toBeNull();
+    assert.deepStrictEqual(visitedStates("ids-tree"), ["S", "S", "A", "B", "S", "A", "C", "D", "B", "D", "G"]);
+    assert.strictEqual(final.generated, 11);
+    assert.strictEqual(final.expanded, 4);
+    assert.strictEqual(final.depthLimit, 2);
+    assert.deepStrictEqual(final.foundPath, ["S", "B", "G"]);
+    assert.strictEqual(final.discovered, null);
   });
 
   test("matches an independent recursive DLS reference", () => {
@@ -85,20 +86,20 @@ describe("search algorithm teaching models", () => {
     };
 
     const expected = [0, 1, 2].flatMap(depthLimited);
-    expect(visitedStates("ids-tree")).toEqual(expected);
-    expect(depthLimited(2)).toEqual(["S", "A", "C", "D", "B", "D", "G"]);
-    expect(depthLimited(2)).not.toEqual(["S", "A", "B", "C", "D", "D", "G"]);
+    assert.deepStrictEqual(visitedStates("ids-tree"), expected);
+    assert.deepStrictEqual(depthLimited(2), ["S", "A", "C", "D", "B", "D", "G"]);
+    assert.notDeepStrictEqual(depthLimited(2), ["S", "A", "B", "C", "D", "D", "G"]);
   });
 
   test("derives exact BFS, DFS and IDS integer bounds including repeated IDS layers", () => {
-    expect(geometricNodes(2, 3)).toBe(15n);
+    assert.strictEqual(geometricNodes(2, 3), 15n);
     const standard = computeSearchComplexity({
       b: 2, d: 3, m: 5, costStep: 1, generatedPerSecond: 10,
       timeLimit: 1, memoryCapacity: 8, model: "standard",
     });
-    expect(standard.generated).toEqual({ bfs: 15n, dfs: 63n, ids: 26n });
-    expect(standard.storage).toEqual({ bfs: 8n, dfs: 11n, ids: 7n });
-    expect(standard.idsLayers.map(layer => [layer.depth, layer.repetitions, layer.contribution])).toEqual([
+    assert.deepStrictEqual(standard.generated, { bfs: 15n, dfs: 63n, ids: 26n });
+    assert.deepStrictEqual(standard.storage, { bfs: 8n, dfs: 11n, ids: 7n });
+    assert.deepStrictEqual(standard.idsLayers.map(layer => [layer.depth, layer.repetitions, layer.contribution]), [
       [0, 4, 4n], [1, 3, 6n], [2, 2, 8n], [3, 1, 8n],
     ]);
 
@@ -106,17 +107,17 @@ describe("search algorithm teaching models", () => {
       b: 2, d: 3, m: 5, costStep: 2, generatedPerSecond: 10,
       timeLimit: 3, memoryCapacity: 15, model: "frontier",
     });
-    expect(frontier.generated).toEqual({ bfs: 29n, dfs: 63n, ids: 26n });
-    expect(frontier.storage).toEqual({ bfs: 15n, dfs: 6n, ids: 4n });
-    expect(frontier.optimalCost).toBe(6n);
-    expect(frontier.memoryFits).toEqual({ bfs: true, dfs: true, ids: true });
+    assert.deepStrictEqual(frontier.generated, { bfs: 29n, dfs: 63n, ids: 26n });
+    assert.deepStrictEqual(frontier.storage, { bfs: 15n, dfs: 6n, ids: 4n });
+    assert.strictEqual(frontier.optimalCost, 6n);
+    assert.deepStrictEqual(frontier.memoryFits, { bfs: true, dfs: true, ids: true });
 
     const noExtraLayer = computeSearchComplexity({
       b: 2, d: 3, m: 3, costStep: 1, generatedPerSecond: 1,
       timeLimit: 1, memoryCapacity: 8, model: "frontier",
     });
-    expect(noExtraLayer.generated.bfs).toBe(15n);
-    expect(noExtraLayer.storage.bfs).toBe(8n);
+    assert.strictEqual(noExtraLayer.generated.bfs, 15n);
+    assert.strictEqual(noExtraLayer.storage.bfs, 8n);
   });
 
   test("matches the layered and closed-form IDS counts across non-chain boundaries", () => {
@@ -135,15 +136,15 @@ describe("search algorithm teaching models", () => {
     for (let b = 2; b <= 8; b += 1) {
       for (let d = 0; d <= 8; d += 1) {
         const layered = layeredIds(b, d);
-        expect(closedIds(BigInt(b), BigInt(d))).toBe(layered);
+        assert.strictEqual(closedIds(BigInt(b), BigInt(d)), layered);
         const model = computeSearchComplexity({
           b, d, m: d + 2, costStep: 1, generatedPerSecond: 1,
           timeLimit: 1, memoryCapacity: 1, model: "frontier",
         });
-        expect(model.generated.ids).toBe(layered);
+        assert.strictEqual(model.generated.ids, layered);
         const level = BigInt(b) ** BigInt(d);
-        expect(model.generated.bfs).toBe(geometricNodes(b, d) + (level - 1n) * BigInt(b));
-        expect(model.storage.bfs).toBe(level + (level - 1n) * BigInt(b - 1));
+        assert.strictEqual(model.generated.bfs, geometricNodes(b, d) + (level - 1n) * BigInt(b));
+        assert.strictEqual(model.storage.bfs, level + (level - 1n) * BigInt(b - 1));
       }
     }
   });
@@ -153,16 +154,16 @@ describe("search algorithm teaching models", () => {
       b: 1, d: 3, m: 5, costStep: 1, generatedPerSecond: 1,
       timeLimit: 10, memoryCapacity: 1, model: "frontier",
     });
-    expect(chain.generated).toEqual({ bfs: 4n, dfs: 6n, ids: 10n });
-    expect(chain.storage).toEqual({ bfs: 1n, dfs: 1n, ids: 1n });
-    expect(chain.idsLayers.map(layer => layer.contribution)).toEqual([4n, 3n, 2n, 1n]);
+    assert.deepStrictEqual(chain.generated, { bfs: 4n, dfs: 6n, ids: 10n });
+    assert.deepStrictEqual(chain.storage, { bfs: 1n, dfs: 1n, ids: 1n });
+    assert.deepStrictEqual(chain.idsLayers.map(layer => layer.contribution), [4n, 3n, 2n, 1n]);
 
     const rootOnly = computeSearchComplexity({
       b: 2, d: 0, m: 0, costStep: 1, generatedPerSecond: 1,
       timeLimit: 1, memoryCapacity: 1, model: "frontier",
     });
-    expect(rootOnly.generated).toEqual({ bfs: 1n, dfs: 1n, ids: 1n });
-    expect(rootOnly.storage).toEqual({ bfs: 1n, dfs: 1n, ids: 1n });
+    assert.deepStrictEqual(rootOnly.generated, { bfs: 1n, dfs: 1n, ids: 1n });
+    assert.deepStrictEqual(rootOnly.storage, { bfs: 1n, dfs: 1n, ids: 1n });
 
     for (let b = 2; b <= 5; b += 1) {
       for (let d = 0; d <= 5; d += 1) {
@@ -170,8 +171,8 @@ describe("search algorithm teaching models", () => {
           b, d, m: d, costStep: 1, generatedPerSecond: 1,
           timeLimit: 1, memoryCapacity: 1, model: "frontier",
         });
-        expect(boundary.generated.bfs).toBe(geometricNodes(b, d));
-        expect(boundary.storage.bfs).toBe(BigInt(b) ** BigInt(d));
+        assert.strictEqual(boundary.generated.bfs, geometricNodes(b, d));
+        assert.strictEqual(boundary.storage.bfs, BigInt(b) ** BigInt(d));
       }
     }
 
@@ -179,29 +180,29 @@ describe("search algorithm teaching models", () => {
       b: 2, d: 1, m: 1, costStep: 1, generatedPerSecond: 2,
       timeLimit: 2, memoryCapacity: 2, model: "frontier",
     });
-    expect(exactBudget.seconds).toEqual({ bfs: 2n, dfs: 2n, ids: 2n });
-    expect(exactBudget.timeFits).toEqual({ bfs: true, dfs: true, ids: true });
-    expect(exactBudget.memoryFits).toEqual({ bfs: true, dfs: true, ids: true });
+    assert.deepStrictEqual(exactBudget.seconds, { bfs: 2n, dfs: 2n, ids: 2n });
+    assert.deepStrictEqual(exactBudget.timeFits, { bfs: true, dfs: true, ids: true });
+    assert.deepStrictEqual(exactBudget.memoryFits, { bfs: true, dfs: true, ids: true });
 
     const shortBudget = computeSearchComplexity({
       b: 2, d: 1, m: 1, costStep: 1, generatedPerSecond: 2,
       timeLimit: 1, memoryCapacity: 1, model: "frontier",
     });
-    expect(shortBudget.timeFits).toEqual({ bfs: false, dfs: false, ids: false });
-    expect(shortBudget.memoryFits).toEqual({ bfs: false, dfs: false, ids: false });
+    assert.deepStrictEqual(shortBudget.timeFits, { bfs: false, dfs: false, ids: false });
+    assert.deepStrictEqual(shortBudget.memoryFits, { bfs: false, dfs: false, ids: false });
 
-    expect(() => computeSearchComplexity({
+    assert.throws(() => computeSearchComplexity({
       b: 2, d: 4, m: 3, costStep: 1, generatedPerSecond: 1,
       timeLimit: 1, memoryCapacity: 100, model: "standard",
-    })).toThrow("m must be at least d");
-    expect(() => computeSearchComplexity({
+    }), { message: /m must be at least d/u });
+    assert.throws(() => computeSearchComplexity({
       b: 2, d: 3, m: 3, costStep: 1, generatedPerSecond: 0,
       timeLimit: 1, memoryCapacity: 100, model: "standard",
-    })).toThrow("generatedPerSecond");
-    expect(() => computeSearchComplexity({
+    }), { message: /generatedPerSecond/u });
+    assert.throws(() => computeSearchComplexity({
       b: 2, d: 3, m: 3, costStep: 1, generatedPerSecond: 1,
       timeLimit: 1.5, memoryCapacity: 100, model: "standard",
-    })).toThrow("timeLimit");
+    }), { message: /timeLimit/u });
   });
 });
 
@@ -221,71 +222,71 @@ describe("search visualisation controls", () => {
   test("mounts the strategy stepper once and supports next, previous, reset and selection changes", () => {
     const { dom, root } = widget("search-stepper");
     enhanceStudy(root);
-    expect(root.querySelectorAll(".study-controls")).toHaveLength(1);
-    expect(root.textContent).toContain("静态计算仍保留");
+    assert.strictEqual(root.querySelectorAll(".study-controls").length, 1);
+    assertContains(root.textContent, "静态计算仍保留");
     const snapshot = () => root.querySelector(".study-search-snapshot")!.textContent!;
     const output = () => root.querySelector("output")!.textContent!;
-    expect(snapshot()).toContain("Frontier（队首→队尾）：S（S）");
-    expect(output()).toContain("生成 1 个树节点");
-    expect(output()).toContain("扩展 0 个非目标节点");
+    assertContains(snapshot(), "Frontier（队首→队尾）：S（S）");
+    assertContains(output(), "生成 1 个树节点");
+    assertContains(output(), "扩展 0 个非目标节点");
     const edges = [...root.querySelectorAll<SVGLineElement>(".study-search-edge")];
-    expect(edges).toHaveLength(8);
-    expect(edges.every(edge => edge.getAttribute("marker-end")?.includes("study-search-arrowhead"))).toBe(true);
-    expect(root.querySelectorAll(".study-search-arrowhead")).toHaveLength(1);
-    expect(edges.some(edge =>
+    assert.strictEqual(edges.length, 8);
+    assert.strictEqual(edges.every(edge => edge.getAttribute("marker-end")?.includes("study-search-arrowhead")), true);
+    assert.strictEqual(root.querySelectorAll(".study-search-arrowhead").length, 1);
+    assert.strictEqual(edges.some(edge =>
       edge.getAttribute("x1") === "360"
       && edge.getAttribute("y1") === "235"
       && edge.getAttribute("x2") === "120"
       && edge.getAttribute("y2") === "195"
-    )).toBe(true);
+    ), true);
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")];
-    expect(buttons.map(button => button.textContent)).toEqual(["上一步", "下一步", "重置"]);
-    expect(buttons[0]!.disabled).toBe(true);
+    assert.deepStrictEqual(buttons.map(button => button.textContent), ["上一步", "下一步", "重置"]);
+    assert.strictEqual(buttons[0]!.disabled, true);
     buttons[1]!.click();
-    expect(root.querySelector("output")!.textContent).toContain("取出并扩展 · 当前 S");
+    assertContains(root.querySelector("output")!.textContent, "取出并扩展 · 当前 S");
     buttons[0]!.click();
-    expect(root.querySelector("output")!.textContent).toContain("初始化");
+    assertContains(root.querySelector("output")!.textContent, "初始化");
 
     const strategy = root.querySelector("select")!;
     strategy.value = "DFS · Tree Search";
     strategy.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-    expect(snapshot()).toContain("Frontier（栈底→栈顶，从右端取出）：S（S）");
+    assertContains(snapshot(), "Frontier（栈底→栈顶，从右端取出）：S（S）");
     for (let i = 0; i < 100 && !buttons[1]!.disabled; i += 1) buttons[1]!.click();
-    expect(root.textContent).toContain("最终路径：S → A → C → G");
-    expect(root.querySelector(".study-search-filtered")).toBeNull();
+    assertContains(root.textContent, "最终路径：S → A → C → G");
+    assert.strictEqual(root.querySelector(".study-search-filtered"), null);
 
     strategy.value = "BFS · Graph Search";
     strategy.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-    expect(snapshot()).toContain("Discovered：S");
+    assertContains(snapshot(), "Discovered：S");
     for (let i = 0; i < 100 && !root.querySelector(".study-search-filtered"); i += 1) buttons[1]!.click();
-    expect(root.querySelector(".study-search-filtered")!.textContent).toContain("累计重复过滤（截至当前步骤）");
+    assertContains(root.querySelector(".study-search-filtered")!.textContent, "累计重复过滤（截至当前步骤）");
 
     buttons[2]!.click();
-    expect(strategy.selectedIndex).toBe(0);
-    expect(root.querySelector("output")!.textContent).toContain("初始化");
-    expect(snapshot()).toContain("Frontier（队首→队尾）：S（S）");
-    expect(root.querySelectorAll("svg rect")).toHaveLength(6);
+    assert.strictEqual(strategy.selectedIndex, 0);
+    assertContains(root.querySelector("output")!.textContent, "初始化");
+    assertContains(snapshot(), "Frontier（队首→队尾）：S（S）");
+    assert.strictEqual(root.querySelectorAll("svg rect").length, 6);
   });
 
   test("updates exact complexity rows, reports resource fit and refreshes IDS layers", () => {
     const { root, input } = widget("search-complexity");
     const [b, d, m] = root.querySelectorAll<HTMLInputElement>('input[type="range"]');
-    expect(root.querySelector("tbody")!.textContent).toContain("DFS");
-    expect([...root.querySelectorAll("tbody")[1]!.querySelectorAll("tr")[0]!.querySelectorAll("td")]
-      .map(cell => cell.textContent)).toEqual(["4", "1", "4"]);
+    assertContains(root.querySelector("tbody")!.textContent, "DFS");
+    assert.deepStrictEqual([...root.querySelectorAll("tbody")[1]!.querySelectorAll("tr")[0]!.querySelectorAll("td")]
+      .map(cell => cell.textContent), ["4", "1", "4"]);
     input(d!, "5");
     input(m!, "4");
-    expect(root.querySelector("output")!.textContent).toContain("m must be at least d");
+    assertContains(root.querySelector("output")!.textContent, "m must be at least d");
 
     input(d!, "0");
     input(m!, "0");
     input(b!, "1");
-    expect(root.querySelectorAll("tbody")[0]!.textContent).toContain("1 秒 · 满足时间");
-    expect(root.querySelectorAll("tbody")[1]!.textContent).toContain("1");
+    assertContains(root.querySelectorAll("tbody")[0]!.textContent, "1 秒 · 满足时间");
+    assertContains(root.querySelectorAll("tbody")[1]!.textContent, "1");
     const model = root.querySelectorAll("select")[0]!;
     input(model, "Frontier-only 紧上界");
-    expect(root.querySelector(".study-returns")!.textContent).toContain("最后一个节点为目标");
+    assertContains(root.querySelector(".study-returns")!.textContent, "最后一个节点为目标");
     root.querySelectorAll<HTMLButtonElement>("button")[0]!.click();
-    expect([b!.value, d!.value, m!.value]).toEqual(["2", "3", "5"]);
+    assert.deepStrictEqual([b!.value, d!.value, m!.value], ["2", "3", "5"]);
   });
 });

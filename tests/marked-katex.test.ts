@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
-import { expect } from "./expect.ts";
+import assert from "node:assert/strict";
+import { assertContains, assertNotContains } from "./assertions.ts";
 import { Marked } from "marked";
 
 import {
@@ -14,9 +15,9 @@ function render(markdown: string): string {
 describe("marked KaTeX extension", () => {
   test("renders inline mathematics with accessible HTML", () => {
     const html = render("中文 $w_{t+1}=w_t-\\eta\\nabla L(w_t)$, then $\\frac{a}{b}$.");
-    expect(html.match(/class="katex"/gu)).toHaveLength(2);
-    expect(html).toContain("<math");
-    expect(html).toContain("η");
+    assert.strictEqual(html.match(/class="katex"/gu)?.length, 2);
+    assertContains(html, "<math");
+    assertContains(html, "η");
   });
 
   test("renders multiline display environments and bracket aliases", () => {
@@ -34,9 +35,9 @@ $$
 \]
 
 After`);
-    expect(html.match(/class="katex-display"/gu)).toHaveLength(2);
-    expect(html).toContain("∑");
-    expect(html).toContain("∫");
+    assert.strictEqual(html.match(/class="katex-display"/gu)?.length, 2);
+    assertContains(html, "∑");
+    assertContains(html, "∫");
   });
 
   test("renders supported matrix, cases, limit and nested display structures", () => {
@@ -55,10 +56,10 @@ $$
 > $$
 > \int_0^1 x^2\,dx
 > $$`);
-    expect(html.match(/class="katex-display"/gu)).toHaveLength(3);
-    expect(html).toContain("pmatrix");
-    expect(html).toContain("bmatrix");
-    expect(html).toContain("lim");
+    assert.strictEqual(html.match(/class="katex-display"/gu)?.length, 3);
+    assertContains(html, "pmatrix");
+    assertContains(html, "bmatrix");
+    assertContains(html, "lim");
   });
 
   test("keeps code, links, images and currency out of mathematics", () => {
@@ -75,12 +76,12 @@ $$
       "",
       "![cost $5](https://example.test/image-$5.png)",
     ].join("\n"));
-    expect(html.match(/class="katex"/gu)).toHaveLength(1);
-    expect(html).toContain("USD $5 and $10; $5 to $10; pay $5");
-    expect(html).toContain("<code>$inline$</code>");
-    expect(html).toContain("echo &#39;$code&#39;");
-    expect(html).toContain('href="https://example.test/$5"');
-    expect(html).toContain('src="https://example.test/image-$5.png"');
+    assert.strictEqual(html.match(/class="katex"/gu)?.length, 1);
+    assertContains(html, "USD $5 and $10; $5 to $10; pay $5");
+    assertContains(html, "<code>$inline$</code>");
+    assertContains(html, "echo &#39;$code&#39;");
+    assertContains(html, 'href="https://example.test/$5"');
+    assertContains(html, 'src="https://example.test/image-$5.png"');
   });
 
   test("supports aliases, tables, lists and blockquotes without changing Markdown", () => {
@@ -91,52 +92,52 @@ $$
 - item $E=mc^2$
 
 > quote $\alpha+\beta$`);
-    expect(html).toContain("<table>");
-    expect(html).toContain("<ul>");
-    expect(html).toContain("<blockquote>");
-    expect(html.match(/class="katex"/gu)).toHaveLength(3);
-    expect(html).toContain("$5");
+    assertContains(html, "<table>");
+    assertContains(html, "<ul>");
+    assertContains(html, "<blockquote>");
+    assert.strictEqual(html.match(/class="katex"/gu)?.length, 3);
+    assertContains(html, "$5");
   });
 
   test("leaves unclosed delimiters and Unicode mathematics readable", () => {
     const html = render("Unclosed $x and plain ∑ α ≤ β.");
-    expect(html).not.toContain('class="katex"');
-    expect(html).toContain("Unclosed $x and plain ∑ α ≤ β.");
+    assertNotContains(html, 'class="katex"');
+    assertContains(html, "Unclosed $x and plain ∑ α ≤ β.");
   });
 
   test("fails the post build with a traceable invalid formula", () => {
-    expect(() => render("Broken $\\frac{1}$ formula.")).toThrow("KaTeX could not render inline math");
-    expect(() => render(String.raw`$\notACyberlCommand{x}$`)).toThrow();
+    assert.throws(() => render("Broken $\\frac{1}$ formula."), { message: /KaTeX could not render inline math/u });
+    assert.throws(() => render(String.raw`$\notACyberlCommand{x}$`));
   });
 
   test("keeps untrusted features disabled and resource limits finite", () => {
-    expect(POST_KATEX_OPTIONS.trust).toBeFalse();
-    expect(POST_KATEX_OPTIONS.maxSize).toBe(20);
-    expect(POST_KATEX_OPTIONS.maxExpand).toBe(1000);
+    assert.strictEqual(POST_KATEX_OPTIONS.trust, false);
+    assert.strictEqual(POST_KATEX_OPTIONS.maxSize, 20);
+    assert.strictEqual(POST_KATEX_OPTIONS.maxExpand, 1000);
     for (const source of [
       String.raw`$\href{javascript:alert(1)}{x}$`,
       String.raw`$\includegraphics{https://example.test/x.png}$`,
       String.raw`$\htmlClass{bad}{x}$`,
     ]) {
       const html = render(source);
-      expect(html).not.toContain("<a ");
-      expect(html).not.toContain("<img");
-      expect(html).not.toContain('class="bad"');
-      expect(html).toContain("#cc0000");
+      assertNotContains(html, "<a ");
+      assertNotContains(html, "<img");
+      assertNotContains(html, 'class="bad"');
+      assertContains(html, "#cc0000");
     }
   });
 
   test("supports local macros without sharing definitions across formulas", () => {
     const html = render(String.raw`$\def\cyberlreal{\mathbb{R}}\cyberlreal$`);
-    expect(html).toContain('mathvariant="double-struck"');
-    expect(() => render(String.raw`$\cyberlreal$`)).toThrow();
+    assertContains(html, 'mathvariant="double-struck"');
+    assert.throws(() => render(String.raw`$\cyberlreal$`));
   });
 
   test("caps dimensions and rejects runaway macro expansion", () => {
     const html = render(String.raw`$\rule{500em}{500em}$`);
-    expect(html).toContain('width="20em"');
-    expect(html).toContain('height="20em"');
-    expect(html).not.toContain('style="border-right-width:500em');
-    expect(() => render(String.raw`$\def\loop{\loop}\loop$`)).toThrow();
+    assertContains(html, 'width="20em"');
+    assertContains(html, 'height="20em"');
+    assertNotContains(html, 'style="border-right-width:500em');
+    assert.throws(() => render(String.raw`$\def\loop{\loop}\loop$`));
   });
 });
