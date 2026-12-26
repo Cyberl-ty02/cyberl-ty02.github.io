@@ -265,14 +265,17 @@ Preserve later content changes and resolve any conflict in favour of the
 current content while restoring the previous toolchain files. Record any
 unresolved browser or CI differences before merging a rollback.
 
-On the Gentoo maintenance PC, Bun is retired from the normal build path after
-production deployment is verified. Before removing a Portage-provided Bun
-package, confirm that no other project, shell configuration, or editor task
-still invokes `bun` or `bunx`, and use a package-scoped dependency-aware removal
-rather than a system-wide depclean. Keep the baseline commit and review the
-restoration through Portage or the installer that supplied the package; do not
-mix `bun.lock` with `pnpm-lock.yaml` in the active checkout. Shared package
-stores and unrelated caches do not need to be deleted to retire Bun.
+On the Gentoo maintenance PC, Bun was removed from the system on 2026-12-26
+after the Node.js/pnpm production deployment and online checks passed. The
+Portage removal was scoped to `dev-lang/bun-bin` and removed only that package.
+Afterward, a clean checkout passed the frozen install, full checks, strict
+TypeScript diagnostics, Lean proofs, build, generated-output, SVG-layout, and
+linked-worktree gates with neither `bun` nor `bunx` on `PATH`. The baseline
+commit above remains the documented recovery reference; restore Bun only
+through a package-scoped Portage or installer path. Do not mix `bun.lock` with
+`pnpm-lock.yaml` in the active checkout, and do not delete shared package stores
+merely to retire an executable. Windows 11 remains a separate handoff that must
+be verified natively before retiring Bun there.
 
 ## Related articles
 
