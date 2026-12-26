@@ -194,25 +194,46 @@ For Windows handoff, install Node.js 26.15.1 and pnpm 12.30.1 from the official
 release or a trusted package manager after checking the source and version.
 Confirm that `node --version` and `pnpm --version` resolve to the intended
 installation instead of an old shim or duplicate installation; fix `PATH` and
-`PATHEXT` resolution before building. Remove stale project `node_modules`, then
-run the frozen install, `pnpm run check`, `pnpm run test:typecheck-diagnostics`
-when changing tooling or types, `pnpm run check:proofs`, `pnpm run clean`, and
-`pnpm run build`. Exercise `pnpm exec esbuild --version` and a bundle build to
-verify that the platform-specific esbuild binary is present. Scoop's
-`lean-cli` is LeanCloud's deployment CLI and is not Lean 4; install the pinned
-official Lean 4.37.1 release through Elan or an equivalent official
-distribution, and check `lean --version`, `lake --version`, and
-`lean --print-prefix`.
+`PATHEXT` resolution before building. In a fresh PowerShell window, remove stale
+project `node_modules`, install from the frozen lockfile, and run the standard
+gates:
 
-On Gentoo musl, upstream Node.js and Lean Linux releases are glibc-linked. Run
-them through an isolated glibc-compatible runtime or loader, or through a
-separately verified musl build, without changing the system libc. Do not leak a
-glibc loader's `LD_LIBRARY_PATH` into system musl tools such as Git. Confirm
-`node --version`, `pnpm --version`, `lean --print-prefix`, and
-`pnpm exec esbuild --version` before trusting a build. The current local
-candidate was checked on Gentoo musl with isolated glibc loaders; Windows 11,
-Gentoo glibc, and Ubuntu CI remain `NOT TESTED` until the candidate is pushed
-and run on those platforms.
+```powershell
+node --version
+pnpm --version
+Remove-Item -Recurse -Force .\node_modules -ErrorAction SilentlyContinue
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run check
+pnpm run test:typecheck-diagnostics
+pnpm run check:proofs
+pnpm run clean
+pnpm run build
+pnpm run check:generated
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-linked-worktree.ts
+pnpm exec esbuild --version
+pnpm audit
+pnpm audit signatures
+pnpm audit engines
+```
+
+Set `EDGE_PATH` or `CHROME_PATH` to an installed Chromium-family browser before
+running `pnpm run check:svg-layout`. Scoop's `lean-cli` is LeanCloud's deployment
+CLI and is not Lean 4; install the pinned official Lean 4.37.1 release through
+Elan or an equivalent official distribution, and check `lean --version`,
+`lake --version`, and `lean --print-prefix`.
+
+On Gentoo musl, Portage's `net-libs/nodejs` and `sys-apps/pnpm` packages used on
+the maintenance PC are compiled against musl; confirm the active executables and
+their libc rather than inferring linkage from the package name. By contrast,
+official upstream Node.js Linux tarballs and official Lean Linux releases are
+glibc-linked. Run those upstream builds through an isolated glibc-compatible
+runtime or loader, or through a separately verified musl build, without changing
+the system libc. Do not leak a glibc loader's `LD_LIBRARY_PATH` into system musl
+tools such as Node, pnpm, or Git. Confirm `node --version`, `pnpm --version`,
+`lean --print-prefix`, and `pnpm exec esbuild --version` before trusting a build.
+Local pre-PR validation covered Gentoo musl. Ubuntu is exercised by the
+repository CI workflows; Windows 11 and Gentoo glibc remain `NOT TESTED` unless
+separately verified on those platforms.
 
 The Bun setup is retained only as a historical emergency rollback path, not
 the current supported toolchain. Its last pre-migration baseline is commit
@@ -243,6 +264,15 @@ rollback can be audited without guessing which parent was retained.
 Preserve later content changes and resolve any conflict in favour of the
 current content while restoring the previous toolchain files. Record any
 unresolved browser or CI differences before merging a rollback.
+
+On the Gentoo maintenance PC, Bun is retired from the normal build path after
+production deployment is verified. Before removing a Portage-provided Bun
+package, confirm that no other project, shell configuration, or editor task
+still invokes `bun` or `bunx`, and use a package-scoped dependency-aware removal
+rather than a system-wide depclean. Keep the baseline commit and review the
+restoration through Portage or the installer that supplied the package; do not
+mix `bun.lock` with `pnpm-lock.yaml` in the active checkout. Shared package
+stores and unrelated caches do not need to be deleted to retire Bun.
 
 ## Related articles
 

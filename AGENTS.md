@@ -173,6 +173,11 @@ between Gentoo musl, glibc, and Windows.
   Bun toolchain baseline is commit
   `5525a78031d4ec392d4899f96cdf73d6fa8673b2`; Bun is a historical rollback
   path, not the current supported build route.
+- Before retiring a system Bun package after the Node/pnpm cutover, verify that
+  no other project or tool configuration still needs `bun`/`bunx`, use only a
+  package-scoped dependency-aware removal, and preserve the baseline commit as
+  the documented recovery path. Do not mix `bun.lock` and `pnpm-lock.yaml` in an
+  active checkout or delete shared caches merely to remove the Bun executable.
 
 Do not encode current test counts, article counts, commit SHAs, or workflow run
 IDs as permanent requirements. The executable contracts are authoritative.
