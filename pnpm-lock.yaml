@@ -251,8 +251,8 @@ importers:
         specifier: 0.19.1
         version: 0.19.1
       marked:
-        specifier: 15.0.12
-        version: 15.0.12
+        specifier: 18.4.4
+        version: 18.4.4
       moment:
         specifier: 2.31.0
         version: 2.31.0
@@ -1083,6 +1083,11 @@ packages:
   marked@15.0.12:
     resolution: {integrity: sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==}
     engines: {node: '>= 18'}
+    hasBin: true
+
+  marked@18.4.4:
+    resolution: {integrity: sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==}
+    engines: {node: '>= 20'}
     hasBin: true
 
   micro-memoize@4.2.0:
@@ -2197,6 +2202,8 @@ snapshots:
   lru-cache@11.6.6: {}
 
   marked@15.0.12: {}
+
+  marked@18.4.4: {}
 
   micro-memoize@4.2.0: {}
 
