@@ -181,7 +181,6 @@ com.tencent.WeChat
 com.tencent.wemeet
 com.vscodium.codium
 org.localsend.localsend_app
-org.mozilla.thunderbird_esr
 ```
 
 默认使用中科大缓存并保持签名验证，临时回官方源时执行：
@@ -198,7 +197,7 @@ bash scripts/install-flatpak-apps.sh --system --official
 
 WPS 使用单独维护的中文 `cn.wps.wps_365`，不把国际版混入默认清单。隔离配置中完成过中文 DOCX 编辑、保存、重开与 CRC／XML 检查；需要切换语言时，在目标用户的 `~/.var/app/cn.wps.wps_365/config/Kingsoft/Office.conf` 的 `[General]` 下设置 `languages=zh_CN`，不替使用者预先接受许可。
 
-腾讯会议通过签名维护包打开过完整中文登录界面；LocalSend、Thunderbird ESR 和 QQ 的隔离中文界面也通过。后续人工日常反馈覆盖微信、WPS、VSCodium 与音视频，但会议共享、DRM、特定设备、邮件账户及局域网传输仍应按用途验证。
+腾讯会议通过签名维护包打开过完整中文登录界面；LocalSend 和 QQ 的隔离中文界面也通过。Thunderbird ESR 后来改回原生 Portage 153.9.0，并从 Flatpak 主包清单移除；原有配置档保留，原生 GUI、账号登录与实际收发邮件待使用验收。后续人工日常反馈覆盖微信、WPS、VSCodium 与音视频，但会议共享、DRM、特定设备及局域网传输仍应按用途验证。
 
 ### Dragonwell Standard 21 与 Java IDE
 
@@ -215,6 +214,8 @@ WPS 使用单独维护的中文 `cn.wps.wps_365`，不把国际版混入默认�
 本次基线中的 Red Hat Java 要求 JDK 25，单改路径为 21不能满足最低要求。最终选择 Oracle Java，配合 Dragonwell Standard 21，通过补全、符号、中文编译、DAP 断点与表达式求值；扩展版本号不等于 JDK 主版本。
 
 Maven 模板生成、Java21 编译与 JUnit 也已通过。Flatpak 编辑器使用受控宿主桥接调用原生 Maven，不混合宿主 musl 与 SDK 的库。Maven 代理需单独核对私有 `settings.xml`，不能只依赖 shell 代理。完整跨平台清单和同步方法见 [VSCodium 配置文章](/posts/vscodium-sync/vscodium-sync/)。
+
+VSCodium 当前仍以 Flatpak 运行：主仓 `app-editors/vscodium` 是预编译 glibc tarball，且被 musl profile 掩码；`net-misc/localsend-bin` 也要求 glibc。除非先建立类似 FlClash 的私有 glibc 运行时并完成实际验收，否则不能用 emerge 直接替换并移除 Flatpak；当前保留 VSCodium 及其 SDK 26.08 运行时。Bun 退役后，VSCodium 的 Bun 扩展已移除，内置 npm 扩展按设置使用 pnpm。
 
 ### FlClash 的私有运行库
 
@@ -526,7 +527,7 @@ Sonic Terminal 26.08.3 最小化后从任务栏消失，实际进程仍活着，
 | Neomacs 引导时 mprotect/mmap: ENOMEM | 原栈段剩余空间被误当作消耗量，栈分配递增；每段重置探针并正确处理展开后，调用与 Lisp 引导通过 | 诊断内存上限不进入生产；已验收的增量构建不冒充空缓存重建 |
 | curl ThinLTO 链接时 mold／LLVMgold SIGSEGV | 同对象 LLD 成功，仅改 mold 默认线程栈为8MiB也成功。正常配方仅在 musl 下设置非可执行8MiB默认栈，再以旧故障对象复验 | 首次只用 LLD 引导重建 mold；不改变全局 mold／ThinLTO。检测 ELF 时应读 p_memsz，不是 p_filesz |
 | Firefox 的 LLVM helper 导出冲突，Rust build.rs 报 Dynamic loading not supported | 先对齐该 Firefox 配方的 eclass 接口；再为 musl 宿主构建脚本使用动态 musl 的临时 rustc wrapper | 不改全局 Rust 或 libc；已有 RUSTC_WRAPPER 时拒绝覆盖 |
-| Bun 的 libstdc++／SONAME 检查不通过 | 验签并校验 Alpine 运行库，只在私有包中调整 musl／LLVM ABI 的 NEEDED 名称 | 不建立全局 libc 别名，不用屏蔽 QA 代替修复；完整博客构建已在原生 musl 验证，空缓存依赖下载是另一项 |
+| Bun 的 libstdc++／SONAME 检查不通过 | 验签并校验 Alpine 运行库，只在私有包中调整 musl／LLVM ABI 的 NEEDED 名称 | 不建立全局 libc 别名，不用屏蔽 QA 代替修复；完整博客构建已在原生 musl 验证，空缓存依赖下载是另一项。Bun 已于 2026-12-26 退役，此条保留为历史排错记录 |
 | LLDB 与现有 LLVM ThinLTO 静态库链接失败 | 仅该包使用 linker-lld，原生 C++ 断点、变量、表达式与继续运行通过 | 不因此替换全局 linker 或宣称全部 GDB 功能等价 |
 | sec-keys 包的 gpg-agent IPC 失败 | 深工作目录使 browser socket 超出 Unix socket 路径限制；把临时 GNUPGHOME 缩到包私有构建根。后来的全量重编译又遇到同类失败，因为整个工作区更深。将原构建镜像挂到较短的私有路径后复验，LLVM、GnuPG 等公钥包通过 | 保持导入、签名、Manifest 和沙箱校验；不使用个人 keyring |
 | 依赖预演拉入 LLVM 新主版本或其他 JVM | 临时预演曾漏掉既定 autounmask 策略；Java 插件又自行捆绑要求 JDK 25 | 恢复原策略重新预演；统一 Dragonwell Standard 21，Oracle Java 扩展版本号不是 JDK 版本号 |

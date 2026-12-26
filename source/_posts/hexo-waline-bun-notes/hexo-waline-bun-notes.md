@@ -23,6 +23,8 @@ tags:
 >
 > 之后完成的 TypeScript 7、Bun 双层类型检查、linked worktree、CI 权限收敛和可复现构建整理，见：[从 Hexo 到 Bun + TypeScript：个人博客工程现代化与可复现构建实践](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。当前维护入口以仓库根目录的 [AGENTS.md](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/AGENTS.md) 和 `package.json` 为准；本文中的命令、版本与工作流片段应按各段所述日期理解。
 
+> 2026-12-26 起，Bun 已退役，当前构建、检查与部署回到 Node.js + pnpm；下文 Bun 相关命令、配置与验收数字均保留为历史记录。
+
 ## 从 Gitalk 迁移到 Waline
 
 Gitalk 把评论保存在 GitHub Issues 中，优点是几乎不需要维护额外服务，但访客必须登录 GitHub 才能评论。对于希望允许匿名访客留言的博客，这个门槛还是偏高。
@@ -360,7 +362,7 @@ bun run build
 
 > 本节记录 2026-09-01 的用户级网络配置。当时博客仓库已经在 `bunfig.toml` 中固定使用 npm 官方 Registry（2026-12-26 迁回 Node.js + pnpm 后，相应职责由 `.npmrc` 与 `pnpm-lock.yaml` 承担）；用户主目录中的镜像设置不是仓库事实来源，也不应覆盖 CI 的可复现依赖来源。
 
-当前用户级配置让 Bun 与 npm 都使用 CERNET npm 入口：
+当时（2026-09-01）用户级配置让 Bun 与 npm 都使用 CERNET npm 入口；2026-12-26 Bun 退役后仅保留 `~/.npmrc` 供 npm 与 pnpm 使用，下面的 `~/.bunfig.toml` 为历史配置：
 
 ```toml
 # ~/.bunfig.toml
@@ -373,14 +375,14 @@ registry = "https://mirrors.cernet.edu.cn/npm/"
 registry=https://mirrors.cernet.edu.cn/npm/
 ```
 
-单次需要排除镜像同步延迟时，可以只对当前命令切回官方 registry，而不修改配置文件：
+单次需要排除镜像同步延迟时，可以只对当前命令切回官方 registry，而不修改配置文件（当前命令示例）：
 
 ```bash
-BUN_CONFIG_REGISTRY=https://registry.npmjs.org bun install
 npm --registry=https://registry.npmjs.org install
+pnpm --registry=https://registry.npmjs.org install
 ```
 
-这里的可达性是 2026-09-01 的本机实测；CERNET 是动态调度入口，后端节点可能变化。`bun install --frozen-lockfile` 仍负责约束锁文件，TLS 与包完整性校验也不应关闭。配置中只应出现 registry 地址，认证 token 必须留在本机的私密凭据存储中。更多字段可参考 [Bun 的 registry 文档](https://bun.com/docs/pm/scopes-registries)；CERNET 当前节点可从 [MirrorZ 的 npm 项目页](https://mirrors.cernet.edu.cn/list/npm) 查看。
+这里的可达性是 2026-09-01 的本机实测；CERNET 是动态调度入口，后端节点可能变化。`pnpm install --frozen-lockfile` 仍负责约束锁文件，TLS 与包完整性校验也不应关闭。配置中只应出现 registry 地址，认证 token 必须留在本机的私密凭据存储中。更多字段可参考 [pnpm registry 配置](https://pnpm.io/settings#registry) 与 [npm registry 文档](https://docs.npmjs.com/cli/v11/using-npm/registry)；CERNET 当前节点可从 [MirrorZ 的 npm 项目页](https://mirrors.cernet.edu.cn/list/npm) 查看。
 
 ## 清理旧系统残余
 

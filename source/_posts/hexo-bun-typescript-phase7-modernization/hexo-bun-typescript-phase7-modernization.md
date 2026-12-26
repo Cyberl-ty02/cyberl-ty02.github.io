@@ -159,7 +159,7 @@ manifest 中运行资源的 SHA-256
 
 Lean 验证层保持不变：LFVP 1.0 仍使用 Core/Std，不引入 mathlib、FFI 或 Wasm，69 项受审定理通过独立离线门禁验证，普通检查与构建不依赖 Lean。供应链方面，候选使用 Node.js 26.15.1、jsdom 31.3.0 与审查过的 `pnpm-lock.yaml`；`pnpm audit` 未发现已知漏洞，`pnpm audit signatures` 核验 295 个包的 registry 签名，`pnpm audit engines` 未发现不兼容包。这些只是 2026-12-26 的审计快照，不代表永久安全保证。
 
-跨平台接续与历史回滚路径记录在仓库根 README。Windows 11、Gentoo glibc 与 Ubuntu CI 在本候选上尚未实际执行；生产部署与 Gentoo 系统 Bun 的退役仍需后续独立授权。
+跨平台接续与历史回滚路径记录在仓库根 README。生产部署与线上核对已于 2026-12-26 完成（主线 `7aaa85b` 经 Build、Proofs 与 Pages 部署成功），Gentoo 系统 Bun 已退役；Ubuntu CI 已在本候选上通过，Windows 11 与 Gentoo glibc 仍未实机验收。
 
 ## 参考实现与记录
 

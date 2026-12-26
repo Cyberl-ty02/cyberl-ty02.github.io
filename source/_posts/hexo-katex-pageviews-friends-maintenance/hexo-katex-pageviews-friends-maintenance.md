@@ -15,7 +15,7 @@ tags:
 ---
 完成 [Phase 7 工程整理](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)以后，我没有继续把个人博客扩成一套平台，而是补了三个日常使用中真正缺少的小接口：正文与评论共用的数学公式、文章详情页访问量，以及不要求申请者手改 YAML 的友链入口。
 
-它们分别落在渲染、运行时状态和公开协作三个边界上。实现时仍遵循同一条原则：Hexo 8 与 Kratos-Rebirth 负责站点和主题，Bun 与 TypeScript 只维护博客自有的薄适配层，能够复用上游接口就不 fork 上游。
+它们分别落在渲染、运行时状态和公开协作三个边界上。实现时仍遵循同一条原则：Hexo 8 与 Kratos-Rebirth 负责站点和主题，Phase 7 当时的 Bun 与 TypeScript 只维护博客自有的薄适配层；2026-12-26 迁回 Node.js + pnpm 后继续沿用同一薄适配层与 esbuild，能够复用上游接口就不 fork 上游。
 
 <!-- more -->
 

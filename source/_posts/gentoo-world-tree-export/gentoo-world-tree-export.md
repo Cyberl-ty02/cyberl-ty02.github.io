@@ -35,7 +35,7 @@ LC_ALL=C sort -u /var/lib/portage/world > world_packages.txt
 
 ```text
 core          Git、doas、chezmoi、Emacs、Portage 与 shell 基础
-development   Bun、Rust、uv、Pixi、Typst、PostgreSQL、mold 等
+development   Typst、Rust、uv、Pixi、PostgreSQL、mold、xmake 等
 desktop       SonicDE、XLibre、Fcitx、字体、网络与桌面基础
 nvidia        NVIDIA、CUDA、固件与验证工具
 pc-host       XanMod、rEFInd、shim、mokutil 与 EFI 工具

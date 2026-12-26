@@ -74,11 +74,13 @@ xargs emerge --pretend --verbose --noreplace \
 
 ### [开发工具镜像配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/development_mirrors)
 
-2026-09-01 起，Bun/npm、pip/uv、Cargo、Go 与 Pixi 的用户级镜像说明集中在 `gentoo_setting/development_mirrors/`，实际 chezmoi 模板则位于仓库根目录；说明表与模板必须同时更新。这样可以复用开发工具配置，又不会把 PC 与 WSL 的 Portage 文件错误合并：两套系统使用不同 profile 和 binhost，仍分别保存在 `gentoo_setting/pc/portage/` 与 `gentoo_setting/wsl/portage/`。
+2026-09-01 起，npm、pip/uv、Cargo、Go 与 Pixi 的用户级镜像说明集中在 `gentoo_setting/development_mirrors/`，实际 chezmoi 模板则位于仓库根目录；说明表与模板必须同时更新。这样可以复用开发工具配置，又不会把 PC 与 WSL 的 Portage 文件错误合并：两套系统使用不同 profile 和 binhost，仍分别保存在 `gentoo_setting/pc/portage/` 与 `gentoo_setting/wsl/portage/`。Bun 已于 2026-12-26 退役，`~/.bunfig.toml` 与 `dot_bunfig.toml` 已移除。
 
 目录中的 [README](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/development_mirrors/README.md) 记录了目标路径、部署方式和临时切回官方源的命令。公开备份时只保存 registry/index 地址，不应提交 npm token、PyPI 凭据、私有仓库地址或代理订阅。
 
-Portage 主树目前首选 USTC Git，CERNET 是需注意 dumb HTTP/完整历史限制的备用；官方 Git 排在可能排队的 TUNA 之前。distfiles 按 USTC、华为、阿里、官方、TUNA 回退。LinuxMirrors 只用于参考镜像列表，不直接接管这套已分层并保留签名验证的配置。Portage、pip/uv、Cargo、Bun/npm 与 Git 使用不同协议和配置文件，不能用一个“全局换源”动作等同处理。
+Windows 的 VSCodium 设置与 Scoop 清单已在 2026-12-26 同步为 Node.js/pnpm 路线并排除 `oven.bun-vscode`；Windows 实机仍需单独验收后再移除本机 Bun 残留。
+
+Portage 主树目前首选 USTC Git，CERNET 是需注意 dumb HTTP/完整历史限制的备用；官方 Git 排在可能排队的 TUNA 之前。distfiles 按 USTC、华为、阿里、官方、TUNA 回退。LinuxMirrors 只用于参考镜像列表，不直接接管这套已分层并保留签名验证的配置。Portage、pip/uv、Cargo、npm/pnpm 与 Git 使用不同协议和配置文件，不能用一个“全局换源”动作等同处理。
 
 ### Portage 文件维护规则
 

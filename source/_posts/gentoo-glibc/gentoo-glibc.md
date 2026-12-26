@@ -1307,7 +1307,7 @@ GENTOO_MIRRORS=https://distfiles.gentoo.org emerge --fetchonly --ask CATEGORY/PA
 
 ### 用户级开发工具镜像
 
-Portage 之外的镜像配置已迁到 dotfiles 根，由 chezmoi 部署；[`development_mirrors/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/development_mirrors) 只保留说明，不再维护第二份文件。对应来源为 `dot_bunfig.toml`、`dot_npmrc`、`dot_cargo/config.toml`、`dot_config/pip/pip.conf`、`dot_config/uv/uv.toml`、`dot_config/go/env` 与 `dot_pixi/config.toml`。Bun/npm 使用 CERNET npm，pip/uv 使用 CERNET PyPI，Cargo 使用 CERNET crates.io 稀疏索引，Pixi 使用 CERNET Conda/PyPI。Python/uv 只设置一个默认 PyPI 索引，不叠加 `extra-index-url`，以降低同名依赖从非预期索引解析的 dependency-confusion 风险。
+Portage 之外的镜像配置已迁到 dotfiles 根，由 chezmoi 部署；[`development_mirrors/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/development_mirrors) 只保留说明，不再维护第二份文件。对应来源为 `dot_npmrc`、`dot_cargo/config.toml`、`dot_config/pip/pip.conf`、`dot_config/uv/uv.toml`、`dot_config/go/env` 与 `dot_pixi/config.toml`。npm/pnpm 使用 CERNET npm，pip/uv 使用 CERNET PyPI，Cargo 使用 CERNET crates.io 稀疏索引，Pixi 使用 CERNET Conda/PyPI；Bun 已于 2026-12-26 退役，`~/.bunfig.toml` 不再部署。Python/uv 只设置一个默认 PyPI 索引，不叠加 `extra-index-url`，以降低同名依赖从非预期索引解析的 dependency-confusion 风险。
 
 CERNET Go Proxy 在 2026-09-01 的本机测试中不兼容，因此 Go 采用保留校验数据库的分层回退：
 

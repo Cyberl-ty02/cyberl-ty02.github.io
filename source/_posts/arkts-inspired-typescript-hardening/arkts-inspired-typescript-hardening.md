@@ -236,7 +236,7 @@ Phase 7 文章最后留了一个还没做的实验。换一个没有此前聊天
 
 Phase 7 写进仓库的七项原则，可以用七个日常问题记住；其中第一条的当前工具链表述已随 2026-12-26 的 Node.js + pnpm 迁移更新为 Node-standard 与 pnpm-managed，其余原则继续适用。
 
-1. **Bun-first**。拿到仓库先用什么安装和构建？从 `package.json` 取版本，用锁文件冻结安装。
+1. **Node-standard / pnpm-managed**。拿到仓库先用什么安装和构建？从 `package.json` 取版本，用 `pnpm-lock.yaml` 冻结安装。
 2. **TypeScript-standard**。自有代码按什么规则检查？以标准 TypeScript 配置和可执行测试为准。
 3. **Node-compatible**。谁加载插件？保留 Hexo 能直接加载的 CommonJS 入口。
 4. **Upstream-friendly**。升级主题时要维护多大一份差异？优先使用公开接口，把适配留在本站。

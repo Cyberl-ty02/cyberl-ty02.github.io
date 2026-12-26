@@ -735,7 +735,7 @@ bash scripts/install-flatpak-apps.sh --dry-run --system
 bash scripts/install-flatpak-apps.sh --system
 ```
 
-执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium、LocalSend 和 Thunderbird ESR。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
+执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium 和 LocalSend；Thunderbird ESR 已改回原生 Portage 并从清单移除。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
 
 原生 world 位于当前 PC 根，先逐项筛选、预演，再分批安装。CUDA、数据库及私有运行库并非每台机器都需要，不把历史 glibc manifests 当作 musl 的安装输入。预演采用更新模式，使 LLVMgold 能从引导时的 22 更新到最终 LLVM 23；初次发现 KPlotting 6.32.0 要求尚受 SonicDE 兼容策略限制的 ECM 时，可暂时关闭 KTorrent 的可选统计插件：
 
@@ -1340,6 +1340,8 @@ cd /root/dotfiles &&
 
 系统级 Flatpak 安装后，可以直接 `flatpak run com.vscodium.codium`。需要 shell 入口和 Chromium／Node 扩展代理时，先审阅 PC `scripts/launch-codium.py`：它按进程转发调用 shell 的代理，并为 Node 启用 `NODE_USE_ENV_PROXY`，不关闭 TLS 或把代理写成全局默认。完整安装和验证边界见迁移文章及跨平台 VSCodium 配置说明。
 
+当前 musl 宿主上的 VSCodium 仍通过 Flatpak 运行；主仓 `app-editors/vscodium` 是预编译 glibc 包并由 musl profile 掩码，不能直接以 emerge 替换。Bun 退役后，`oven.bun-vscode` 已从扩展清单移除，JavaScript/TypeScript 使用内置 npm 扩展的 Node/pnpm 能力。
+
 `install-postboot-desktop.py` 只接受旧实验根 `/@musl`。正式根 `@` 的新机可以直接安装独立启动器。已有可用的 `codium` 时跳过安装，避免覆盖自己维护的入口。该启动器会将当前用户的 `~/.codex` 共享给 VSCodium Flatpak，使用前先审阅 [VSCodium 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)。
 
 ```sh
@@ -1525,7 +1527,7 @@ GENTOO_MIRRORS=https://distfiles.gentoo.org emerge --fetchonly --ask CATEGORY/PA
 
 ### 用户级开发工具镜像
 
-Portage 之外的镜像配置已迁到 dotfiles 根，由 chezmoi 部署；[`development_mirrors/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/development_mirrors) 只保留说明，不再维护第二份文件。对应来源为 `dot_bunfig.toml`、`dot_npmrc`、`dot_cargo/config.toml`、`dot_config/pip/pip.conf`、`dot_config/uv/uv.toml`、`dot_config/go/env` 与 `dot_pixi/config.toml`。Bun/npm 使用 CERNET npm，pip/uv 使用 CERNET PyPI，Cargo 使用 CERNET crates.io 稀疏索引，Pixi 使用 CERNET Conda/PyPI。Python/uv 只设置一个默认 PyPI 索引，不叠加 `extra-index-url`，以降低同名依赖从非预期索引解析的 dependency-confusion 风险。
+Portage 之外的镜像配置已迁到 dotfiles 根，由 chezmoi 部署；[`development_mirrors/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/development_mirrors) 只保留说明，不再维护第二份文件。对应来源为 `dot_npmrc`、`dot_cargo/config.toml`、`dot_config/pip/pip.conf`、`dot_config/uv/uv.toml`、`dot_config/go/env` 与 `dot_pixi/config.toml`。npm/pnpm 使用 CERNET npm，pip/uv 使用 CERNET PyPI，Cargo 使用 CERNET crates.io 稀疏索引，Pixi 使用 CERNET Conda/PyPI；Bun 已于 2026-12-26 退役，`~/.bunfig.toml` 不再部署。Python/uv 只设置一个默认 PyPI 索引，不叠加 `extra-index-url`，以降低同名依赖从非预期索引解析的 dependency-confusion 风险。
 
 CERNET Go Proxy 在 2026-09-01 的本机测试中不兼容，因此 Go 采用保留校验数据库的分层回退：
 

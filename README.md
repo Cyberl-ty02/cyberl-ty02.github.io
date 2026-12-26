@@ -274,8 +274,10 @@ linked-worktree gates with neither `bun` nor `bunx` on `PATH`. The baseline
 commit above remains the documented recovery reference; restore Bun only
 through a package-scoped Portage or installer path. Do not mix `bun.lock` with
 `pnpm-lock.yaml` in the active checkout, and do not delete shared package stores
-merely to retire an executable. Windows 11 remains a separate handoff that must
-be verified natively before retiring Bun there.
+merely to retire an executable. The Windows Scoop package list, VSCodium
+settings and extension manifest now target Node.js/pnpm and exclude
+`oven.bun-vscode`, but Windows 11 remains a separate handoff that must be
+verified natively before retiring Bun there.
 
 ## Related articles
 
