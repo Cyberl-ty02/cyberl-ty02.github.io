@@ -256,13 +256,27 @@ const noStoreHeaders = {
   "x-content-type-options": "nosniff",
 };
 
-function sendResponse(
-  response: ServerResponse,
-  status: number,
-  body: string | Uint8Array,
-  headers: Record<string, string> = {},
-): void {
-  response.writeHead(status, headers);
+function sendJavaScript(response: ServerResponse, body: string): void {
+  response.writeHead(200, {
+    ...noStoreHeaders,
+    "content-type": "application/javascript; charset=utf-8",
+  });
+  response.end(body);
+}
+
+function sendJson(response: ServerResponse, status: number, value: unknown): void {
+  response.writeHead(status, {
+    ...noStoreHeaders,
+    "content-type": "application/json; charset=utf-8",
+  });
+  response.end(JSON.stringify(value));
+}
+
+function sendText(response: ServerResponse, status: number, body: string): void {
+  response.writeHead(status, {
+    ...noStoreHeaders,
+    "content-type": "text/plain; charset=utf-8",
+  });
   response.end(body);
 }
 
@@ -288,36 +302,29 @@ const server = createServer((request, response) => {
         return;
       }
       if (url.pathname === "/__svg-audit-client.js") {
-        sendResponse(response, 200, auditClientScript, {
-          ...noStoreHeaders,
-          "content-type": "application/javascript; charset=utf-8",
-        });
+        sendJavaScript(response, auditClientScript);
         return;
       }
       if (url.pathname === "/__svg-figures") {
-        sendResponse(response, 200, JSON.stringify(figureNames), {
-          ...noStoreHeaders,
-          "content-type": "application/json; charset=utf-8",
-        });
+        sendJson(response, 200, figureNames);
         return;
       }
       if (url.pathname === "/__svg-audit-wait") {
         await auditWait;
-        sendResponse(
-          response,
-          200,
-          Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
-          { ...noStoreHeaders, "content-type": "image/gif" },
-        );
+        response.writeHead(200, {
+          ...noStoreHeaders,
+          "content-type": "image/gif",
+        });
+        response.end(Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"));
         return;
       }
       if (url.pathname === "/__svg-audit-result" && request.method === "POST") {
         try {
           resolveAuditResult(parseSvgLayoutAudit(JSON.parse(await requestBody(request)), figureNames));
-          sendResponse(response, 200, "ok", noStoreHeaders);
+          sendText(response, 200, "ok");
         } catch (error) {
           rejectAuditResult(error);
-          sendResponse(response, 400, "invalid result", noStoreHeaders);
+          sendText(response, 400, "invalid result");
         } finally {
           resolveAuditWait();
         }
@@ -326,20 +333,17 @@ const server = createServer((request, response) => {
       if (url.pathname.startsWith("/source/figures/")) {
         const name = decodeURIComponent(url.pathname.slice("/source/figures/".length));
         if (!figureNames.includes(name)) {
-          sendResponse(response, 404, "Not found", noStoreHeaders);
+          sendText(response, 404, "Not found");
           return;
         }
         const source = Buffer.from(await readBytes(path.join(figuresDirectory, name))).toString("utf8");
-        sendResponse(response, 200, JSON.stringify({ source }), {
-          ...noStoreHeaders,
-          "content-type": "application/json; charset=utf-8",
-        });
+        sendJson(response, 200, { source });
         return;
       }
-      sendResponse(response, 404, "Not found", noStoreHeaders);
+      sendText(response, 404, "Not found");
     } catch (error) {
       rejectAuditResult(error);
-      sendResponse(response, 500, "internal error", noStoreHeaders);
+      sendText(response, 500, "internal error");
     }
   })();
 });
