@@ -19,13 +19,13 @@ date: 2026-12-06 11:20:00
 | --- | --- |
 | [搜索四项评价指标与算法对照](/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/#四项评价指标与考场对照) | 先问完备、时间、空间、最优，再把 BFS、DFS、IDS、UCS、Greedy 与 A* 放回各自条件。 |
 | [局部搜索与最优化](/posts/local-search-optimization-notes/local-search-optimization-notes/#快速复习) | 爬山法只看严格改善，退火按温度接受较差移动，束搜索与遗传算法用多候选换取探索。 |
-| [Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/#alpha-beta-考场速查) | MAX 更新下界 $\alpha$、MIN 更新上界 $\beta$，遇到 $\alpha\ge\beta$ 才能停止余下兄弟。 |
-| [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/#快速复习) | 先把自然语言写成联结词与子句，再检查模型、语义后承和归结反驳。 |
+| [Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/#Alpha–Beta-考场速查) | MAX 更新下界 $\alpha$、MIN 更新上界 $\beta$，遇到 $\alpha\ge\beta$ 才能停止余下兄弟。 |
+| [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/#快速复习) | 先列真值表找模型与反模型；归结一次只消去一对互补文字，饱和后仍无空子句就用反模型验证不后承。 |
 | [贝叶斯与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/#快速复习) | 先固定条件与分母，再比较先验乘似然得到的后验或未归一化分数。 |
-| [决策树、熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/#快速复习) | 不纯度是父节点目标，加权子节点不纯度是代价，两者之差才是信息增益。 |
+| [决策树、熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/#快速复习) | 先分清熵／Gini 的贪心划分与节点最少数；后者取决于允许的测试和叶数下界。 |
 | [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/#快速复习) | 先统一尺度再算距离、排序、选最近 $k$ 个并投票，同时说明并列规则。 |
 | [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/#快速复习) | 每层先做仿射变换再做激活；非线性隐藏层才使多层网络突破线性边界。 |
-| [图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#快速复习) | 行为测试不等于理解；SOAR 是认知架构、CYC 是常识知识库，反应式智能体有明确适用边界。 |
+| [图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#快速复习) | 行为测试不等于理解；显式搜索不等于所有推理，必要／充分条件与伦理责任都要先限定定义。 |
 
 ### 博弈论与多智能体决策
 
@@ -56,18 +56,32 @@ date: 2026-12-06 11:20:00
 
 ### 题型到第一反应
 
-| 题型 | 第一反应 |
-| --- | --- |
-| Strict / Weak Dominance | 固定玩家，只比较该玩家在所有对手行动下的自身收益 |
-| Pure NE | 固定每个对手策略，找双方最佳回应的交点并保留并列 |
-| Mixed NE | 让支持集内的策略无差异，再检查支持集外的偏离与概率之和 |
-| 参数化协调博弈 | 固定对手行动，比较自己选小、选大与选一致时的分段效用 |
-| Vickrey Auction | 先判断谁赢、赢家支付多少，再检查是否有严格有利的单方偏离 |
-| Expected Payment | 用“成交价格乘以对应事件概率”逐项累加，失败时通常计 0 |
-| Expected Utility | 用“估值减实际支付”的剩余逐项加权，不把 EP 与 EU 混在一起 |
-| Sequential Auction | 写入“本轮获胜收益”与“失败后的最优延续价值”，避免重复乘概率 |
-| SPE | 把路径外行动写进完整策略，并在所有子博弈（包括整个原博弈）中检查 NE，不能漏掉任何真子博弈 |
-| Strategy Profile | 每位玩家在所有信息集上的完整行动计划，不只是实际走到的路径 |
+<div class="study-table-scroll" tabindex="0" role="region" aria-label="常见题型、第一反应与站内入口对照表">
+
+| 题型 | 第一反应 | 站内入口 |
+| --- | --- | --- |
+| Strict / Weak Dominance | 固定玩家，只比较该玩家在所有对手行动下的自身收益 | [策略式博弈](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/#进阶专题与快速复习) |
+| Pure NE | 固定每个对手策略，找双方最佳回应的交点并保留并列 | [策略式博弈](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/#纯策略-NE-的逐行逐列验算) |
+| Mixed NE | 让支持集内的策略无差异，再检查支持集外的偏离与概率之和 | [最佳回应与均衡结构](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/#快速复习) |
+| 参数化协调博弈 | 固定对手行动，比较自己选小、选大与选一致时的分段效用 | [最佳回应与均衡结构](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/) |
+| Vickrey Auction | 先判断谁赢、赢家支付多少，再检查是否有严格有利的单方偏离 | [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/) |
+| Expected Payment | 用“成交价格乘以对应事件概率”逐项累加，失败时通常计 0 | [拍卖支付与效用](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/#给定分布，比较两种支付机制的最优报价) |
+| Expected Utility | 用“估值减实际支付”的剩余逐项加权，不把 EP 与 EU 混在一起 | [拍卖支付与效用](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/#给定分布，比较两种支付机制的最优报价) |
+| Sequential Auction | 写入“本轮获胜收益”与“失败后的最优延续价值”，避免重复乘概率 | [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/#快速复习) |
+| SPE | 把路径外行动写进完整策略，并在所有子博弈（包括整个原博弈）中检查 NE | [完整策略、SPE 与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/) |
+| Strategy Profile | 每位玩家在所有信息集上的完整行动计划，不只是实际走到的路径 | [完整策略、SPE 与多阶段决策](/posts/extensive-form-strategy-spe-and-multistage-decisions/extensive-form-strategy-spe-and-multistage-decisions/#常见误区与快速复习) |
+| Compute / complete truth table | 固定 000 到 111 的行序，先拆中间列，再按联结词定义合并 | [三变量复杂公式](/posts/propositional-logic-resolution/propositional-logic-resolution/#三变量复杂公式：先拆列再合并) |
+| Logical equivalence | 要检查每个赋值都同真同假，不能只看一个模型 | [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/#逻辑等价、等价变换与-CNF) |
+| Semantic consequence / entailment | 列出所有 KB 模型；每个模型都满足查询才是后承 | [三规则知识库](/posts/propositional-logic-resolution/propositional-logic-resolution/#三规则知识库：先找模型，再区分后承与可满足) |
+| Applying resolution | 否定查询并转成子句；每次只消去一对互补文字，直到推出空子句 | [归结规则](/posts/propositional-logic-resolution/propositional-logic-resolution/#归结：每次只消去一对互补文字) |
+| Not entailed / countermodel | 检查饱和后是否仍无空子句，并给出满足 KB、使查询为假的赋值 | [非后承与反模型](/posts/propositional-logic-resolution/propositional-logic-resolution/#非后承：饱和后仍无空子句) |
+| As few nodes as possible | 先确认节点计数与允许测试；用叶数下界比较候选树 | [最少节点决策树](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/#最少节点：从分类表直接构造) |
+| Turing Test: support / against | 分开评价行为不可区分性、协议局限与内部理解 | [图灵测试的边界](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#Turing-Test：行为证据能说明什么) |
+| For and against / All / always / never | 把绝对量词拆成条件和反例，再限定结论 | [英语讨论题模板](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#英语概念讨论题：四点答题模板) |
+| Sufficient / Necessary | 必要看 $Q\Rightarrow P$，充分看 $P\Rightarrow Q$；一个方向不够 | [必要与充分条件](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#必要条件、充分条件与反例) |
+| Ethical responsibility | 区分可预见误用、潜在危害、防护、透明度与共同责任 | [开发者伦理责任](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#开发者的伦理责任与可预见风险) |
+
+</div>
 
 ## 路径 A：人工智能基础
 
@@ -83,15 +97,15 @@ date: 2026-12-06 11:20:00
 
 ### 逻辑与概率
 
-4. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：命题、联结词、真值表、等价变换、CNF、模型、语义后承和归结反证。
+4. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：完整真值表、模型与反模型、语义后承、CNF、单步归结、饱和无空子句和永真式查询。
 5. [条件概率与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/)：条件概率、贝叶斯公式、基率效应、平滑与对数评分。
 
 ### 机器学习基础
 
-6. [决策树、信息熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/)：不纯度、信息增益、CART 与泛化边界。
+6. [决策树、信息熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/)：不纯度、信息增益、CART、最少节点构造与测试许可边界。
 7. [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/)：距离度量、投票、LOOCV、维度与检索复杂度。
 8. [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/)：线性边界、XOR、激活函数与逐层计算。
-9. [从图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/)：图灵测试、中文屋、SOAR、CYC、反射式与反应式智能体。
+9. [从图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/)：图灵测试、中文屋、SOAR、CYC、反应式智能体，以及“所有 AI 都是搜索”、必要条件、伦理责任和英语讨论题模板。
 
 ## 路径 B：博弈论与多智能体决策
 

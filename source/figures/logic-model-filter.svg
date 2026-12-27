@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 550" role="img" aria-labelledby="title desc">
+<title id="title">模型筛选与后承反模型</title>
+<desc id="desc">三个规则组成知识库 K1=A 或 B、K2=A 蕴含 C、K3=C 蕴含非 B。八个赋值中只有 010 与 101 满足 KB。查询 alpha=A 当且仅当非 B 被两个模型满足；beta=A 蕴含 B 被 101 反驳；gamma=B 蕴含 C 被 010 反驳。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="550" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">模型筛选与后承反模型</text>
+<text x="24" y="76" font-size="20" fill="#4c6074" text-anchor="start">8 个赋值 → 保留 KB 模型</text>
+<rect x="24" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="47" y="118" font-size="17" fill="#4c6074" text-anchor="middle">000</text>
+<rect x="78" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="101" y="118" font-size="17" fill="#4c6074" text-anchor="middle">001</text>
+<rect x="132" y="98" width="46" height="40" rx="8" fill="#e8f3ed" stroke="#29704e"/>
+<text x="155" y="118" font-size="17" fill="#29704e" text-anchor="middle">010</text>
+<rect x="186" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="209" y="118" font-size="17" fill="#4c6074" text-anchor="middle">011</text>
+<rect x="240" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="263" y="118" font-size="17" fill="#4c6074" text-anchor="middle">100</text>
+<rect x="294" y="98" width="46" height="40" rx="8" fill="#e8f3ed" stroke="#29704e"/>
+<text x="317" y="118" font-size="17" fill="#29704e" text-anchor="middle">101</text>
+<rect x="348" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="371" y="118" font-size="17" fill="#4c6074" text-anchor="middle">110</text>
+<rect x="402" y="98" width="46" height="40" rx="8" fill="#fff" stroke="#c7d7e6"/>
+<text x="425" y="118" font-size="17" fill="#4c6074" text-anchor="middle">111</text>
+<text x="24" y="166" font-size="20" fill="#29704e" text-anchor="start">KB 模型只有 010 与 101。</text>
+<rect x="24" y="200" width="432" height="70" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="223" font-size="18" fill="#29704e" text-anchor="middle">α：两个 KB 模型都满足</text>
+<text x="240" y="249" font-size="18" fill="#29704e" text-anchor="middle">所以 KB ⊨ α</text>
+<rect x="24" y="288" width="432" height="70" rx="8" fill="#fff" stroke="#9b5229"/><text x="240" y="311" font-size="18" fill="#9b5229" text-anchor="middle">β：101 满足 KB 且 β=0</text>
+<text x="240" y="337" font-size="18" fill="#9b5229" text-anchor="middle">反模型 101 → KB ⊭ β</text>
+<rect x="24" y="376" width="432" height="70" rx="8" fill="#fff" stroke="#9b5229"/><text x="240" y="399" font-size="18" fill="#9b5229" text-anchor="middle">γ：010 满足 KB 且 γ=0</text>
+<text x="240" y="425" font-size="18" fill="#9b5229" text-anchor="middle">反模型 010 → KB ⊭ γ</text>
+<text x="24" y="482" font-size="18" fill="#4c6074" text-anchor="start">可满足：一个模型；后承不成立：一个反模型。</text>
+<text x="24" y="512" font-size="18" fill="#4c6074" text-anchor="start">反模型必须满足 KB，并使查询为假。</text>
+</svg>
