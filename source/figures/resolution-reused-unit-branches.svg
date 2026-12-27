@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 630" role="img" aria-labelledby="title desc">
+<title id="title">归结中的复用单位子句与两条分支</title>
+<desc id="desc">知识库为 P 或 Q、P 或 R、非 Q 或 S、非 R 或非 S，目标是证明 P。加入非 P 后，同一子句 C1 分别与 C2、C3 归结得到 Q 与 R，再得到 S 与非 S，最后归结出空子句。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="630" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">归结中的复用单位子句与两条分支</text>
+<text x="24" y="76" font-size="19" fill="#4c6074" text-anchor="start">目标：由 KB 证明 P（加入 ¬P）</text>
+<rect x="120" y="104" width="240" height="44" rx="8" fill="#fff" stroke="#2461a5"/><text x="240" y="127" font-size="18" fill="#2461a5" text-anchor="middle">C1：¬P（目标否定）</text>
+<line x1="240" y1="148" x2="132" y2="190" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="240" y1="148" x2="348" y2="190" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="198" width="196" height="70" rx="8" fill="#fff" stroke="#2461a5"/><text x="122" y="221" font-size="18" fill="#2461a5" text-anchor="middle">C1 + C2 → C6：Q</text>
+<text x="122" y="247" font-size="18" fill="#2461a5" text-anchor="middle">C2：P ∨ Q</text>
+<rect x="260" y="198" width="196" height="70" rx="8" fill="#fff" stroke="#2461a5"/><text x="358" y="221" font-size="18" fill="#2461a5" text-anchor="middle">C1 + C3 → C7：R</text>
+<text x="358" y="247" font-size="18" fill="#2461a5" text-anchor="middle">C3：P ∨ R</text>
+<line x1="122" y1="268" x2="122" y2="316" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="358" y1="268" x2="358" y2="316" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="24" y="324" width="196" height="70" rx="8" fill="#fff" stroke="#2461a5"/><text x="122" y="347" font-size="18" fill="#2461a5" text-anchor="middle">C6 + C4 → C8：S</text>
+<text x="122" y="373" font-size="18" fill="#2461a5" text-anchor="middle">C4：¬Q ∨ S</text>
+<rect x="260" y="324" width="196" height="70" rx="8" fill="#fff" stroke="#2461a5"/><text x="358" y="347" font-size="18" fill="#2461a5" text-anchor="middle">C7 + C5 → C9：¬S</text>
+<text x="358" y="373" font-size="18" fill="#2461a5" text-anchor="middle">C5：¬R ∨ ¬S</text>
+<line x1="122" y1="394" x2="210" y2="450" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="358" y1="394" x2="270" y2="450" stroke="#4c6074" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="120" y="458" width="240" height="70" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="481" font-size="18" fill="#29704e" text-anchor="middle">C8 + C9 → □</text>
+<text x="240" y="507" font-size="18" fill="#29704e" text-anchor="middle">空子句</text>
+<text x="24" y="570" font-size="18" fill="#4c6074" text-anchor="start">C1 可同时复用；两条分支在最后汇合。</text>
+<text x="24" y="600" font-size="18" fill="#4c6074" text-anchor="start">每一步只消去一对互补文字。</text>
+</svg>

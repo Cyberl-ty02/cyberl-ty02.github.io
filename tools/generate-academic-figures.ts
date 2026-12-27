@@ -27,6 +27,8 @@ const star = (cx: number, cy: number, radius = 5, color = green) => {
 };
 const box = (x: number, y: number, width: number, lines: string[], color = blue) =>
   rect(x, y, width, lines.length * 30 + 20, "#fff", color) + lines.map((t, i) => text(x + width / 2, y + 26 + i * 30, t, 22, color, "middle")).join("\n");
+const panel = (x: number, y: number, width: number, lines: string[], color = blue) =>
+  rect(x, y, width, lines.length * 26 + 18, "#fff", color) + lines.map((t, i) => text(x + width / 2, y + 23 + i * 26, t, 18, color, "middle")).join("\n");
 const textLines = (
   x: number,
   y: number,
@@ -1277,6 +1279,152 @@ export function additionalFigures(): Record<string, string> {
   };
 }
 
+function logicModelFilterFigure() {
+  const assignments = ["000", "001", "010", "011", "100", "101", "110", "111"];
+  const out = [text(24, 76, "8 个赋值 → 保留 KB 模型", 20, muted)];
+  assignments.forEach((value, index) => {
+    const active = value === "010" || value === "101";
+    out.push(
+      rect(24 + index * 54, 98, 46, 40, active ? "#e8f3ed" : "#fff", active ? green : "#c7d7e6"),
+      text(47 + index * 54, 118, value, 17, active ? green : muted, "middle"),
+    );
+  });
+  out.push(
+    text(24, 166, "KB 模型只有 010 与 101。", 20, green),
+    panel(24, 200, 432, ["α：两个 KB 模型都满足", "所以 KB ⊨ α"], green),
+    panel(24, 288, 432, ["β：101 满足 KB 且 β=0", "反模型 101 → KB ⊭ β"], orange),
+    panel(24, 376, 432, ["γ：010 满足 KB 且 γ=0", "反模型 010 → KB ⊭ γ"], orange),
+    text(24, 482, "可满足：一个模型；后承不成立：一个反模型。", 18, muted),
+    text(24, 512, "反模型必须满足 KB，并使查询为假。", 18, muted),
+  );
+  return svg(
+    "模型筛选与后承反模型",
+    "三个规则组成知识库 K1=A 或 B、K2=A 蕴含 C、K3=C 蕴含非 B。八个赋值中只有 010 与 101 满足 KB。查询 alpha=A 当且仅当非 B 被两个模型满足；beta=A 蕴含 B 被 101 反驳；gamma=B 蕴含 C 被 010 反驳。",
+    550,
+    out,
+  );
+}
+
+function resolutionReusedUnitBranchesFigure() {
+  const out = [
+    text(24, 76, "目标：由 KB 证明 P（加入 ¬P）", 19, muted),
+    panel(120, 104, 240, ["C1：¬P（目标否定）"]),
+    line(240, 148, 132, 190, muted, false, true),
+    line(240, 148, 348, 190, muted, false, true),
+    panel(24, 198, 196, ["C1 + C2 → C6：Q", "C2：P ∨ Q"]),
+    panel(260, 198, 196, ["C1 + C3 → C7：R", "C3：P ∨ R"]),
+    line(122, 268, 122, 316, muted, false, true),
+    line(358, 268, 358, 316, muted, false, true),
+    panel(24, 324, 196, ["C6 + C4 → C8：S", "C4：¬Q ∨ S"]),
+    panel(260, 324, 196, ["C7 + C5 → C9：¬S", "C5：¬R ∨ ¬S"]),
+    line(122, 394, 210, 450, muted, false, true),
+    line(358, 394, 270, 450, muted, false, true),
+    panel(120, 458, 240, ["C8 + C9 → □", "空子句"], green),
+    text(24, 570, "C1 可同时复用；两条分支在最后汇合。", 18, muted),
+    text(24, 600, "每一步只消去一对互补文字。", 18, muted),
+  ];
+  return svg(
+    "归结中的复用单位子句与两条分支",
+    "知识库为 P 或 Q、P 或 R、非 Q 或 S、非 R 或非 S，目标是证明 P。加入非 P 后，同一子句 C1 分别与 C2、C3 归结得到 Q 与 R，再得到 S 与非 S，最后归结出空子句。",
+    630,
+    out,
+  );
+}
+
+function resolutionWrongVsCorrectFigure() {
+  const out = [
+    text(24, 78, "✗ 错误：一次消去两对", 20, orange),
+    panel(24, 96, 432, [
+      "(P ∨ Q) 与 (¬P ∨ ¬Q)",
+      "同时删去 P/¬P 和 Q/¬Q → □",
+      "错误：原集合可满足",
+    ], orange),
+    text(24, 228, "✓ 正确：每一步只消去一对", 20, green),
+    panel(24, 246, 432, [
+      "按 P 归结 → Q ∨ ¬Q（永真）",
+      "按 Q 归结 → P ∨ ¬P（永真）",
+      "两个结果都不是空子句",
+    ], green),
+    text(24, 380, "反例赋值：P=1,Q=0 或 P=0,Q=1。", 19, muted),
+    text(24, 412, "永真子句不约束赋值；空子句才表示假。", 18, muted),
+  ];
+  return svg(
+    "正确与错误归结对照",
+    "子句 P 或 Q 与非 P 或非 Q 可同时满足。正确归结一次只消去一对互补文字，得到永真子句 Q 或非 Q，或者 P 或非 P。把两对同时删去并得到空子句是错误的，因为赋值 P=1,Q=0 或 P=0,Q=1 都满足原集合。",
+    455,
+    out,
+  );
+}
+
+function minimalDecisionTreeComparisonFigure() {
+  const out = [
+    text(24, 76, "根选 x：5 个节点（最优）", 20, green),
+    line(240, 142, 110, 190, muted, false, true),
+    line(240, 142, 350, 190, muted, false, true),
+    text(160, 160, "0", 16, muted, "middle"),
+    text(310, 160, "1", 16, muted, "middle"),
+    dot(240, 122, 20, blue, true),
+    text(240, 122, "x", 20, blue, "middle"),
+    dot(100, 210, 20, green),
+    text(100, 210, "A", 20, "#fff", "middle"),
+    dot(350, 210, 20, blue, true),
+    text(350, 210, "y", 20, blue, "middle"),
+    line(350, 230, 300, 275, muted, false, true),
+    line(350, 230, 410, 275, muted, false, true),
+    text(312, 246, "0", 16, muted, "middle"),
+    text(397, 246, "1", 16, muted, "middle"),
+    dot(290, 295, 20, green),
+    text(290, 295, "B", 20, "#fff", "middle"),
+    dot(420, 295, 20, green),
+    text(420, 295, "C", 20, "#fff", "middle"),
+    line(24, 332, 456, 332, "#d5dfe9"),
+    text(24, 360, "根选 y：7 个节点", 20, orange),
+    line(240, 426, 110, 470, muted, false, true),
+    line(240, 426, 370, 470, muted, false, true),
+    text(160, 440, "0", 16, muted, "middle"),
+    text(315, 440, "1", 16, muted, "middle"),
+    dot(240, 406, 20, blue, true),
+    text(240, 406, "y", 20, blue, "middle"),
+    dot(110, 490, 20, blue, true),
+    text(110, 490, "x", 20, blue, "middle"),
+    dot(370, 490, 20, blue, true),
+    text(370, 490, "x", 20, blue, "middle"),
+    line(110, 510, 55, 550, muted, false, true),
+    line(110, 510, 165, 550, muted, false, true),
+    line(370, 510, 315, 550, muted, false, true),
+    line(370, 510, 425, 550, muted, false, true),
+    text(70, 524, "0", 15, muted, "middle"),
+    text(152, 524, "1", 15, muted, "middle"),
+    text(330, 524, "0", 15, muted, "middle"),
+    text(410, 524, "1", 15, muted, "middle"),
+    dot(55, 570, 20, green),
+    text(55, 570, "A", 20, "#fff", "middle"),
+    dot(165, 570, 20, green),
+    text(165, 570, "B", 20, "#fff", "middle"),
+    dot(315, 570, 20, green),
+    text(315, 570, "A", 20, "#fff", "middle"),
+    dot(425, 570, 20, green),
+    text(425, 570, "C", 20, "#fff", "middle"),
+    text(24, 628, "3 类至少 3 叶；满二叉树至少 2×3−1=5 节点。", 17, muted),
+    text(24, 656, "根 x 达到下界；根 y 的两个分支都还要测试 x。", 17, muted),
+  ];
+  return svg(
+    "最少节点决策树：根选 x 与根选 y",
+    "四行数据为 (x,y) 取值 (0,0),(0,1),(1,0),(1,1)，类别依次 A,A,B,C。根选 x 时 x=0 直接为 A，x=1 再测试 y，共 5 个节点。根选 y 时两条分支都还要测试 x，共 7 个节点。三个类别至少需要三个叶，因此满二叉树下界是 5。",
+    680,
+    out,
+  );
+}
+
+function logicReviewFigures() {
+  return {
+    "logic-model-filter.svg": logicModelFilterFigure(),
+    "resolution-reused-unit-branches.svg": resolutionReusedUnitBranchesFigure(),
+    "resolution-wrong-vs-correct.svg": resolutionWrongVsCorrectFigure(),
+    "minimal-decision-tree-comparison.svg": minimalDecisionTreeComparisonFigure(),
+  };
+}
+
 function localSearchFigures() {
   // The counts describe the release snapshot, not a constraint on future builds.
   const axis = (y: number, widths: number[], labels: string[]) => {
@@ -1373,7 +1521,14 @@ function cstpFigures() {
 }
 
 export function figures(): Record<string, string> {
-  return { ...priorityFigures(), ...additionalFigures(), ...continuousNegotiationFigures(), ...localSearchFigures(), ...cstpFigures() };
+  return {
+    ...priorityFigures(),
+    ...additionalFigures(),
+    ...logicReviewFigures(),
+    ...continuousNegotiationFigures(),
+    ...localSearchFigures(),
+    ...cstpFigures(),
+  };
 }
 
 if (import.meta.main) {

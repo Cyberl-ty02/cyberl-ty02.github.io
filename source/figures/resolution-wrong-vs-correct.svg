@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 455" role="img" aria-labelledby="title desc">
+<title id="title">正确与错误归结对照</title>
+<desc id="desc">子句 P 或 Q 与非 P 或非 Q 可同时满足。正确归结一次只消去一对互补文字，得到永真子句 Q 或非 Q，或者 P 或非 P。把两对同时删去并得到空子句是错误的，因为赋值 P=1,Q=0 或 P=0,Q=1 都满足原集合。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="455" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">正确与错误归结对照</text>
+<text x="24" y="78" font-size="20" fill="#9b5229" text-anchor="start">✗ 错误：一次消去两对</text>
+<rect x="24" y="96" width="432" height="96" rx="8" fill="#fff" stroke="#9b5229"/><text x="240" y="119" font-size="18" fill="#9b5229" text-anchor="middle">(P ∨ Q) 与 (¬P ∨ ¬Q)</text>
+<text x="240" y="145" font-size="18" fill="#9b5229" text-anchor="middle">同时删去 P/¬P 和 Q/¬Q → □</text>
+<text x="240" y="171" font-size="18" fill="#9b5229" text-anchor="middle">错误：原集合可满足</text>
+<text x="24" y="228" font-size="20" fill="#29704e" text-anchor="start">✓ 正确：每一步只消去一对</text>
+<rect x="24" y="246" width="432" height="96" rx="8" fill="#fff" stroke="#29704e"/><text x="240" y="269" font-size="18" fill="#29704e" text-anchor="middle">按 P 归结 → Q ∨ ¬Q（永真）</text>
+<text x="240" y="295" font-size="18" fill="#29704e" text-anchor="middle">按 Q 归结 → P ∨ ¬P（永真）</text>
+<text x="240" y="321" font-size="18" fill="#29704e" text-anchor="middle">两个结果都不是空子句</text>
+<text x="24" y="380" font-size="19" fill="#4c6074" text-anchor="start">反例赋值：P=1,Q=0 或 P=0,Q=1。</text>
+<text x="24" y="412" font-size="18" fill="#4c6074" text-anchor="start">永真子句不约束赋值；空子句才表示假。</text>
+</svg>

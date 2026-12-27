@@ -452,6 +452,18 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
     "proofs/CyberlProofs/Logic.lean",
   ],
   [
+    "public/posts/propositional-logic-resolution/propositional-logic-resolution/index.html",
+    "三变量复杂公式：先拆列再合并",
+  ],
+  [
+    "public/posts/propositional-logic-resolution/propositional-logic-resolution/index.html",
+    "非后承：饱和后仍无空子句",
+  ],
+  [
+    "public/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/index.html",
+    "最少节点：从分类表直接构造",
+  ],
+  [
     "public/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/index.html",
     "proofs/CyberlProofs/SearchComplexity.lean",
   ],
@@ -470,6 +482,18 @@ const expectedRenderedText: ReadonlyArray<[string, string]> = [
   [
     "public/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/index.html",
     "SOAR",
+  ],
+  [
+    "public/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/index.html",
+    "All AI is search",
+  ],
+  [
+    "public/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/index.html",
+    "英语概念讨论题：四点答题模板",
+  ],
+  [
+    "public/knowledge/index.html",
+    "题型到第一反应",
   ],
 ];
 
