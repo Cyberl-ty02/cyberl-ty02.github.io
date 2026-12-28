@@ -35,7 +35,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "twikoo": "2.0.20",
+    "twikoo": "2.0.22",
     "typescript": "7.1.2",
     "jsdom": "31.3.0",
     "js-yaml": "4.3.2"
