@@ -35,7 +35,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "twikoo": "2.0.20",
+    "twikoo": "2.0.23",
     "typescript": "7.1.2",
     "jsdom": "31.3.0",
     "js-yaml": "4.3.2"
@@ -56,7 +56,7 @@
     "hexo-server": "^3.0.0",
     "hexo-theme-kratos-rebirth": "3.0.1",
     "isomorphic-git": "1.45.14",
-    "katex": "0.19.1",
+    "katex": "0.19.4",
     "moment": "2.31.0",
     "marked": "15.0.12"
   }

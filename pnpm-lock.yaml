@@ -248,8 +248,8 @@ importers:
         specifier: 1.45.14
         version: 1.45.14
       katex:
-        specifier: 0.19.1
-        version: 0.19.1
+        specifier: 0.19.4
+        version: 0.19.4
       marked:
         specifier: 15.0.12
         version: 15.0.12
@@ -270,8 +270,8 @@ importers:
         specifier: 31.3.0
         version: 31.3.0
       twikoo:
-        specifier: 2.0.20
-        version: 2.0.20
+        specifier: 2.0.23
+        version: 2.0.23
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -452,8 +452,8 @@ packages:
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
 
-  '@twikoojs/shared@2.0.20':
-    resolution: {integrity: sha512-Ydy/Yy9ORiN3/alxpDRxo4mDleG3Gq09X7Bac/CEkVkkKnC0k1QdskVx7J/87CizPL+XAeMFsvEAcICahkK69w==}
+  '@twikoojs/shared@2.0.23':
+    resolution: {integrity: sha512-2XLPuitRFt/9cdvj85Nn4I6pVYB6ItNPGnCaB47HwwmreItaZQurrmUWOQf4vmViX7TG6hATbPQw+LLRBGKWhg==}
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
@@ -1069,8 +1069,8 @@ packages:
   jsonparse@1.3.1:
     resolution: {integrity: sha512-POQXvpdL69+CluYsillJ7SUhKvytYjW9vG/GKpnf+xP8UWgYEM/RaMzHHofbALDiKbbP1W8UEYmgGl39WkPZsg==}
 
-  katex@0.19.1:
-    resolution: {integrity: sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA==}
+  katex@0.19.4:
+    resolution: {integrity: sha512-A6BFAST8DIJsneMOcyX59AYfUi7CMul1Mr37YVBLGtXNaSvhY0LBLZPffzlrLtWz2eAtV2DYrR6RkK1rvq2aXw==}
     hasBin: true
 
   lower-case@2.0.2:
@@ -1384,8 +1384,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  twikoo@2.0.20:
-    resolution: {integrity: sha512-3BRSaACT7Q18fwzlVaBTJ+u/CKOQLe3RrdDPZo4EdjuD/9qXf+VyeSYDPIxRnLMZofLZGCS4iXX2ZssFEFFW7Q==}
+  twikoo@2.0.23:
+    resolution: {integrity: sha512-3sUxc/6GpRdrBZ28wshK6hCFym9Btc1fK3F89SfNfLWYKHPkrBPSSbsbsz+Odkt4ulv+mjOfXDnBp9Co0F6Y8Q==}
 
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
@@ -1541,7 +1541,7 @@ snapshots:
 
   '@nodable/entities@3.1.0': {}
 
-  '@twikoojs/shared@2.0.20': {}
+  '@twikoojs/shared@2.0.23': {}
 
   '@types/node@26.6.12':
     dependencies:
@@ -2186,7 +2186,7 @@ snapshots:
 
   jsonparse@1.3.1: {}
 
-  katex@0.19.1:
+  katex@0.19.4:
     dependencies:
       commander: 15.1.0
 
@@ -2473,9 +2473,9 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  twikoo@2.0.20:
+  twikoo@2.0.23:
     dependencies:
-      '@twikoojs/shared': 2.0.20
+      '@twikoojs/shared': 2.0.23
 
   typescript@7.1.2:
     optionalDependencies:
