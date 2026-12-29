@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 520" role="img" aria-labelledby="title desc">
+<title id="title">EF · 交换会更好吗？</title>
+<desc id="desc">横轴为第一人申报，纵轴为第二人申报。阴影内双方都为零，斜实线上双方等份。虚线不计入，中心实点计入。</desc>
+<style>text{font-family:system-ui,sans-serif;font-size:20px;fill:#20354a;dominant-baseline:middle}</style>
+<rect width="480" height="520" rx="14" fill="#f5f8fc"/>
+<text x="24" y="34" style="font-size:25px;font-weight:700;fill:#994317">EF · 交换会更好吗？</text>
+<path d="M84 76H404V396H84Z" fill="white" stroke="#50667f" stroke-width="2"/>
+<path d="M84 396H404V76Z" fill="#ffdab9"/>
+<path d="M84 396L404 76" stroke="#64748b" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="274" y="343">均得零</text>
+<circle cx="84" cy="76" r="7" fill="#994317"/>
+<circle cx="244" cy="236" r="7" fill="#994317"/>
+<path d="M84 76L244 236" stroke="#994317" stroke-width="6"/>
+<text x="56" y="76">1</text>
+<text x="54" y="405">0</text>
+<text x="399" y="422">1</text>
+<text x="229" y="422">0.5</text>
+<text x="39" y="236">0.5</text>
+<text x="30" y="153">x₂</text>
+<text x="336" y="422">x₁</text>
+<text x="24" y="460">阴影内双方都为零，斜实线上双方等份。</text>
+<text x="24" y="493">虚线不计入，中心实点计入。</text>
+</svg>

@@ -71,3 +71,6 @@ import CyberlProofs.SocialChoice
 #print axioms CyberlProofs.SocialChoice.pivotalCountC
 #print axioms CyberlProofs.SocialChoice.pivotalCountD
 #print axioms CyberlProofs.SocialChoice.pivotalTotal
+#print axioms CyberlProofs.SocialChoice.pieBestBounds
+#print axioms CyberlProofs.SocialChoice.pieFullShare
+#print axioms CyberlProofs.SocialChoice.pieEqualShare

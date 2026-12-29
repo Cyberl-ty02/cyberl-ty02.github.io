@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 520" role="img" aria-labelledby="title desc">
+<title id="title">PE · 还能分给谁？</title>
+<desc id="desc">横轴为第一人申报，纵轴为第二人申报。只有实线上的申报把整份资源分完。两端也有效，即使有人一无所得。</desc>
+<style>text{font-family:system-ui,sans-serif;font-size:20px;fill:#20354a;dominant-baseline:middle}</style>
+<rect width="480" height="520" rx="14" fill="#f5f8fc"/>
+<text x="24" y="34" style="font-size:25px;font-weight:700;fill:#006d63">PE · 还能分给谁？</text>
+<path d="M84 76H404V396H84Z" fill="white" stroke="#50667f" stroke-width="2"/>
+<path d="M84 396L404 76" stroke="#006d63" stroke-width="6"/>
+<circle cx="84" cy="396" r="7" fill="#006d63"/>
+<circle cx="404" cy="76" r="7" fill="#006d63"/>
+
+<text x="56" y="76">1</text>
+<text x="54" y="405">0</text>
+<text x="399" y="422">1</text>
+<text x="229" y="422">0.5</text>
+<text x="39" y="236">0.5</text>
+<text x="30" y="153">x₂</text>
+<text x="336" y="422">x₁</text>
+<text x="24" y="460">只有实线上的申报把整份资源分完。</text>
+<text x="24" y="493">两端也有效，即使有人一无所得。</text>
+</svg>

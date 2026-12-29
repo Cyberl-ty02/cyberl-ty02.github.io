@@ -268,4 +268,17 @@ theorem pivotalTotal :
     pivotalCount 0 + pivotalCount 1 + pivotalCount 2 + pivotalCount 3 = 24 := by
   decide
 
+theorem pieBestBounds (x y : Nat) (hx : x ≤ 10) (hy : y ≤ 10) :
+    ((allocationTenths x y).1 = y ∧ (allocationTenths x y).2 = 10 - x) ↔
+      x = y ∨ (x = 10 ∧ y = 0) := by
+  by_cases h : x ≤ y <;> simp [allocationTenths, h] <;> omega
+
+theorem pieFullShare (x y : Nat) (hy : y ≤ 10) :
+    (allocationTenths x y).1 + (allocationTenths x y).2 = 10 ↔ x = y := by
+  by_cases h : x ≤ y <;> simp [allocationTenths, h] <;> omega
+
+theorem pieEqualShare (x y : Nat) (hy : y ≤ 10) :
+    (allocationTenths x y).1 = (allocationTenths x y).2 ↔ y < x ∨ x + y = 10 := by
+  by_cases h : x ≤ y <;> simp [allocationTenths, h] <;> omega
+
 end CyberlProofs.SocialChoice
