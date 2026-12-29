@@ -62,6 +62,10 @@ date: 2026-12-06 11:20:00
 | --- | --- | --- |
 | Strict / Weak Dominance | 固定玩家，只比较该玩家在所有对手行动下的自身收益 | [策略式博弈](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/#进阶专题与快速复习) |
 | Pure NE | 固定每个对手策略，找双方最佳回应的交点并保留并列 | [策略式博弈](/posts/strategic-games-nash-equilibrium/strategic-games-nash-equilibrium/#纯策略-NE-的逐行逐列验算) |
+| Pie Division · NE / PE / EF | 先换算两人实际所得，再查单方上限、总量、交换意愿 | [三张策略图](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/#单饼策略图) |
+| Tit-for-tat | 统一到下一位报价人的效用，比较对方两次提案，再从自己的上次效用扣除让步 | [谈判速算](/posts/negotiation-fairness-bargaining/negotiation-fairness-bargaining/#快速复习) |
+| Core / Shapley / Banzhaf | 先找必要成员，再区分排列、前置联盟和总摆动次数 | [联盟计数](/posts/coalitional-stability-and-voting-power/coalitional-stability-and-voting-power/#必要成员博弈的-Core) |
+| Borda / Condorcet | 先剥离原票再加新票，逐对多数另算 | [选票剥离](/posts/voting-social-choice-theory/voting-social-choice-theory/#投票操纵的选票剥离法) |
 | Mixed NE | 让支持集内的策略无差异，再检查支持集外的偏离与概率之和 | [最佳回应与均衡结构](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/#快速复习) |
 | 参数化协调博弈 | 固定对手行动，比较自己选小、选大与选一致时的分段效用 | [最佳回应与均衡结构](/posts/best-response-correspondence-and-equilibrium-structures/best-response-correspondence-and-equilibrium-structures/) |
 | Vickrey Auction | 先判断谁赢、赢家支付多少，再检查是否有严格有利的单方偏离 | [拍卖机制与序贯决策](/posts/auction-mechanisms-equilibrium-sequential-decisions/auction-mechanisms-equilibrium-sequential-decisions/) |
