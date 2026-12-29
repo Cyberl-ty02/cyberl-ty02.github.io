@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-28 00:00:00
-updated: 2026-12-20 00:00:00
+updated: 2026-12-29 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -27,7 +27,7 @@ tags:
 
 ## 正文与 Twikoo 共用 KaTeX
 
-正文由 Hexo 的 Markdown 渲染阶段处理，Twikoo 评论则在浏览器中异步出现。两者生命周期不同，但可以共享锁定的 `katex@0.19.1`：构建端通过 Hexo 插件生成正文 HTML，浏览器端把同一套 auto-render 配置桥接给 Twikoo。
+正文由 Hexo 的 Markdown 渲染阶段处理，Twikoo 评论则在浏览器中异步出现。两者生命周期不同，但可以共享锁定的 `katex@0.19.4`：构建端通过 Hexo 插件生成正文 HTML，浏览器端把同一套 auto-render 配置桥接给 Twikoo。
 
 KaTeX 的 CSS、字体和许可证都从锁文件对应的包复制到站内资源目录，并纳入运行资源 manifest。这样 Pages 不依赖临时 CDN，字体与样式版本也不会和 JavaScript 悄悄错位。评论仍由 Twikoo 自己完成 Markdown 消毒与挂载，本站只提供受限的公式渲染接口。
 
@@ -43,7 +43,7 @@ $$
 
 ## Twikoo 文章访问量：路径、PV 与 PJAX
 
-本站当前锁定 Twikoo 2.0.20，并继续使用在 2.0.19 验证过的公开 `getVisitorsCount()` 接口，只在正式域名的文章详情页调用。PV 是页面访问次数：刷新、重新进入或通过 PJAX 返回文章，都可以形成新的访问；它不等于 UV，也不识别某个具体访客。
+本站当前锁定 Twikoo 2.0.23，并继续使用在 2.0.19 验证过的公开 `getVisitorsCount()` 接口，只在正式域名的文章详情页调用。PV 是页面访问次数：刷新、重新进入或通过 PJAX 返回文章，都可以形成新的访问；它不等于 UV，也不识别某个具体访客。
 
 固定版本后端的 `COUNTER_GET` 会先合并读取 `/path` 与 `/path/` 的既有计数，再对这次请求的规范路径递增。因此页面显示 API 返回的已确认 `time`，并检查 `updated` 写入证据，不在前端猜测性地加一。超时后也不会自动重试，因为请求结果不明时，重试可能把一次访问写成两次。
 

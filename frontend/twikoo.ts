@@ -39,7 +39,7 @@ declare global {
   }
 }
 
-export const TWIKOO_CLIENT_URL = "/comments/twikoo/twikoo.min.js?v=2.0.20";
+export const TWIKOO_CLIENT_URL = "/comments/twikoo/twikoo.min.js?v=2.0.23";
 let clientPromise: Promise<TwikooClient> | null = null;
 
 function requiredTwikooEnvId(config: CommentRuntimeConfig): string {
