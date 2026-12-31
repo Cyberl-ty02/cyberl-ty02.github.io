@@ -735,7 +735,7 @@ bash scripts/install-flatpak-apps.sh --dry-run --system
 bash scripts/install-flatpak-apps.sh --system
 ```
 
-执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议、VSCodium 和 LocalSend；Thunderbird ESR 已改回原生 Portage 并从清单移除。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
+执行前确认 `/proc` 已挂载、`/dev/null` 是字符设备且目标环境能联网。root 使用 `--system`。脚本不启动 GUI，默认配置中科大镜像并保留签名验证。`--official` 会修改所选范围的 Flathub 地址，如需恢复中科大镜像，去掉该参数后重新运行。唯一主包清单是 `scripts/flatpak-apps.txt`，当前包括中文 WPS、QQ、微信、腾讯会议和 LocalSend；RSCode 在首次登录后按用户级官方 Flatpak 单独部署；Thunderbird ESR 已改回原生 Portage 并从清单移除。系统级部署、隔离界面与后续日常使用的验收范围见迁移文章；账号登录、会议共享、DRM 与特殊设备仍按需求另验。
 
 原生 world 位于当前 PC 根，先逐项筛选、预演，再分批安装。CUDA、数据库及私有运行库并非每台机器都需要，不把历史 glibc manifests 当作 musl 的安装输入。预演采用更新模式，使 LLVMgold 能从引导时的 22 更新到最终 LLVM 23；初次发现 KPlotting 6.32.0 要求尚受 SonicDE 兼容策略限制的 ECM 时，可暂时关闭 KTorrent 的可选统计插件：
 
@@ -1336,37 +1336,29 @@ cd /root/dotfiles &&
 
 两个账户分别保留框架、缓存与历史。需要升级已安装的框架时才添加 `--upgrade`。
 
-### VSCodium 的宿主入口与认证
+### RSCode 的宿主入口与认证
 
-系统级 Flatpak 安装后，可以直接 `flatpak run com.vscodium.codium`。需要 shell 入口和 Chromium／Node 扩展代理时，先审阅 PC `scripts/launch-codium.py`：它按进程转发调用 shell 的代理，并为 Node 启用 `NODE_USE_ENV_PROXY`，不关闭 TLS 或把代理写成全局默认。完整安装和验证边界见迁移文章及跨平台 VSCodium 配置说明。
-
-当前 musl 宿主上的 VSCodium 仍通过 Flatpak 运行；主仓 `app-editors/vscodium` 是预编译 glibc 包并由 musl profile 掩码，不能直接以 emerge 替换。Bun 退役后，`oven.bun-vscode` 已从扩展清单移除，JavaScript/TypeScript 使用内置 npm 扩展的 Node/pnpm 能力。
-
-`install-postboot-desktop.py` 只接受旧实验根 `/@musl`。正式根 `@` 的新机可以直接安装独立启动器。已有可用的 `codium` 时跳过安装，避免覆盖自己维护的入口。该启动器会将当前用户的 `~/.codex` 共享给 VSCodium Flatpak，使用前先审阅 [VSCodium 说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)。
+2026-12-29 起实机主力编辑器为 RSCode 1.151.0.6，VSCodium 已退役。以普通用户从
+[RSCode 官方发布](https://github.com/rokartur/rscode/releases)下载适合本机架构的
+Flatpak 单文件包，核对发布页的 SHA-256 后安装。不要把旧 VSCodium 的应用数据或认证数据库覆盖到 RSCode。
 
 ```sh
-cd "$HOME/source/repos/dotfiles" &&
-  install -d -m 0755 "$HOME/.local/bin" &&
-  install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
+flatpak install --user ./RSCode-1.151.0.6-linux-x64.flatpak
+cd "$HOME/source/repos/dotfiles"
+sh gentoo_setting/scripts/bootstrap-user.sh
+sh gentoo_setting/scripts/bootstrap-user.sh --apply
+python3 gentoo_setting/pc/scripts/install-rscode-icon.py
+sh gentoo_setting/scripts/sync-rscode.sh
+sh gentoo_setting/scripts/sync-rscode.sh --apply
+rscode
 ```
 
-确认 `~/.local/bin` 在 `PATH` 中后，以普通用户预览插件变动：
-
-```sh
-cd "$HOME/source/repos/dotfiles" &&
-  command -v codium &&
-  sh gentoo_setting/scripts/sync-vscodium.sh
-```
-
-脚本按公共和 Linux 清单补装插件，也会移除排除清单和 Windows 清单指定的插件。检查两部分后再同步：
-
-```sh
-sh gentoo_setting/scripts/sync-vscodium.sh --apply
-```
-
-编辑器设置按仓库 `vscodium/README.md` 合并。插件同步不会恢复账号或钱包。
-
-VSCodium 的运行参数在 `~/.vscode-oss/argv.json`，账户加密使用 `"password-store": "gnome-libsecret"` 与已解锁的钱包。恢复旧会话、基础 GitHub 登录与扩展新增权限分开处理，不把令牌写进公开配置。编辑器已经运行时，新的代理环境不会可靠地影响旧进程，正常退出后再从正确 shell 重开。
+先审查 bootstrap 和扩展预演的差异，再执行各自 `--apply`。上游包的宿主文件访问与
+Flatpak D-Bus 调用允许受控宿主 Zsh/Bash 桥接，用户配置没有添加额外沙箱权限。
+终端包装器处理沙箱目录不存在于宿主的情形，并保留可用的项目目录。工作区信任、
+账户登录、Magpie、MCP 与编辑器会话需分别验收。RSCode 当前 WebView 使用 GTK/Fcitx
+接收中文组合输入，Codex 对话框内单按 Shift 的修饰键转发尚未由上游实现，可用
+`Ctrl+Space` 切换中英文。具体配置、限制和回退见 [RSCode 配置说明](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)。
 
 ### musl 路线的 Java 与 IDE
 
@@ -1551,7 +1543,7 @@ GOSUMDB=sum.golang.org
 - [Gentoo WSL 迁移踩坑记录（历史阶段）](/posts/gentoo-wsl-migration-notes/gentoo-wsl-migration-notes/)：独立 WSL 路线与未实机复验边界。
 - [Gentoo glibc 安装指南（兼容路线）](/posts/gentoo-glibc/gentoo-glibc/)：独立 glibc 环境，不混用当前 musl PC 的权限与 Portage 配置。
 - [Neomacs 与 Doom 安装、同步与清理](/posts/doom-emacs-windows/doom-emacs-windows/)：PC、Windows 与 root 的编辑器部署。
-- [VSCodium 跨平台配置](/posts/vscodium-sync/vscodium-sync/)：Java 21、扩展清单与宿主桥接入口。
+- [RSCode 与编辑器跨平台配置](/posts/vscodium-sync/vscodium-sync/)：Java 21、扩展清单与宿主桥接入口。
 
 - [Gentoo AMD64 Handbook：完整安装篇](https://wiki.gentoo.org/wiki/Handbook:AMD64/Full/Installation)：本文章节组织的参照，具体工具选择仍按 musl／OpenRC 与本机启动方案区分。
 

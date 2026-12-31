@@ -40,7 +40,7 @@ Windows 已使用 Neomacs 部署 Doom 框架：框架与生成状态位于 `%APP
 | --- | --- | --- |
 | Gentoo PC 当前配置 | LLVM profile、SonicDE、NVIDIA、Secure Boot、binhost | 当前实体机角色，人工审核后部署 |
 | WSL 保留配置 | WSL profile、独立 binhost、硬件 mask、world 与 `wsl.conf` | 当前未安装，只作未来重建输入，不覆盖 PC |
-| Windows 已部署配置 | PowerShell loader、Doom 包装器、Terminal Fragment、Yazi 与 VSCodium 设置 | 由独立的 `windows_setting/` source 管理 |
+| Windows 已部署配置 | PowerShell loader、Doom 包装器、Terminal Fragment、Yazi 与 RSCode 设置 | 由独立的 `windows_setting/` source 管理 |
 | 角色清单 | core、development、desktop、nvidia、pc-host、wsl、optional | 用于预览和按需恢复 |
 | 跨平台用户配置 | Doom、Git 通用选项与开发工具镜像 | 按平台选择性复用，不覆盖系统策略 |
 | 每机生成状态 | Doom 框架、插件缓存、数据库、桌面会话和编辑器缓存 | 每个账户/机器独立，不入库 |
@@ -57,7 +57,7 @@ gentoo_setting/scripts/bootstrap-user.sh
 gentoo_setting/scripts/bootstrap-user.sh --apply
 ```
 
-VSCodium 设置也由这一层部署；扩展清单集中在 [`vscodium/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)，不再依赖编辑器内的第三方 Sync Settings 插件。
+当前 RSCode 设置也由这一层部署；扩展清单集中在 [`vscodium/`](https://github.com/Cyberl-ty02/dotfiles/tree/main/vscodium)，不再依赖编辑器内的第三方 Sync Settings 插件。
 
 ## Gentoo 重建与系统策略
 
@@ -79,6 +79,8 @@ xargs emerge --pretend --verbose --noreplace \
 目录中的 [README](https://github.com/Cyberl-ty02/dotfiles/blob/main/gentoo_setting/development_mirrors/README.md) 记录了目标路径、部署方式和临时切回官方源的命令。公开备份时只保存 registry/index 地址，不应提交 npm token、PyPI 凭据、私有仓库地址或代理订阅。
 
 Windows 的 VSCodium 设置与 Scoop 清单已在 2026-12-26 同步为 Node.js/pnpm 路线并排除 `oven.bun-vscode`。2026-12-27 完成 Windows 实机迁移：Node.js 26.15.1、Scoop pnpm 12.31.0 与全局 context-mode 2.2.25 已验证；博客按项目锁定的 pnpm 12.30.1 完成冻结安装、检查与构建。随后卸载独立 Bun，并清理其专属 PATH、环境变量、全局目录、配置、缓存及编辑器扩展，Codex hooks 健康检查通过。
+
+2026-12-28 至 29，Windows 与 Gentoo PC 先后转为 RSCode，Gentoo 用户级 Flatpak 入口、字体和宿主 Shell 包装器由现有 chezmoi source 管理。VSCodium 现为历史回退路线，扩展清单仍集中于原 `vscodium/` 目录，私有认证文件不迁移进公开仓库。
 
 Portage 主树目前首选 USTC Git，CERNET 是需注意 dumb HTTP/完整历史限制的备用；官方 Git 排在可能排队的 TUNA 之前。distfiles 按 USTC、华为、阿里、官方、TUNA 回退。LinuxMirrors 只用于参考镜像列表，不直接接管这套已分层并保留签名验证的配置。Portage、pip/uv、Cargo、npm/pnpm 与 Git 使用不同协议和配置文件，不能用一个“全局换源”动作等同处理。
 

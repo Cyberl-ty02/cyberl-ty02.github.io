@@ -213,9 +213,9 @@ WPS 使用单独维护的中文 `cn.wps.wps_365`，不把国际版混入默认�
 
 本次基线中的 Red Hat Java 要求 JDK 25，单改路径为 21不能满足最低要求。最终选择 Oracle Java，配合 Dragonwell Standard 21，通过补全、符号、中文编译、DAP 断点与表达式求值；扩展版本号不等于 JDK 主版本。
 
-Maven 模板生成、Java21 编译与 JUnit 也已通过。Flatpak 编辑器使用受控宿主桥接调用原生 Maven，不混合宿主 musl 与 SDK 的库。Maven 代理需单独核对私有 `settings.xml`，不能只依赖 shell 代理。完整跨平台清单和同步方法见 [VSCodium 配置文章](/posts/vscodium-sync/vscodium-sync/)。
+Maven 模板生成、Java21 编译与 JUnit 也已通过。Flatpak 编辑器使用受控宿主桥接调用原生 Maven，不混合宿主 musl 与 SDK 的库。Maven 代理需单独核对私有 `settings.xml`，不能只依赖 shell 代理。完整跨平台清单和同步方法见 [编辑器配置文章](/posts/vscodium-sync/vscodium-sync/)。
 
-VSCodium 当前仍以 Flatpak 运行：主仓 `app-editors/vscodium` 是预编译 glibc tarball，且被 musl profile 掩码；`net-misc/localsend-bin` 也要求 glibc。除非先建立类似 FlClash 的私有 glibc 运行时并完成实际验收，否则不能用 emerge 直接替换并移除 Flatpak；当前保留 VSCodium 及其 SDK 26.08 运行时。Bun 退役后，VSCodium 的 Bun 扩展已移除，内置 npm 扩展按设置使用 pnpm。
+历史 VSCodium 使用系统级 Flatpak，主仓 glibc tarball 不适用于 musl。2026-12-29 已迁移到官方用户级 RSCode Flatpak 并退役 VSCodium；宿主开发工具仍由 Portage 管理，GNOME SDK 50 与 CUDA 所需固定运行时按实际用途保留。
 
 ### FlClash 的私有运行库
 
@@ -230,6 +230,8 @@ bash scripts/install-flatpak-apps.sh --system --flclash-runtime
 ```
 
 实际 GUI 的配置导入、Core 启动、回环代理正文、停止后端口关闭，以及独立网络命名空间中的 TUN TCP 正负对照通过。隔离测试没有代替本机授权；后续用户已确认真机 TUN 日常正常。订阅、代理配置与认证状态始终留在本机，维护入口和移除条件见 FlClash 补丁组。
+
+2026-12-31 FlClash 升级到 0.9.7，三个旧配方补丁归并为当前私有运行时适配。发现前端强制软件渲染可能造成卡顿后，用相同的私有 EGL 库实测 llvmpipe 和 Intel 硬件上下文；隔离 GUI 均成功启动，九秒采样硬件模式的 CPU 时间约为软件模式的 14%，RSS 约减半。启动器现默认由私有 Mesa 选择渲染器，必要时以 `LIBGL_ALWAYS_SOFTWARE=1 FlClash` 回退。优化后的同版本 Portage 重装与运行库检查通过，保留官方 AOT/Core 字节，用户的实际设置导入与 TUN 仍需新版本交互验收。
 
 ## Stage 3：整合内核、NVIDIA 与 CUDA
 
@@ -426,6 +428,8 @@ WPS 等应用退出后仍可能留 socket／FIFO，复制时先确认写入者�
 
 VSCodium Flatpak 的终端通过包内 `host-spawn` 使用宿主 Zsh。TTY、作业控制与 Ctrl+C 已通过；应新建终端检查，恢复的旧 sh 会话不会因默认 profile 改动而自动变成 Zsh。
 
+当前 RSCode Flatpak 使用用户级包装器，通过 `flatpak-spawn --host` 调用宿主 Zsh/Bash。2026-12-31 已修复沙箱工作目录无法在宿主进入导致的退出码 1，两种 Shell 在真实项目目录与沙箱专属目录的四组隔离 PTY 验证通过。Codex 的中文输入使用 GTK/Fcitx，单按 Shift 仍受上游 WebView 修饰键转发限制，暂用 `Ctrl+Space`。
+
 #### Neomacs 与完整 Doom
 
 原生 Neomacs 的 musl 编译、SQLite、Rime 与引导栈修复分别归入现有补丁组。它执行完整 Doom Emacs 框架，与 Windows 共用 `dot_config/doom/` 的模块和偏好，各账户各自生成插件与缓存，不导入旧 `.eln`。
@@ -489,6 +493,8 @@ kwriteconfig6 --file ksmserverrc --group General --key loginMode emptySession
 这只改一项，不覆盖整份用户配置、不关闭当前窗口，也不禁用主动设置的自启动。
 
 Sonic Terminal 26.08.3 最小化后从任务栏消失，实际进程仍活着，原因是隐藏 QWidget 与 QML 窗口的状态同步。回补上游 75ba4c38 后，正常／最大化窗口的最小化与恢复通过。标签行漏出壁纸则经 X11 ARGB 确认为透明横行，另以局部背景补丁修复；顶部／底部、显示／隐藏标签和普通／半透明八组，以及真实启动项、新标签和新窗口检查通过，正文透明度保留。
+
+2026-12-31 源码升级到 Sonic Terminal 26.12.0，448 个文件完整性通过。最小化、拖动及反馈已由上游实现，四组隔离透明 ARGB 回归无整行间隙且保留窗格透明度。本地四份 26.08.3 补丁从新机部署退役，Git 历史保留，真实新版桌面交互仍需正常重开窗口复核。
 
 补丁只按适用版本部署，等价上游修复与实机回归通过后移除。已有进程需方便时正常退出后重开，不强制关闭当前任务。用户已确认后续开机体验正常。
 
@@ -597,4 +603,4 @@ Sonic Terminal 26.08.3 最小化后从任务栏消失，实际进程仍活着，
 - [Neomacs](https://github.com/eval-exec/neomacs)、[Oracle Java 扩展验收基线](https://github.com/oracle/javavscode/releases/tag/v27.0.0)
 - [Node 代理环境变量](https://nodejs.org/learn/http/enterprise-network-configuration)
 - [Sonic Terminal 最小化修复](https://github.com/Sonic-DE/sonic-terminal/commit/75ba4c38f00ce9d3ba7d13f5951132f6599947da)
-- [VSCodium 跨平台配置](/posts/vscodium-sync/vscodium-sync/)
+- [RSCode 与编辑器跨平台配置](/posts/vscodium-sync/vscodium-sync/)
