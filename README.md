@@ -154,7 +154,7 @@ the affected advisory, compatibility reason, and exit condition.
 
 During the Bun-to-pnpm migration, four graph-preservation overrides were added
 to reproduce versions already reviewed in the former Bun lockfile:
-`@isaacs/nonrecursive-glob-match@1.1.8` is used by `minimatch`;
+`@isaacs/nonrecursive-glob-match@1.1.8` was originally pinned for `minimatch`;
 `fast-xml-builder@1.3.2` and `is-unsafe@2.0.3` are used by the XML parser behind
 feed generation; and `path-scurry@4.1.3` is used by `glob` and Stylus. These
 entries are compatibility controls, not separate CVE claims. Remove each entry
@@ -171,6 +171,15 @@ jsdom graph no longer uses it; `ws@8.23.3` remains a conservative guard for
 transitive consumers. Keep the security overrides until upstream dependency
 ranges naturally resolve patched versions and a refreshed frozen lockfile
 passes the same checks without them.
+
+On 2026-12-31, newly published npm advisories affected the then-current reviewed
+versions. The direct `js-yaml` dependency and its override moved from 4.3.2 to
+4.3.3; `minimatch` moved from 11.0.18 to 11.0.25; `glob` moved from 15.0.8 to
+15.0.14; and `@isaacs/nonrecursive-glob-match` moved from 1.1.8 to 1.1.11. The
+refresh addresses `GHSA-2xrw-5p2q-h55j`, `GHSA-p9q2-3w37-w9wr`,
+`GHSA-69rp-mmxg-f33g`, and `GHSA-w4g8-mp59-hhc3`, and leaves `pnpm audit`
+clean. Keep the same exit condition: remove each override once unconstrained
+upstream resolution reaches the reviewed audited version.
 
 Node.js executes project TypeScript through native type stripping, which only
 erases types. `pnpm run check:types` is still the authoritative strict
