@@ -496,6 +496,10 @@ Sonic Terminal 26.08.3 最小化后从任务栏消失，实际进程仍活着，
 
 2026-12-31 源码升级到 Sonic Terminal 26.12.0，448 个文件完整性通过。最小化、拖动及反馈已由上游实现，四组隔离透明 ARGB 回归无整行间隙且保留窗格透明度。本地四份 26.08.3 补丁从新机部署退役，Git 历史保留，真实新版桌面交互仍需正常重开窗口复核。
 
+2026-12-31 的 SonicDE 桌面批次在已安装的 189 项之后继续完成剩余 82 项：框架升至 6.33.0，Workspace、Login Manager 等升至 6.8.4，Sonic Text Editor、Connect、Partition Manager、Dolphin 与 Kate 兼容包升至 26.12.0，`@preserved-rebuild` 复验为 0。`sonic-text-editor` 的 musl／Clang `strdup` 修复、`sonic-workspace-6.8.4` 的 `<vector>` 头文件修复及 `sonic-login-manager-6.8.4` 的会话 securebits 适配均经正常 Portage 沙箱构建；真实重新登录后的登录器、拖动反馈、音频、蓝牙、电源档位和新组件交互仍须人工验收。Ark、Filelight、Gwenview、KWalletManager、Yakuake、Discover 等尚无完整原生替代的真实 KDE 实现继续保留，不按 `kde-*` 名称批量删除。
+
+同日的普通安全更新安装了全量 `linux-firmware-20261224`、XLibre／X.Org Server `25.1.12` 和 `xf86-input-libinput-25.0.1`，正常 Portage 沙箱构建及四项目录校验通过，`@preserved-rebuild` 与完整 `depclean` 预演均为 0。完整 world 暂缓项为需要另行协调签名与启动链的 XanMod 7.3.11、Yazi 的 `jemalloc ~amd64`、LLVM 23.1.8 的 `libunwind ~amd64` 和 Telegram 7.6.0 的 `abseil-cpp ~amd64`，没有擅自放宽关键词。收尾删除了 12 月 29 日两份旧快照，保留一份更新前 root 恢复点；`eclean-dist --deep` 与 `eclean-pkg --deep` 分别回收约 105.0 MiB 和 191.3 MiB 过期缓存，Flatpak 系统／用户级没有未引用运行时。新的 XLibre 代码和固件模块需正常重新登录或重启后才进入实际运行路径，桌面与硬件交互仍待人工验收。
+
 补丁只按适用版本部署，等价上游修复与实机回归通过后移除。已有进程需方便时正常退出后重开，不强制关闭当前任务。用户已确认后续开机体验正常。
 
 #### rEFInd 图标与 ESP 权限
