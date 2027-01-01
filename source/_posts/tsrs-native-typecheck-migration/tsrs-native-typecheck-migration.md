@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2027-01-01 00:00:00
-updated: 2027-01-01 00:00:00
+updated: 2027-01-02 00:00:00
 categories: 网站与博客
 tags:
 - TypeScript
@@ -22,7 +22,7 @@ Cyberl Blog 的 TypeScript 类型检查在 2027 年 1 月 1 日从 Microsoft Typ
 
 ## 先划清迁移边界
 
-博客的 CSTP 1.0 基线把 TypeScript 作为自有代码的源语言与静态检查基线。Node.js 26 通过原生类型剥离运行工具和测试，esbuild 负责浏览器与 Hexo 插件打包；正式发布门禁里，只有 `pnpm run check:types` 是权威的严格类型检查入口。
+博客的 CSTP 1.0 基线把 TypeScript 作为自有代码的源语言与静态检查基线。Node.js 26 通过原生类型剥离运行工具和测试，写作时由 esbuild 0.28.2 负责浏览器与 Hexo 插件打包（同日稍后完成的 Rolldown 1.6.0 与 Lightning CSS 1.33.0 迁移保留了同一职责划分）；正式发布门禁里，只有 `pnpm run check:types` 是权威的严格类型检查入口。
 
 因此这次改动被限制在以下位置：
 
@@ -86,4 +86,8 @@ Cyberl Blog 的 TypeScript 类型检查在 2027 年 1 月 1 日从 Microsoft Typ
 
 修复将 Build 任务的进程时区固定为 `TZ=Asia/Shanghai`，与 `_config.yml` 的站点时区一致，使 Ubuntu CI 与本地维护环境生成相同的年度、月度归档路径；同时让 `pnpm run check:generated` 检查归档索引中的年度链接确实有对应生成页面。修复经 CI 与 Pages 部署后，文章页、首页、`/archives/2027/`、搜索索引和 sitemap 均返回 200 且包含本次迁移内容。
 
-这条迁移路径保留了 CSTP 1.0 的约束，也保留了 Node.js、Hexo、esbuild 与 Lean 的既有职责。性能数字只是支持性证据；真正让替换成立的，是先证明相同源码和严格配置下它在语义与诊断上等价，再让锁文件、CI 与回滚路径可复核。
+这条迁移路径保留了 CSTP 1.0 的约束，也保留了 Node.js、Hexo、构建工具与 Lean 的既有职责。性能数字只是支持性证据；真正让替换成立的，是先证明相同源码和严格配置下它在语义与诊断上等价，再让锁文件、CI 与回滚路径可复核。
+
+## 2027-01-01 后续：构建器迁移到 Rolldown 与 Lightning CSS
+
+同一天稍后，PR #106 把构建管线从 esbuild 0.28.2 迁移到 Rolldown 1.6.0 与 Lightning CSS 1.33.0，合并提交为 `52a6f59cfb5ad4b862c94809251cb1a9fcc4983f`，esbuild 最后的稳定基线为 `b84c632b6252892fa20177d3a8d50ab8afc16a31`。本次迁移不改变 TSRS 7.1.2 与 TypeScript 7.1.2 语言语义，也不改动业务 `frontend/`、`plugins/`、Hexo 或主题源码；详细验证结果与回滚方式见[Phase 7 的后续章节](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)。
