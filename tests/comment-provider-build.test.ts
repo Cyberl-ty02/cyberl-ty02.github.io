@@ -2,10 +2,10 @@ import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { assertContains, assertNotContains } from "./assertions.ts";
 import { mkdtemp, rm } from "node:fs/promises";
-import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { rolldown } from "rolldown";
 
 import { DEFAULT_COMMENT_PROVIDER } from "../frontend/comments/config.ts";
 import type { CommentProviderName } from "../frontend/comments/types.ts";
@@ -32,17 +32,27 @@ async function buildAndReadProvider(
   const outdir = await mkdtemp(join(tmpdir(), "cyberl-comments-provider-"));
   temporaryDirectories.push(outdir);
 
-  await build({
-    entryPoints: ["frontend/comments.ts"],
-    outdir,
-    bundle: true,
+  const build = await rolldown({
+    input: "frontend/comments.ts",
+    cwd: process.cwd(),
     platform: "browser",
-    format: "esm",
-    minify: true,
-    banner: { js: `/* comments-provider:${selection.effectiveProvider} */` },
-    ...(selection.define === undefined ? {} : { define: selection.define }),
+    treeshake: true,
+    logLevel: "warn",
+    ...(selection.define === undefined
+      ? {}
+      : { transform: { define: { ...selection.define } } }),
   });
   const outputPath = join(outdir, "comments.js");
+  try {
+    await build.write({
+      file: outputPath,
+      format: "esm",
+      minify: true,
+      postBanner: `/* comments-provider:${selection.effectiveProvider} */`,
+    });
+  } finally {
+    await build.close();
+  }
   const source = await readText(outputPath);
   const moduleUrl = `${pathToFileURL(outputPath).href}?case=${override ?? "default"}-${Date.now()}`;
   const generated = await import(moduleUrl) as {
