@@ -2,7 +2,7 @@
 
 This document collects the maintenance, toolchain, cross-platform handoff,
 article-action, and publishing guidance moved out of `README.md`. Operational
-rules and validation entry points remain in [`AGENTS.md`](../AGENTS.md).
+rules and validation entry points remain in [`AGENTS.md`](AGENTS.md).
 
 ## Site search
 
