@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-10-27 00:00:00
-updated: 2027-01-01 00:00:00
+updated: 2027-01-02 00:00:00
 categories: 网站与博客
 tags:
 - 博客
@@ -151,17 +151,23 @@ manifest 中运行资源的 SHA-256
 
 ## 2026-12-26 后续演进：Node.js + pnpm 原生化
 
-2026 年 12 月 26 日，博客在保留此前 Bun 历史记录的基础上完成工具链收敛：当前构建与检查由 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 和 esbuild 0.28.2 负责，Hexo 8.1.2 与 Kratos-Rebirth 3.0.1 继续沿用上游接口。迁移主要是工程治理决定：测试回到标准的 `node:test` 与 `node:assert/strict`，移除仅为模拟旧 API 的通用 expect 层，减少双检查器与高变动工具链的维护面。这与具体 CVE 的修补是不同问题；已知依赖公告仍通过版本更新、锁文件、签名与引擎审计单独处理。
+2026 年 12 月 26 日，博客在保留此前 Bun 历史记录的基础上完成工具链收敛：当时构建与检查由 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 和 esbuild 0.28.2 负责，Hexo 8.1.2 与 Kratos-Rebirth 3.0.1 继续沿用上游接口。迁移主要是工程治理决定：测试回到标准的 `node:test` 与 `node:assert/strict`，移除仅为模拟旧 API 的通用 expect 层，减少双检查器与高变动工具链的维护面。这与具体 CVE 的修补是不同问题；已知依赖公告仍通过版本更新、锁文件、签名与引擎审计单独处理。
 
 原业务测试的行为合同保持不变，断言迁移到 `node:assert/strict`，只保留 `tests/assertions.ts` 中的 `assertContains`、`assertNotContains` 与 `assertCloseTo` 三个最小领域辅助函数。浮点比较明确保留容差、`NaN` 失败以及 `+Infinity` / `-Infinity` 等价规则。`tests/expect.ts` 与 `tests/expect.test.ts` 已删除；默认测试数因此从 217 变为 212：移除 7 项只验证旧兼容层的测试，新增 2 项最小领域断言测试，其余业务测试函数数量不减少。测试数量只是本次迁移快照，不写成永久合同。
 
-类型检查只保留 `pnpm run check:types` 作为正式严格 TypeScript 门禁。11 项严格编译器诊断案例继续作为 `pnpm run test:typecheck-diagnostics` 保留，用于类型系统或工具链改动的回归，不再声称是 Bun 与 TypeScript 的 parity。Deno 候选在本轮没有完成 Gentoo musl 实机验收，Go 原型也没有形成经过验证并正式采用的博客工具链方案；因此本轮没有引入未经验证的替代路线，也没有新增自有的 Rust、Go 或 Wasm 业务代码。pnpm 继续管理 Node 生态与唯一锁文件，esbuild 使用其成熟的分平台 Go 二进制完成打包，项目只消费经过审计的上游产物。
+类型检查只保留 `pnpm run check:types` 作为正式严格 TypeScript 门禁。11 项严格编译器诊断案例继续作为 `pnpm run test:typecheck-diagnostics` 保留，用于类型系统或工具链改动的回归，不再声称是 Bun 与 TypeScript 的 parity。Deno 候选在本轮没有完成 Gentoo musl 实机验收，Go 原型也没有形成经过验证并正式采用的博客工具链方案；因此本轮没有引入未经验证的替代路线，也没有新增自有的 Rust、Go 或 Wasm 业务代码。pnpm 继续管理 Node 生态与唯一锁文件，当时 esbuild 使用其成熟的分平台 Go 二进制完成打包，项目只消费经过审计的上游产物。
 
 Lean 验证层保持不变：LFVP 1.0 仍使用 Core/Std，不引入 mathlib、FFI 或 Wasm，69 项受审定理通过独立离线门禁验证，普通检查与构建不依赖 Lean。供应链方面，候选使用 Node.js 26.15.1、jsdom 31.3.0 与审查过的 `pnpm-lock.yaml`；`pnpm audit` 未发现已知漏洞，`pnpm audit signatures` 核验 295 个包的 registry 签名，`pnpm audit engines` 未发现不兼容包。这些只是 2026-12-26 的审计快照，不代表永久安全保证。
 
-跨平台接续与历史回滚路径记录在仓库根 README。生产部署与线上核对已于 2026-12-26 完成（主线 `7aaa85b` 经 Build、Proofs 与 Pages 部署成功），Gentoo 系统 Bun 已退役；Ubuntu CI 已在本候选上通过。2026 年 12 月 27 日，Windows 11 使用 Node.js 26.15.1 和 Scoop pnpm 12.31.0 完成原生迁移，进入项目后选择锁定的 pnpm 12.30.1；冻结安装、严格类型检查、合同测试、内容检查、Hexo 构建、生成结果检查及 11 项独立诊断回归通过；本轮共 212 项合同测试通过，`pnpm audit` 未发现已知漏洞，295 个包的 registry 签名核验与引擎审计通过。Windows 全局 context-mode 2.2.25 改由 pnpm 管理，Codex hooks 检查通过，独立 Bun 及其专属残留已清理。Gentoo glibc 仍待实机验收。
+跨平台接续与历史回滚路径记录在仓库的 [`docs/MAINTENANCE.md`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/docs/MAINTENANCE.md)。生产部署与线上核对已于 2026-12-26 完成（主线 `7aaa85b` 经 Build、Proofs 与 Pages 部署成功），Gentoo 系统 Bun 已退役；Ubuntu CI 已在本候选上通过。2026 年 12 月 27 日，Windows 11 使用 Node.js 26.15.1 和 Scoop pnpm 12.31.0 完成原生迁移，进入项目后选择锁定的 pnpm 12.30.1；冻结安装、严格类型检查、合同测试、内容检查、Hexo 构建、生成结果检查及 11 项独立诊断回归通过；本轮共 212 项合同测试通过，`pnpm audit` 未发现已知漏洞，295 个包的 registry 签名核验与引擎审计通过。Windows 全局 context-mode 2.2.25 改由 pnpm 管理，Codex hooks 检查通过，独立 Bun 及其专属残留已清理。Gentoo glibc 仍待实机验收。
 
 2027 年 1 月 1 日，正式严格类型检查器在保持 TypeScript 7.1.2 语言语义与 `tsconfig.json` 不变的前提下迁移到 TSRS 7.1.2。`pnpm run check:types` 改为调用完整模式 `tsrs --noEmit`，原 Microsoft TypeScript 直接依赖已被替换，诊断合同扩充至 15 项。基线源码上 299 个检查文件与 96 个 compiler lib 哈希对照一致，Windows 11 实测完整检查 wall 中位数由 147.408 ms 降至 72.381 ms，峰值 Working Set 中位数降低 28.9%；Gentoo musl 仍为未实机验证状态。详见 [TSRS 7.1.2 等语义迁移实测](/posts/tsrs-native-typecheck-migration/tsrs-native-typecheck-migration/)。
+
+## 2027-01-01 后续：Rolldown + Lightning CSS 接管构建
+
+2027 年 1 月 1 日，浏览器 ESM 与 Hexo CommonJS 仍由同一入口构建，但打包与独立 CSS 处理迁移到 Rolldown 1.6.0 与 Lightning CSS 1.33.0，esbuild 0.28.2 从 `package.json` 与锁文件退役；最后的 esbuild 稳定基线是提交 `b84c632b6252892fa20177d3a8d50ab8afc16a31`。迁移通过 PR #106 合并为 `52a6f59cfb5ad4b862c94809251cb1a9fcc4983f`，没有改动业务 `frontend/`、`plugins/`、Hexo 或主题源码。`tools/runtime-css.ts` 只处理独立 CSS 的转换与压缩，并明确拒绝 `@import`、`url()` 与文件依赖，避免把局部转换误当成完整 CSS 打包。TSRS 7.1.2 与 TypeScript 7.1.2 语义保持不变。
+
+验证基线：`pnpm run check` 的 225 项合同测试、15 项严格诊断、72 项 Lean 审计定理与生成结果检查全部通过；clean build 生成 333 个输出文件；`pnpm audit` 未发现已知漏洞，287 个包签名与引擎审计通过；3 次独立构建均生成 90 个运行资源并得到相同 manifest 哈希。自有 bundle 原始体积从 383,575 字节降到 363,331 字节（-5.28%），gzip 从 118,666 字节降到 115,605 字节（-2.58%）；本机运行资源构建中位数约 197 ms，完整 clean build 约 14,341 ms，仅作当日快照。Windows 11 x64 与 Ubuntu CI 已通过，Gentoo musl 仍为 `NOT TESTED`。
 
 ## 参考实现与记录
 

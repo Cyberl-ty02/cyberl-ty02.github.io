@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-07 00:00:00
-updated: 2027-01-01 00:00:00
+updated: 2027-01-02 00:00:00
 categories: 网站与博客
 tags:
 - Hexo
@@ -183,7 +183,7 @@ Twikoo 后端通过腾讯云 SDK 间接引入 `uuid`。当时 Tencent SDK 对父
 
 ## 2026-12-26 后续更新
 
-博客构建现已迁移到原生 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 与 esbuild 0.28.2。当前唯一 npm 生态锁文件是 [`pnpm-lock.yaml`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/pnpm-lock.yaml)，冻结安装与审计入口为：
+博客构建当时迁移到原生 Node.js 26.15.1、pnpm 12.30.1、TypeScript 7.1.2 与 esbuild 0.28.2。当前唯一 npm 生态锁文件是 [`pnpm-lock.yaml`](https://github.com/Cyberl-ty02/cyberl-ty02.github.io/blob/main/pnpm-lock.yaml)，冻结安装与审计入口为：
 
 ```bash
 pnpm install --frozen-lockfile --ignore-scripts
@@ -217,3 +217,9 @@ pnpm audit engines
 ## 2027-01-01 后续更新：严格类型检查迁移到 TSRS
 
 2027 年 1 月 1 日，博客正式类型检查器从 Microsoft TypeScript 7.1.2 迁移到 TSRS 7.1.2。`pnpm run check:types` 现在仍是对外唯一正式入口，但内部改为完整模式的 `tsrs --noEmit`；`tsconfig.json`、业务源码、Hexo 主题、搜索、评论、分享、教学模拟器和 Lean 证明均未改动。迁移前用同一基线源码对照了 299 个检查文件与 96 个 compiler lib 的内容哈希，原有 11 项严格诊断和额外 20 类语义场景全部一致；正式诊断合同补充到 15 项。Windows 11 上 20 轮直接原生调用实测，完整检查的 Wall 中位数从 147.408 ms 降到 72.381 ms，峰值 Working Set 中位数降低 28.9%。这次只替换 noEmit 类型检查器，不引入 Bun、Rust 业务代码、Cargo 工程或新的运行框架，也不使用 `--fast` 作为发布门禁；Gentoo musl 的 TSRS 原生执行仍待独立实机验证。完整记录与回滚方法见 [TSRS 7.1.2 等语义迁移实测](/posts/tsrs-native-typecheck-migration/tsrs-native-typecheck-migration/)。
+
+## 2027-01-01 后续更新：Rolldown + Lightning CSS 与依赖收敛
+
+2027 年 1 月 1 日，构建管线从 esbuild 0.28.2 迁移到 Rolldown 1.6.0 与 Lightning CSS 1.33.0（PR #106，合并提交 `52a6f59cfb5ad4b862c94809251cb1a9fcc4983f`；esbuild 回滚基线为 `b84c632b6252892fa20177d3a8d50ab8afc16a31`）。正式类型检查器仍为 TSRS 7.1.2，`tsconfig.json` 与 TypeScript 7.1.2 语义未变。迁移后的审计快照中，`pnpm audit` 未发现已知漏洞，`pnpm audit signatures` 核验了 287 个包的 registry 签名，`pnpm audit engines` 未发现不兼容包；这些数字只代表当日结果。
+
+同一时期合并了 Dependabot 的 `isomorphic-git` 1.46.0 → 1.47.0 更新（PR #103，合并提交 `5d2e2c020223b4b9fcdcf6b22387d0c3fa4d773d`）。两条未合并分支按兼容性边界关闭：PR #102 将 `js-yaml` 从 4.3.3 提到 5.6.2，但 `pnpm-workspace.yaml` 仍将传递依赖 override 到 4.3.3，锁文件未更新，属于需要单独评估的大版本迁移；PR #101 将 `marked` 从 15.0.12 提到 18.4.5，而 `hexo-renderer-marked@7.0.1` 依赖 `marked ^15.0.4`，直接合并会形成双版本运行时。两者都未强行升级，对应的远端分支已清理。

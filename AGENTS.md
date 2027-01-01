@@ -148,7 +148,7 @@ system libc; verify that `lean --print-prefix` points to the extracted Lean
 distribution before running the proof gate. Official Node.js glibc builds on a
 musl host have the same constraint: use an isolated glibc loader/runtime or a
 separately verified musl build, and do not leak glibc loader paths into system
-musl tools. Use the cross-platform handoff checklist in `README.md` when moving
+musl tools. Use the cross-platform handoff checklist in `docs/MAINTENANCE.md` when moving
 between Gentoo musl, glibc, and Windows.
 
 - `pnpm run check` runs the strict TypeScript check, the main Node test suite,
@@ -334,7 +334,7 @@ contracts include `tests/comments.test.ts`,
 `main` after the build checks pass. Manual runs on `main` can also publish with
 the `deploy` input. Set the repository Actions variable `PAGES_DEPLOY_DISABLED`
 to `true` during maintenance to pause publishing while builds continue. See the
-README for resuming publication.
+`docs/MAINTENANCE.md` for resuming publication.
 
 Keep third-party Actions pinned to full commit SHAs. Do not push `main`, rewrite
 history, merge a pull request, or start a production deployment without explicit
@@ -394,7 +394,7 @@ Start with these files when investigating a change:
   `tests/linked-worktree-contract.test.ts`
 - CI and release boundary: `.github/workflows/build.yml`
 - Upstream monitoring: `.github/workflows/check-quickstart-upstream.yml`
-- Engineering history: the articles linked from `README.md` and the Git
+- Engineering history: the articles linked from `README.md` and `docs/MAINTENANCE.md` and the Git
   history for the affected paths
 
 Do not delete licenses, declared locales, the Hexo date compatibility entry, or

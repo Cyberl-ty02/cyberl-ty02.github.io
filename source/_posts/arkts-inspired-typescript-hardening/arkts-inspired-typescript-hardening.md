@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-15 21:00:00
-updated: 2026-12-20 00:00:00
+updated: 2027-01-02 00:00:00
 categories: 网站与博客
 tags:
 - TypeScript
@@ -34,7 +34,7 @@ tags:
 
 以评论插件为例。以前接收计数的函数把返回值声明成 `Promise<TwikooCount[]>`。编译器据此允许我直接遍历响应、读取每项的 `url` 和 `count`。可是远端服务根本没有读过这份接口声明。后来我把入口改成了 `Promise<unknown>`。只看签名，知道的东西变少了。再往下读，程序却必须拿出更多证据。
 
-这也是我保留标准 TypeScript 的原因。[Phase 7 工程现代化](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)已经把运行环境分清了。Phase 7 当时由 Bun 构建工具和资源，Hexo 加载兼容 Node 的 CommonJS 插件，浏览器加载 ES 模块；2026-12-26 后续迁移后，构建改由 Node.js + pnpm 与 esbuild 承担同样的分工。这里有 DOM、上游 JavaScript 和大量 JSON，迁移到 ArkTS 还得重新解决这些接口的适配问题。
+这也是我保留标准 TypeScript 的原因。[Phase 7 工程现代化](/posts/hexo-bun-typescript-phase7-modernization/hexo-bun-typescript-phase7-modernization/)已经把运行环境分清了。Phase 7 当时由 Bun 构建工具和资源，Hexo 加载兼容 Node 的 CommonJS 插件，浏览器加载 ES 模块；2026-12-26 与 2027-01-01 后续迁移后，构建改由 Node.js + pnpm 与 Rolldown、Lightning CSS 承担同样的分工。这里有 DOM、上游 JavaScript 和大量 JSON，迁移到 ArkTS 还得重新解决这些接口的适配问题。
 
 在这套环境里，`unknown` 让外部输入先停下来，类型守卫把检查结果交给编译器。结构化类型让测试替身只需提供调用者用到的成员，泛型能保留一次异步任务的结果类型，判别联合则让调用者分清成功和失败。每一样都有实际用途。**CSTP 1.0 是我给本站维护约定起的名字**，没有定义新语言，也没有做 ArkTS 兼容性认证。
 
