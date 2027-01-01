@@ -200,7 +200,10 @@ between Gentoo musl, glibc, and Windows.
   path, not the current supported build route.
 - The last esbuild runtime-bundler baseline is commit
   `b84c632b6252892fa20177d3a8d50ab8afc16a31` (esbuild 0.28.2). Rolldown and
-  Lightning CSS are the only active supported build path. Restore the baseline
+  Lightning CSS are the only active supported build path; the migration landed
+  in PR #106 as merge commit `52a6f59cfb5ad4b862c94809251cb1a9fcc4983f`
+  (`git revert -m 1 52a6f59cfb5ad4b862c94809251cb1a9fcc4983f` restores the
+  previous pipeline while preserving later changes). Restore the baseline
   tooling, lockfile, cache identifiers and generated outputs, or revert the
   landed migration commit while preserving later content, then run the full
   frozen-install validation and audit set; do not retain a permanent dual
