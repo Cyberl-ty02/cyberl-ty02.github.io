@@ -29,7 +29,7 @@ interface CheckResult {
 }
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
-const tscEntrypoint = path.join(repositoryRoot, "node_modules", "typescript", "bin", "tsc");
+const tsrsEntrypoint = path.join(repositoryRoot, "node_modules", "tsrs", "bin", "tsrs");
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cyberl-typecheck-diagnostics-"));
 
 const baseConfig = {
@@ -43,6 +43,7 @@ const baseConfig = {
     moduleDetection: "force",
     moduleResolution: "bundler",
     noEmit: true,
+    noFallthroughCasesInSwitch: true,
     noImplicitOverride: true,
     noImplicitReturns: true,
     noUncheckedIndexedAccess: true,
@@ -201,6 +202,73 @@ const scenarios: Scenario[] = [
       },
     ],
   },
+  {
+    name: "unknown-narrowing",
+    expectedCodes: ["TS18046"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "function length(value: unknown): number {",
+          "  return value.length;",
+          "}",
+          "void length;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "missing-override",
+    expectedCodes: ["TS4114"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "class Base { run(): number { return 1; } }",
+          "class Child extends Base { run(): number { return 2; } }",
+          "void Child;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "switch-fallthrough",
+    expectedCodes: ["TS7029"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "function classify(value: number): number {",
+          "  let total = 0;",
+          "  switch (value) {",
+          "    case 1: total += 1;",
+          "    case 2: total += 2; break;",
+          "    default: break;",
+          "  }",
+          "  return total;",
+          "}",
+          "void classify;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
+  {
+    name: "unused-label",
+    expectedCodes: ["TS7028"],
+    files: [
+      {
+        path: "index.ts",
+        source: [
+          "function run(): number { outer: { return 1; } }",
+          "void run;",
+          "",
+        ].join("\n"),
+      },
+    ],
+  },
 ];
 
 function removeAnsi(value: string): string {
@@ -253,22 +321,22 @@ function writeScenario(scenario: Scenario): string {
   return directory;
 }
 
-describe("TypeScript strict diagnostic contract", () => {
+describe("TSRS strict diagnostic contract", () => {
   for (const scenario of scenarios) {
     test(`matches ${scenario.name} diagnostics`, () => {
       const directory = writeScenario(scenario);
       const config = path.join(directory, "tsconfig.json");
-      const typescript = run(
-        [process.execPath, tscEntrypoint, "--noEmit", "-p", config, "--pretty", "false"],
+      const tsrs = run(
+        [process.execPath, tsrsEntrypoint, "--noEmit", "-p", config, "--pretty", "false"],
         repositoryRoot,
       );
 
-      // TypeScript 7.1's native CLI uses a nonzero status for compilation errors.
-      assert.ok(typescript.exitCode > 0);
-      assert.deepStrictEqual([...new Set(typescript.diagnostics.map(({ code }) => code))].sort(), scenario.expectedCodes);
+      // TSRS uses a nonzero status for compilation errors.
+      assert.ok(tsrs.exitCode > 0);
+      assert.deepStrictEqual([...new Set(tsrs.diagnostics.map(({ code }) => code))].sort(), scenario.expectedCodes);
 
       if (scenario.name === "declaration-file") {
-        assert.strictEqual(typescript.diagnostics.some(({ code }) => code === "TS2304"), false);
+        assert.strictEqual(tsrs.diagnostics.some(({ code }) => code === "TS2304"), false);
       }
     });
   }

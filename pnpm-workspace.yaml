@@ -3,6 +3,15 @@ ignoreScripts: true
 minimumReleaseAgeExclude:
   - "@twikoojs/shared@2.0.23"
   - twikoo@2.0.23
+  - "@tsrs/darwin-arm64@7.1.2"
+  - "@tsrs/darwin-x64@7.1.2"
+  - "@tsrs/linux-arm64-gnu@7.1.2"
+  - "@tsrs/linux-arm64-musl@7.1.2"
+  - "@tsrs/linux-x64-gnu@7.1.2"
+  - "@tsrs/linux-x64-musl@7.1.2"
+  - "@tsrs/win32-arm64@7.1.2"
+  - "@tsrs/win32-x64@7.1.2"
+  - tsrs@7.1.2
 
 overrides:
   # Keep reviewed versions pinned when upstream ranges would otherwise drift.
