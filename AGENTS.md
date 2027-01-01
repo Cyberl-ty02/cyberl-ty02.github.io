@@ -49,8 +49,11 @@ existing contracts.
 ## TypeScript contracts
 
 - Keep TypeScript as the static-checking baseline for all blog-owned code and
-  preserve the strict compiler options in `tsconfig.json`. Do not trade away
-  generics, discriminated unions, or structural types for casts.
+  preserve the TypeScript 7.1.2 language semantics, CSTP 1.0, and strict
+  compiler options in `tsconfig.json`. The formal checker is the pinned TSRS
+  7.1.2 native CLI in full mode (`tsrs --noEmit`); never substitute `--fast` for
+  a formal check. Do not trade away generics, discriminated unions, or
+  structural types for casts.
 - Treat external data from HTTP responses, front matter, files, or browser
   messages as `unknown` until a runtime boundary validates it. Do not introduce
   unjustified `any` or type escapes.
@@ -148,13 +151,20 @@ separately verified musl build, and do not leak glibc loader paths into system
 musl tools. Use the cross-platform handoff checklist in `README.md` when moving
 between Gentoo musl, glibc, and Windows.
 
-- `pnpm run check` runs the TypeScript CLI check, the main Node test suite, and
-  content validation.
+- `pnpm run check` runs the strict TypeScript check, the main Node test suite,
+  and content validation.
 - `pnpm run check:types` is the sole formal strict TypeScript check, using the
-  pinned official compiler and the strict `tsconfig.json`.
-- `pnpm run test:typecheck-diagnostics` exercises the 11 reviewed strict
-  TypeScript diagnostic cases against the pinned compiler. It is a compiler
+  pinned TSRS 7.1.2 full-mode checker against the strict `tsconfig.json`.
+- `pnpm run test:typecheck-diagnostics` exercises the 15 reviewed strict
+  TypeScript diagnostic cases against the pinned TSRS CLI. It is a compiler
   regression suite, not a Bun/TypeScript parity comparison.
+- TSRS supply-chain checks belong to compiler maintenance: review npm integrity
+  and provenance metadata, keep lifecycle scripts disabled, audit the
+  dependency graph, and distinguish the unsigned Windows native binary from
+  the verified package publication. `pnpm audit` does not cover every Rust
+  crate embedded in the native executable. Before upgrading TSRS, confirm the
+  TypeScript language version it implements, re-run semantic and lib-file
+  parity, and do not fold an unrelated language-version change into the update.
 - The diagnostic regression is not part of the default `check` command or the
   current pull-request workflow. Run it explicitly for type-system or
   toolchain changes.
@@ -173,6 +183,14 @@ between Gentoo musl, glibc, and Windows.
   Bun toolchain baseline is commit
   `5525a78031d4ec392d4899f96cdf73d6fa8673b2`; Bun is a historical rollback
   path, not the current supported build route.
+- For a TSRS rollback, restore the pre-TSRS `package.json`, `pnpm-lock.yaml`,
+  `tools/typecheck-diagnostics.test.ts`, workflow version-report line, and
+  related maintenance documentation, or revert the landed TSRS commit.
+  Reinstall with `pnpm install --frozen-lockfile --ignore-scripts`, then rerun
+  the full validation commands listed above and both audits. Keep Microsoft
+  TypeScript 7.1.2 and its `tsc --noEmit` entrypoint as the rollback compiler;
+  do not leave two permanent formal typecheck gates or a compatibility shim in
+  the active tree.
 - Before retiring a system Bun package after the Node/pnpm cutover, verify that
   no other project or tool configuration still needs `bun`/`bunx`, use only a
   package-scoped dependency-aware removal, and preserve the baseline commit as
@@ -186,7 +204,8 @@ IDs as permanent requirements. The executable contracts are authoritative.
 
 - Browser assets are built as ESM.
 - Hexo loads `scripts/date-from-git.js` as Node-compatible CommonJS.
-- TypeScript is the source and static-checking baseline for blog-owned code.
+- TypeScript 7.1 is the source-language and static-checking baseline for
+  blog-owned code; TSRS 7.1.2 is its formal native checker.
 - Node.js runs project tools and tests through native type stripping; esbuild
   builds owned runtime assets.
 - Hexo and Kratos-Rebirth remain upstream JavaScript/EJS dependencies.
