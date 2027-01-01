@@ -304,9 +304,12 @@ Restore Microsoft TypeScript 7.1.2 with its `tsc --noEmit` entrypoint; do not
 leave two permanent formal typecheck gates or a `tsc` compatibility shim.
 
 The esbuild runtime-bundler pipeline is retired. Its final stable baseline is
-commit `b84c632b6252892fa20177d3a8d50ab8afc16a31` (esbuild 0.28.2). To restore
-it, use the revert operation matching the landed migration history (ordinary
-linear commit, squash commit, or merge commit's first parent) while preserving
+commit `b84c632b6252892fa20177d3a8d50ab8afc16a31` (esbuild 0.28.2); the
+migration landed in PR #106 as merge commit
+`52a6f59cfb5ad4b862c94809251cb1a9fcc4983f` on 2027-01-01. To restore it, use
+the revert operation matching the landed migration history (ordinary linear
+commit, squash commit, or merge commit's first parent, for example
+`git revert -m 1 52a6f59cfb5ad4b862c94809251cb1a9fcc4983f`) while preserving
 later content and dependency changes, or restore the prior `package.json`,
 `pnpm-lock.yaml`, build tooling, tests, cache identifiers and tracked runtime
 outputs from that baseline. Do not maintain both bundlers as permanent active
