@@ -1,7 +1,11 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
 
 import { DEFAULT_COMMENT_PROVIDER } from "../frontend/comments/config.ts";
+import { searchablePages } from "../frontend/search-index.ts";
 import {
   bundledRuntimeArtifacts,
   runtimeArtifacts,
@@ -12,6 +16,281 @@ import { categories, tags, taxonomySlug } from "./taxonomy.ts";
 import { checkSearchOutput, redirect } from "./search-contract.ts";
 import { isOwnGeneratedPublicText, scanGeneratedPublicText } from "./generated-privacy.ts";
 import { fileExists, globFiles, readBytes, readText } from "./runtime-io.ts";
+
+const requireGenerated = createRequire(import.meta.url);
+
+interface FilterRegistration {
+  readonly name: string;
+  readonly handler: (...args: unknown[]) => unknown;
+}
+
+function loadGeneratedCommonJs(
+  output: string,
+  runtime: Record<string, unknown>,
+): { module: Record<string, unknown>; filters: FilterRegistration[] } {
+  const filters: FilterRegistration[] = [];
+  const fullRuntime: Record<string, unknown> = {
+    ...runtime,
+    extend: {
+      filter: {
+        register(name: string, handler: (...args: unknown[]) => unknown) {
+          filters.push({ name, handler });
+        },
+      },
+    },
+  };
+
+  const globalWithHexo = globalThis as typeof globalThis & { hexo?: unknown };
+  const hadHexo = Object.prototype.hasOwnProperty.call(globalWithHexo, "hexo");
+  const previousHexo = globalWithHexo.hexo;
+  globalWithHexo.hexo = fullRuntime;
+  try {
+    const resolved = resolve(output);
+    delete requireGenerated.cache[resolved];
+    const loaded = requireGenerated(resolved) as Record<string, unknown>;
+    return { module: loaded, filters };
+  } finally {
+    if (hadHexo) globalWithHexo.hexo = previousHexo;
+    else delete globalWithHexo.hexo;
+  }
+}
+
+function assertCommonJsExports(
+  output: string,
+  module: Record<string, unknown>,
+  expected: readonly string[],
+): void {
+  assert.deepStrictEqual(
+    Object.keys(module).sort(),
+    [...expected].sort(),
+    `${output}: unexpected CommonJS exports`,
+  );
+}
+
+async function verifyCommonJs(
+  output: string,
+  expectedExports: readonly string[],
+  runtime: Record<string, unknown>,
+  verify: (
+    module: Record<string, unknown>,
+    filters: FilterRegistration[],
+  ) => void | Promise<void>,
+): Promise<void> {
+  try {
+    const loaded = loadGeneratedCommonJs(output, runtime);
+    assertCommonJsExports(output, loaded.module, expectedExports);
+    await verify(loaded.module, loaded.filters);
+  } catch (error) {
+    problems.push(
+      `${output}: CommonJS 行为合同失败（${error instanceof Error ? error.message : String(error)}）`,
+    );
+  }
+}
+
+async function checkCommonJsArtifacts(): Promise<void> {
+  const searchRecord = {
+    title: "搜索",
+    url: "/posts/example/index.html",
+    content: "C++",
+    date: "2026-01-01",
+    categories: [["Test", "/categories/test/"]],
+  };
+  let searchView: { path: string; template: string } | null = null;
+  let searchIndexText: string | null = null;
+  const searchPosts = [
+    { path: "/posts/example/", source: "_posts/example.md", published: true },
+  ];
+  const expectedSearchUrls = [...searchablePages, "/posts/example/"];
+  const nativeSearchRecords = expectedSearchUrls.map((url, index) => ({
+    title: `记录 ${index}`,
+    url: url === "/posts/example/" ? "/posts/example/index.html" : url,
+    content: "search",
+    date: "2026-01-01",
+    categories: [["Test", "/categories/test/"]],
+  }));
+
+  await verifyCommonJs(
+    "scripts/search-index.js",
+    ["filterSearchIndex"],
+    {
+      theme: {
+        setView(path: string, template: string) {
+          searchView = { path, template };
+        },
+      },
+      locals: {
+        get(name: string) {
+          assert.strictEqual(name, "posts");
+          return {
+            each(callback: (post: (typeof searchPosts)[number]) => void) {
+              for (const post of searchPosts) callback(post);
+            },
+          };
+        },
+      },
+      route: {
+        get(path: string) {
+          assert.strictEqual(path, "search-index.json");
+          return Readable.from([JSON.stringify(nativeSearchRecords)]);
+        },
+        set(path: string, data: string) {
+          assert.strictEqual(path, "search-index.json");
+          searchIndexText = data;
+        },
+      },
+    },
+    async (module, filters) => {
+      assert.deepStrictEqual(
+        filters.map(({ name }) => name).sort(),
+        ["after_generate", "before_generate"],
+      );
+      const beforeGenerate = filters.find(({ name }) => name === "before_generate");
+      assert.ok(beforeGenerate);
+      await beforeGenerate.handler();
+      assert.ok(searchView);
+      assert.strictEqual(searchView.path, "_pages/search.ejs");
+      assert.match(searchView.template, /\/search\/search\.css\?v=20270101-1/u);
+      assert.match(
+        searchView.template,
+        /import\("\/search\/search\.js\?v=20270101-1"\)/u,
+      );
+
+      const afterGenerate = filters.find(({ name }) => name === "after_generate");
+      assert.ok(afterGenerate);
+      await afterGenerate.handler();
+      assert.ok(searchIndexText);
+      const written = JSON.parse(searchIndexText) as Array<{ url?: string }>;
+      assert.deepStrictEqual(
+        written.map(({ url }) => url).sort(),
+        [...expectedSearchUrls].sort(),
+      );
+
+      const filterSearchIndex = module.filterSearchIndex as (
+        data: unknown,
+        expected: ReadonlySet<string>,
+      ) => Array<{ url: string }>;
+      assert.deepStrictEqual(
+        filterSearchIndex(
+          [{ ...searchRecord }],
+          new Set(["/posts/example/"]),
+        ).map(({ url }) => url),
+        ["/posts/example/"],
+      );
+      assert.throws(
+        () => filterSearchIndex({}, new Set(["/posts/example/"])),
+        /Missing native search records/u,
+      );
+    },
+  );
+
+  await verifyCommonJs(
+    "scripts/date-from-git.js",
+    ["datesFromGit", "inspectGitLayout", "registerDateFromGit"],
+    {
+      base_dir: resolve("."),
+      config: { source_dir: resolve("source") },
+      log: { info(_message: string) {} },
+    },
+    async (module, filters) => {
+      assert.deepStrictEqual(filters.map(({ name }) => name), ["before_post_render"]);
+      const beforePostRender = filters[0];
+      assert.ok(beforePostRender);
+      const originalDate = { kind: "date" };
+      const originalUpdated = { kind: "updated" };
+      const data = {
+        date: originalDate,
+        updated: originalUpdated,
+        source: "_posts/explicit.md",
+        raw: "---\ndate: 2020-01-02 03:04:05\nupdated: 2021-02-03 04:05:06\n---\ntext\n",
+      };
+      const returned = await beforePostRender.handler(data);
+      assert.strictEqual(returned, data);
+      assert.strictEqual(data.date, originalDate);
+      assert.strictEqual(data.updated, originalUpdated);
+      const inspect = module.inspectGitLayout as (repoDir: string) => unknown;
+      assert.throws(
+        () => inspect(resolve("__missing_cjs_git_repository__")),
+        /ENOENT|no such file/iu,
+      );
+    },
+  );
+
+  await verifyCommonJs(
+    "scripts/marked-katex.js",
+    ["POST_KATEX_OPTIONS", "createMarkedKatexExtensions", "registerMarkedKatex"],
+    {},
+    async (module, filters) => {
+      assert.deepStrictEqual(filters.map(({ name }) => name), ["marked:extensions"]);
+      const markedExtensions = filters[0];
+      assert.ok(markedExtensions);
+      const extensions: unknown[] = [];
+      await markedExtensions.handler(extensions);
+      assert.strictEqual(extensions.length, 2);
+      assert.deepStrictEqual(
+        extensions
+          .map((extension) => (extension as { name?: string }).name)
+          .sort(),
+        ["blockKatex", "inlineKatex"],
+      );
+      const options = module.POST_KATEX_OPTIONS as {
+        trust?: unknown;
+        maxSize?: unknown;
+      };
+      assert.strictEqual(options.trust, false);
+      assert.strictEqual(options.maxSize, 20);
+      const createExtensions = module.createMarkedKatexExtensions as () => Array<{
+        name?: string;
+        renderer?: (token: { math: string; display: boolean }) => string;
+      }>;
+      const inline = createExtensions().find(({ name }) => name === "inlineKatex");
+      const renderer = inline?.renderer;
+      assert.ok(renderer);
+      assert.throws(
+        () => renderer({ math: "\\frac{1}", display: false }),
+        /KaTeX could not render inline math/u,
+      );
+    },
+  );
+
+  let atomOutput: string | null = null;
+  await verifyCommonJs(
+    "scripts/feed-rights.js",
+    [
+      "atomLicenseNotice",
+      "escapeXml",
+      "licenseUrl",
+      "registerFeedRights",
+      "replaceAtomRights",
+    ],
+    {
+      route: {
+        get(path: string) {
+          assert.strictEqual(path, "atom.xml");
+          return Readable.from([
+            '<?xml version="1.0"?><feed><rights>All rights reserved</rights>' +
+              "<entry><title>kept</title></entry></feed>",
+          ]);
+        },
+        set(path: string, data: string) {
+          assert.strictEqual(path, "atom.xml");
+          atomOutput = data;
+        },
+      },
+    },
+    async (module, filters) => {
+      assert.deepStrictEqual(filters.map(({ name }) => name), ["after_generate"]);
+      const afterGenerate = filters[0];
+      assert.ok(afterGenerate);
+      await afterGenerate.handler();
+      assert.ok(atomOutput);
+      assert.match(atomOutput, /MITNC-1\.0/u);
+      assert.match(atomOutput, /<entry><title>kept<\/title><\/entry>/u);
+      assert.doesNotMatch(atomOutput, /All rights reserved/u);
+      const replaceAtomRights = module.replaceAtomRights as (atom: string) => string;
+      assert.throws(() => replaceAtomRights("<feed><entry /></feed>"), /<rights>/u);
+    },
+  );
+}
 
 function findHtmlTagEnd(html: string, start: number): number {
   let quote: string | null = null;
@@ -227,6 +506,19 @@ for (const pagePath of ["public/knowledge/index.html", "public/friends/index.htm
   if (await fileExists(pagePath)) checkPageCopyrightNotices(pagePath, await readText(pagePath));
 }
 
+const archiveIndexPath = "public/archives/index.html";
+if (await fileExists(archiveIndexPath)) {
+  const archiveIndex = await readText(archiveIndexPath);
+  for (const match of archiveIndex.matchAll(/href="\/archives\/(\d{4})\/"/gu)) {
+    const year = match[1];
+    if (!year) continue;
+    const path = `public/archives/${year}/index.html`;
+    if (!(await fileExists(path))) {
+      problems.push(`${path}: 归档索引链接指向缺失的年度页面`);
+    }
+  }
+}
+
 function publicOutput(output: string): string | null {
   return output.startsWith("source/") ? `public/${output.slice("source/".length)}` : null;
 }
@@ -254,10 +546,9 @@ for (const artifact of bundledRuntimeArtifacts) {
   if (artifact.format === "esm" && !/\bexport\s*(?:\{|[A-Za-z_$])/u.test(contents)) {
     problems.push(`${artifact.output}: 预期为浏览器 ESM 生成物`);
   }
-  if (artifact.format === "cjs" && !contents.includes("module.exports")) {
-    problems.push(`${artifact.output}: 预期为 Hexo CommonJS 生成物`);
-  }
 }
+
+await checkCommonJsArtifacts();
 
 for (const artifact of vendoredRuntimeArtifacts) {
   if (!(await fileExists(artifact.source)) || !(await fileExists(artifact.output))) continue;
@@ -314,9 +605,9 @@ if (await fileExists(homePath)) {
   }
   for (const asset of [
     "/katex/katex.min.css?v=0.19.4",
-    "/katex/katex-overrides.css?v=20261226-1",
-    "/comments/comments.js?v=20261229-1",
-    "/comments/comments.css?v=20261226-1",
+    "/katex/katex-overrides.css?v=20270101-1",
+    "/comments/comments.js?v=20270101-1",
+    "/comments/comments.css?v=20270101-1",
   ]) {
     if (!html.includes(asset)) problems.push(`${homePath}: 未引用本地资源 ${asset}`);
   }
@@ -342,7 +633,7 @@ if (await fileExists(dispatcherPath)) {
   if (/legacy-waline|waline\.js|cyblwalcom\.zeabur\.app/iu.test(generatedDispatcher)) {
     problems.push(`${dispatcherPath}: 不应包含已退役的 Waline 运行链`);
   }
-  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20261229-1")) {
+  if (!generatedDispatcher.includes("/comments/twikoo.js?v=20270101-1")) {
     problems.push(`${dispatcherPath}: 缺少与页面缓存版本一致的 Twikoo 动态入口`);
   }
 

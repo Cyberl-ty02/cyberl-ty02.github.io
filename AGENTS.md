@@ -49,8 +49,11 @@ existing contracts.
 ## TypeScript contracts
 
 - Keep TypeScript as the static-checking baseline for all blog-owned code and
-  preserve the strict compiler options in `tsconfig.json`. Do not trade away
-  generics, discriminated unions, or structural types for casts.
+  preserve the TypeScript 7.1.2 language semantics, CSTP 1.0, and strict
+  compiler options in `tsconfig.json`. The formal checker is the pinned TSRS
+  7.1.2 native CLI in full mode (`tsrs --noEmit`); never substitute `--fast` for
+  a formal check. Do not trade away generics, discriminated unions, or
+  structural types for casts.
 - Treat external data from HTTP responses, front matter, files, or browser
   messages as `unknown` until a runtime boundary validates it. Do not introduce
   unjustified `any` or type escapes.
@@ -148,13 +151,20 @@ separately verified musl build, and do not leak glibc loader paths into system
 musl tools. Use the cross-platform handoff checklist in `README.md` when moving
 between Gentoo musl, glibc, and Windows.
 
-- `pnpm run check` runs the TypeScript CLI check, the main Node test suite, and
-  content validation.
+- `pnpm run check` runs the strict TypeScript check, the main Node test suite,
+  and content validation.
 - `pnpm run check:types` is the sole formal strict TypeScript check, using the
-  pinned official compiler and the strict `tsconfig.json`.
-- `pnpm run test:typecheck-diagnostics` exercises the 11 reviewed strict
-  TypeScript diagnostic cases against the pinned compiler. It is a compiler
+  pinned TSRS 7.1.2 full-mode checker against the strict `tsconfig.json`.
+- `pnpm run test:typecheck-diagnostics` exercises the 15 reviewed strict
+  TypeScript diagnostic cases against the pinned TSRS CLI. It is a compiler
   regression suite, not a Bun/TypeScript parity comparison.
+- TSRS supply-chain checks belong to compiler maintenance: review npm integrity
+  and provenance metadata, keep lifecycle scripts disabled, audit the
+  dependency graph, and distinguish the unsigned Windows native binary from
+  the verified package publication. `pnpm audit` does not cover every Rust
+  crate embedded in the native executable. Before upgrading TSRS, confirm the
+  TypeScript language version it implements, re-run semantic and lib-file
+  parity, and do not fold an unrelated language-version change into the update.
 - The diagnostic regression is not part of the default `check` command or the
   current pull-request workflow. Run it explicitly for type-system or
   toolchain changes.
@@ -166,6 +176,21 @@ between Gentoo musl, glibc, and Windows.
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
   Start from a normal checkout with a fresh build of the committed candidate.
+- The current runtime pipeline is Rolldown 1.6.0 for browser ESM and Hexo
+  CommonJS bundles, plus Lightning CSS 1.33.0 for standalone CSS transform and
+  minification. Both ship host-specific native bindings; verify frozen install,
+  module loading and build output on each target platform. Do not copy
+  `node_modules` between target operating systems or infer one platform's result
+  from another. `pnpm audit` does not cover every embedded Rust crate.
+- Do not rewrite behavior in `frontend/` or `plugins/` to accommodate a bundler.
+  Adapt build tooling and executable contracts instead. `tools/runtime-css.ts`
+  deliberately rejects CSS `@import`, `url()` and file dependencies until real
+  repository inputs require a verified CSS bundling path.
+- When bundled runtime outputs change, update the shared `?v=YYYYMMDD-1` cache
+  tag in `_config.kratos-rebirth.yml`, `plugins/search-index.ts`,
+  `frontend/study-loader.ts`, `frontend/comments/runtime.ts`, the affected tests
+  and `tools/check-generated.ts`, then regenerate the tracked outputs and rerun
+  `pnpm run check` plus `pnpm run check:generated`.
 - Do not assume every pull request can be rolled back with an unqualified
   `git revert`. Use the ordinary commit, squash commit, or merge commit's first
   parent as appropriate, then restore the prior lockfile/package manager and
@@ -173,6 +198,21 @@ between Gentoo musl, glibc, and Windows.
   Bun toolchain baseline is commit
   `5525a78031d4ec392d4899f96cdf73d6fa8673b2`; Bun is a historical rollback
   path, not the current supported build route.
+- The last esbuild runtime-bundler baseline is commit
+  `b84c632b6252892fa20177d3a8d50ab8afc16a31` (esbuild 0.28.2). Rolldown and
+  Lightning CSS are the only active supported build path. Restore the baseline
+  tooling, lockfile, cache identifiers and generated outputs, or revert the
+  landed migration commit while preserving later content, then run the full
+  frozen-install validation and audit set; do not retain a permanent dual
+  bundler path.
+- For a TSRS rollback, restore the pre-TSRS `package.json`, `pnpm-lock.yaml`,
+  `tools/typecheck-diagnostics.test.ts`, workflow version-report line, and
+  related maintenance documentation, or revert the landed TSRS commit.
+  Reinstall with `pnpm install --frozen-lockfile --ignore-scripts`, then rerun
+  the full validation commands listed above and both audits. Keep Microsoft
+  TypeScript 7.1.2 and its `tsc --noEmit` entrypoint as the rollback compiler;
+  do not leave two permanent formal typecheck gates or a compatibility shim in
+  the active tree.
 - Before retiring a system Bun package after the Node/pnpm cutover, verify that
   no other project or tool configuration still needs `bun`/`bunx`, use only a
   package-scoped dependency-aware removal, and preserve the baseline commit as
@@ -186,9 +226,11 @@ IDs as permanent requirements. The executable contracts are authoritative.
 
 - Browser assets are built as ESM.
 - Hexo loads `scripts/date-from-git.js` as Node-compatible CommonJS.
-- TypeScript is the source and static-checking baseline for blog-owned code.
-- Node.js runs project tools and tests through native type stripping; esbuild
-  builds owned runtime assets.
+- TypeScript 7.1 is the source-language and static-checking baseline for
+  blog-owned code; TSRS 7.1.2 is its formal native checker.
+- Node.js runs project tools and tests through native type stripping; Rolldown
+  builds owned browser ESM and Hexo CommonJS assets, while Lightning CSS
+  performs standalone CSS transform and minification.
 - Hexo and Kratos-Rebirth remain upstream JavaScript/EJS dependencies.
 - The Git date plugin must work in a normal checkout and a detached linked
   worktree. The latter has a `.git` file and shared `commondir`, so its read-only

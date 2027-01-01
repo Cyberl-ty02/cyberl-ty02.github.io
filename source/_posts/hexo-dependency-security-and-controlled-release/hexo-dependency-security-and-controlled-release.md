@@ -5,7 +5,7 @@ toc: true
 donate: false
 share: true
 date: 2026-12-07 00:00:00
-updated: 2026-12-27 00:00:00
+updated: 2027-01-01 00:00:00
 categories: 网站与博客
 tags:
 - Hexo
@@ -213,3 +213,7 @@ pnpm audit engines
 文章中的版本、提交和 CI 结果都是 2026 年 12 月的维护快照；长期正确性以当前锁文件、可执行合同和最新上游安全公告为准。
 
 2026-12-27 在 Windows 11 上完成 Bun 退役后，再以项目锁定的 pnpm 12.30.1 复核：完整构建通过，212 项合同测试与 11 项诊断回归均通过；三项 pnpm 审计通过，仍有 295 个包的 registry 签名得到验证。此处记录 Windows 当日的验收结果，后续以冻结锁文件和实际审计为准。
+
+## 2027-01-01 后续更新：严格类型检查迁移到 TSRS
+
+2027 年 1 月 1 日，博客正式类型检查器从 Microsoft TypeScript 7.1.2 迁移到 TSRS 7.1.2。`pnpm run check:types` 现在仍是对外唯一正式入口，但内部改为完整模式的 `tsrs --noEmit`；`tsconfig.json`、业务源码、Hexo 主题、搜索、评论、分享、教学模拟器和 Lean 证明均未改动。迁移前用同一基线源码对照了 299 个检查文件与 96 个 compiler lib 的内容哈希，原有 11 项严格诊断和额外 20 类语义场景全部一致；正式诊断合同补充到 15 项。Windows 11 上 20 轮直接原生调用实测，完整检查的 Wall 中位数从 147.408 ms 降到 72.381 ms，峰值 Working Set 中位数降低 28.9%。这次只替换 noEmit 类型检查器，不引入 Bun、Rust 业务代码、Cargo 工程或新的运行框架，也不使用 `--fast` 作为发布门禁；Gentoo musl 的 TSRS 原生执行仍待独立实机验证。完整记录与回滚方法见 [TSRS 7.1.2 等语义迁移实测](/posts/tsrs-native-typecheck-migration/tsrs-native-typecheck-migration/)。

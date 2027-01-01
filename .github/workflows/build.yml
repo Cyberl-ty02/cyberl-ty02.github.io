@@ -24,6 +24,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    env:
+      # Hexo archive paths follow process-local time; keep UTC runners on the site timezone.
+      TZ: Asia/Shanghai
+
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +52,7 @@ jobs:
           node --version
           npm --version
           pnpm --version
-          pnpm exec tsc --version
+          pnpm exec tsrs --version
           pnpm exec hexo --version
 
       - name: Check TypeScript and blog content

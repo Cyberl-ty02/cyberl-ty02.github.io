@@ -1,46 +1,60 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { build } from "esbuild";
-import { dirname, resolve } from "node:path";
+import { dirname } from "node:path";
+import { rolldown } from "rolldown";
 
 import { resolveCommentBuildSelection } from "./comment-provider-build.ts";
 import {
   bundledRuntimeArtifacts,
   vendoredRuntimeArtifacts,
 } from "./runtime-artifacts.ts";
+import { transformStandaloneCss } from "./runtime-css.ts";
 
 const commentBuild = resolveCommentBuildSelection(process.argv.slice(2));
 
 for (const artifact of bundledRuntimeArtifacts) {
   const isCommentDispatcher = artifact.source === "frontend/comments.ts";
+  if (artifact.format === "css") {
+    const code = await readFile(artifact.source);
+    await mkdir(dirname(artifact.output), { recursive: true });
+    await writeFile(
+      artifact.output,
+      transformStandaloneCss(artifact.source, code, artifact.minify),
+    );
+    console.log(`${artifact.source} -> ${artifact.output}`);
+    continue;
+  }
+
   const external = "external" in artifact ? [...artifact.external] : null;
-  const result = await build({
-    entryPoints: [artifact.source],
-    outfile: artifact.output,
-    bundle: true,
+  const build = await rolldown({
+    input: artifact.source,
+    cwd: process.cwd(),
     platform: artifact.target,
-    ...(artifact.format === "css" ? {} : { format: artifact.format }),
-    minify: artifact.minify,
-    write: false,
+    treeshake: true,
+    logLevel: "warn",
     ...(external === null ? {} : { external }),
     ...(isCommentDispatcher && commentBuild.define !== undefined
-      ? { define: commentBuild.define }
-      : {}),
-    ...(isCommentDispatcher
-      ? { banner: { js: `/* comments-provider:${commentBuild.effectiveProvider} */` } }
+      ? { transform: { define: { ...commentBuild.define } } }
       : {}),
   });
-
-  if (result.outputFiles.length !== 1) {
-    throw new Error(
-      `${artifact.source}: expected 1 output, generated ${result.outputFiles.length}`,
-    );
+  try {
+    const result = await build.generate({
+      file: artifact.output,
+      format: artifact.format,
+      minify: artifact.minify,
+      ...(isCommentDispatcher
+        ? { postBanner: `/* comments-provider:${commentBuild.effectiveProvider} */` }
+        : {}),
+    });
+    if (result.output.length !== 1 || result.output[0]?.type !== "chunk") {
+      throw new Error(
+        `${artifact.source}: expected 1 chunk, generated ${result.output.length} outputs`,
+      );
+    }
+    await mkdir(dirname(artifact.output), { recursive: true });
+    await writeFile(artifact.output, result.output[0].code);
+  } finally {
+    await build.close();
   }
-  const output = result.outputFiles[0]!;
-  if (resolve(output.path) !== resolve(artifact.output)) {
-    throw new Error(`${artifact.source}: expected ${artifact.output}, generated ${output.path}`);
-  }
-  await mkdir(dirname(artifact.output), { recursive: true });
-  await writeFile(artifact.output, output.contents);
   console.log(`${artifact.source} -> ${artifact.output}`);
 }
 

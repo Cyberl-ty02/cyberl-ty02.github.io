@@ -21,7 +21,7 @@
     "check:generated": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-generated.ts",
     "check:proofs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-proofs.ts",
     "check:svg-layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/check-svg-layout.ts",
-    "check:types": "tsc --noEmit",
+    "check:types": "tsrs --noEmit",
     "clean": "hexo clean",
     "server": "pnpm run build:runtime && hexo server",
     "server:disabled": "pnpm run build:runtime --comments=disabled && hexo server",
@@ -34,9 +34,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "esbuild": "0.28.2",
+    "lightningcss": "1.33.0",
+    "rolldown": "1.6.0",
     "twikoo": "2.0.23",
-    "typescript": "7.1.2",
+    "tsrs": "7.1.2",
     "jsdom": "31.3.0",
     "js-yaml": "4.3.3"
   },
