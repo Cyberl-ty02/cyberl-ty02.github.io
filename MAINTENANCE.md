@@ -180,13 +180,17 @@ runtime or loader, or through a separately verified musl build, without changing
 the system libc. Do not leak a glibc loader's `LD_LIBRARY_PATH` into system musl
 tools such as Node, pnpm, or Git. Confirm `node --version`, `pnpm --version`,
 `lean --print-prefix`, `pnpm exec rolldown --version`, and that both
-`rolldown` and `lightningcss` load before trusting a build. Earlier Node.js/pnpm
-handoff validation covered Gentoo musl; native TSRS, Rolldown and Lightning CSS
-execution on Gentoo musl, Gentoo glibc, macOS, and OpenHarmony remains
-`NOT TESTED` unless separately verified on those platforms. Windows 11 x64 is
-the current local TSRS and native-bundler verification platform, and Ubuntu is
-exercised by the repository CI workflows. Record cross-platform results for the
-candidate commit instead of inferring one platform's result from another.
+`rolldown` and `lightningcss` load before trusting a build. On 2027-01-02 the
+Gentoo musl maintenance PC completed the frozen install, strict TypeScript,
+contract, diagnostic, proof, clean/build, generated-output, SVG-layout,
+linked-worktree, and audit gates. The resolved TSRS, Rolldown, and Lightning CSS
+Linux x64 musl packages loaded and ran natively there. Do not infer those
+results for Gentoo glibc, macOS, FreeBSD, or OpenHarmony, which remain
+`NOT TESTED` unless separately verified. Windows 11 x64 has verified TSRS and
+native-bundler execution for the corresponding toolchain sources, Ubuntu
+exercises the repository CI workflows, and Gentoo musl has the additional
+verification above. Record cross-platform results for the candidate commit
+instead of inferring one platform's result from another.
 
 To roll back a TSRS-only change, restore `package.json`, `pnpm-lock.yaml`,
 `tools/typecheck-diagnostics.test.ts`, the workflow version-report line, and
@@ -259,6 +263,59 @@ site build, generated-output check and 11 strict diagnostics passed. The
 standalone Bun package, global CLI and dedicated caches were retired after
 context-mode 2.2.25 and its Codex hooks passed doctor under pnpm. Gentoo glibc
 remains a separate native acceptance environment.
+
+## Gentoo musl helper setup
+
+The maintenance PC keeps the musl host and application runtimes separate.
+User-level launchers are maintained in the adjacent dotfiles repository under
+`private_dot_local/bin/` and deploy to `~/.local/bin` through
+`gentoo_setting/scripts/bootstrap-user.sh`. Toolchains, Flatpak runtimes,
+temporary browser profiles, and Lean build caches stay outside git.
+
+### Lean glibc isolation
+
+Lean's official Linux release is glibc-linked and is not claimed to be native
+musl. The verified Gentoo setup installs the pinned official 4.37.1 archive
+outside the system libc and launches it through the existing user-level
+`org.gnome.Sdk//50` Flatpak runtime (glibc). The `executable_lean` launcher
+resets other host filesystem access, mounts only the toolchain read-only and the
+current project, disables networking, uses `--die-with-parent`, and provides
+`lake` through a symlink to the same launcher. See
+[`proofs/README.md`](proofs/README.md#toolchain) for the exact download URL,
+checksum, extraction path, and deployment commands. After deploying, verify
+`lean --version`, `lake --version`, `lean --print-prefix`, and
+`pnpm run check:proofs`.
+
+### Chromium SVG layout audit
+
+The Gentoo maintenance PC uses user-level Chromium from Flathub for the SVG
+audit without changing the default browser or adding a persistent Flatpak
+override:
+
+```bash
+flatpak install --user flathub org.chromium.Chromium
+CHROME_PATH="$HOME/.local/bin/chromium-svg-audit" \
+  pnpm run check:svg-layout
+```
+
+The `chromium-svg-audit` launcher deployed by dotfiles accepts only the
+temporary `cyberl-svg-layout-*` profile created by the audit, resets host
+filesystem access, mounts only that profile, keeps the Chromium sandbox, avoids
+background networking and QUIC, routes non-loopback traffic to an unavailable
+local proxy, and cleans up the Flatpak monitor process after the audit exits.
+This browser gate remains a local check and is not part of the CI browser
+surface.
+
+### Hexo CLI version report on Gentoo
+
+On Gentoo, `pnpm exec hexo --version` prints the Hexo 8.1.2 and hexo-cli 4.3.2
+versions and then exits 2. The upstream hexo-cli parser expects a double-quoted
+`NAME` field in `/etc/os-release`, while Gentoo writes a single-quoted value,
+so the distribution lookup yields `null`. The issue is limited to that version
+report: `pnpm run clean`, `pnpm run build`, and the formal gates use Hexo's
+generation entrypoint and pass on Gentoo musl. Do not patch `/etc/os-release` or
+vendor-patch `node_modules` for this display issue; keep the Ubuntu CI
+version-report step unchanged and track the parser fix upstream.
 
 ## Article actions
 
