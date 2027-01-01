@@ -21,7 +21,7 @@ a modern Hexo site. The published site is
 - `tools/` — runtime builds, content and generated-output checks, maintenance audits
 - `tests/` — executable contracts for the build, content, comments, search, figures, and teaching models
 - `source/` — articles, figures, and tracked runtime assets; `public/` is ignored Hexo output
-- `docs/MAINTENANCE.md` — detailed toolchain policy, cross-platform handoff, rollback, article actions, and publishing
+- `MAINTENANCE.md` — detailed toolchain policy, cross-platform handoff, rollback, article actions, and publishing
 
 ## Quick start
 
@@ -35,7 +35,7 @@ pnpm run server:disabled
 validation; `pnpm run check:generated` verifies the built output. Optional Lean
 proofs are checked independently with `pnpm run check:proofs`. See
 [`AGENTS.md`](AGENTS.md) for operational rules and
-[`docs/MAINTENANCE.md`](docs/MAINTENANCE.md) for toolchain, rollback, and
+[`MAINTENANCE.md`](MAINTENANCE.md) for toolchain, rollback, and
 publishing details; proof scope and limits are in
 [`proofs/README.md`](proofs/README.md).
 
