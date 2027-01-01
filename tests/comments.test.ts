@@ -162,7 +162,7 @@ describe("comment provider configuration", () => {
     assert.strictEqual(fakeWindow.listeners.get("pjax:complete")?.size, 1);
     await Promise.resolve();
     await Promise.resolve();
-    assert.deepStrictEqual(imports, ["/comments/twikoo.js?v=20261229-1"]);
+    assert.deepStrictEqual(imports, ["/comments/twikoo.js?v=20270101-1"]);
     assert.strictEqual(loads, 1);
 
     fakeWindow.dispatch("pjax:complete");
@@ -861,6 +861,6 @@ describe("rendered comment contract", () => {
     const visitSection = themeConfig.split("visit_count:")[1]?.split("additional_injections:")[0];
     assertContains(visitSection, "- post");
     assertNotContains(visitSection, "- index");
-    assertContains(themeConfig, "/comments/comments.js?v=20261229-1");
+    assertContains(themeConfig, "/comments/comments.js?v=20270101-1");
   });
 });

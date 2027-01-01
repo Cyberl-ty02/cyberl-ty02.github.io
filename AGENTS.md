@@ -176,6 +176,21 @@ between Gentoo musl, glibc, and Windows.
 - `tools/check-linked-worktree.ts` may perform a frozen install and complete build
   in a temporary detached worktree, then safely remove that managed worktree.
   Start from a normal checkout with a fresh build of the committed candidate.
+- The current runtime pipeline is Rolldown 1.6.0 for browser ESM and Hexo
+  CommonJS bundles, plus Lightning CSS 1.33.0 for standalone CSS transform and
+  minification. Both ship host-specific native bindings; verify frozen install,
+  module loading and build output on each target platform. Do not copy
+  `node_modules` between target operating systems or infer one platform's result
+  from another. `pnpm audit` does not cover every embedded Rust crate.
+- Do not rewrite behavior in `frontend/` or `plugins/` to accommodate a bundler.
+  Adapt build tooling and executable contracts instead. `tools/runtime-css.ts`
+  deliberately rejects CSS `@import`, `url()` and file dependencies until real
+  repository inputs require a verified CSS bundling path.
+- When bundled runtime outputs change, update the shared `?v=YYYYMMDD-1` cache
+  tag in `_config.kratos-rebirth.yml`, `plugins/search-index.ts`,
+  `frontend/study-loader.ts`, `frontend/comments/runtime.ts`, the affected tests
+  and `tools/check-generated.ts`, then regenerate the tracked outputs and rerun
+  `pnpm run check` plus `pnpm run check:generated`.
 - Do not assume every pull request can be rolled back with an unqualified
   `git revert`. Use the ordinary commit, squash commit, or merge commit's first
   parent as appropriate, then restore the prior lockfile/package manager and
@@ -183,6 +198,13 @@ between Gentoo musl, glibc, and Windows.
   Bun toolchain baseline is commit
   `5525a78031d4ec392d4899f96cdf73d6fa8673b2`; Bun is a historical rollback
   path, not the current supported build route.
+- The last esbuild runtime-bundler baseline is commit
+  `b84c632b6252892fa20177d3a8d50ab8afc16a31` (esbuild 0.28.2). Rolldown and
+  Lightning CSS are the only active supported build path. Restore the baseline
+  tooling, lockfile, cache identifiers and generated outputs, or revert the
+  landed migration commit while preserving later content, then run the full
+  frozen-install validation and audit set; do not retain a permanent dual
+  bundler path.
 - For a TSRS rollback, restore the pre-TSRS `package.json`, `pnpm-lock.yaml`,
   `tools/typecheck-diagnostics.test.ts`, workflow version-report line, and
   related maintenance documentation, or revert the landed TSRS commit.
@@ -206,8 +228,9 @@ IDs as permanent requirements. The executable contracts are authoritative.
 - Hexo loads `scripts/date-from-git.js` as Node-compatible CommonJS.
 - TypeScript 7.1 is the source-language and static-checking baseline for
   blog-owned code; TSRS 7.1.2 is its formal native checker.
-- Node.js runs project tools and tests through native type stripping; esbuild
-  builds owned runtime assets.
+- Node.js runs project tools and tests through native type stripping; Rolldown
+  builds owned browser ESM and Hexo CommonJS assets, while Lightning CSS
+  performs standalone CSS transform and minification.
 - Hexo and Kratos-Rebirth remain upstream JavaScript/EJS dependencies.
 - The Git date plugin must work in a normal checkout and a detached linked
   worktree. The latter has a `.git` file and shared `commondir`, so its read-only
