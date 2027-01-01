@@ -37,6 +37,41 @@ installing a second system libc. Confirm that `lean --version` and `lake
 distribution, and that `lake` resolves the same toolchain before running the
 proof check. Do not export a glibc loader path into system musl tools.
 
+On the Gentoo musl maintenance PC, the verified glibc-isolated path uses the
+existing user-level `org.gnome.Sdk//50` Flatpak runtime together with the
+user-level launchers deployed from the adjacent dotfiles repository. Install
+the runtime and the pinned official archive once, then verify their extracted
+location:
+
+```bash
+flatpak install --user flathub org.gnome.Sdk//50
+version=4.37.1
+archive="$HOME/Downloads/lean-$version-linux.tar.zst"
+toolchain="$HOME/.local/share/lean-toolchains/lean-$version-linux"
+curl --fail --location --proto '=https' --tlsv1.2 \
+  "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" \
+  --output "$archive"
+printf '%s  %s\n' \
+  'dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1' \
+  "$archive" | sha256sum --check --strict
+mkdir -p "$HOME/.local/share/lean-toolchains"
+tar --zstd --extract --file "$archive" \
+  --directory "$HOME/.local/share/lean-toolchains"
+test -x "$toolchain/bin/lean"
+```
+
+From the dotfiles repository root, preview and deploy the launchers with
+`gentoo_setting/scripts/bootstrap-user.sh` and
+`gentoo_setting/scripts/bootstrap-user.sh --apply`. The wrapper resets host
+filesystem access, mounts only the toolchain read-only and the current project,
+disables network access, and runs the official `lean` or `lake` binary inside
+the GNOME SDK runtime with `--die-with-parent`. Confirm that `lean --version`
+and `lake --version` report 4.37.1, that `lean --print-prefix` points to the
+extracted distribution, and then run `pnpm run check:proofs`. Keep the extracted
+toolchain, Flatpak runtime, and proof build cache outside git. When changing the
+pinned version, update the launcher path as well as `lean-toolchain` and rerun
+these checks.
+
 The proof project has no external Lake packages. `lake-manifest.json` therefore
 has an empty `packages` list. `.lake/`, compiled `.olean` files, executables,
 and temporary Lean output are build artifacts and remain outside Git and
