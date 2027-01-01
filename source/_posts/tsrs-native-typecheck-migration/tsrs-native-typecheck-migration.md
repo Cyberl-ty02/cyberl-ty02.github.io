@@ -78,4 +78,12 @@ Cyberl Blog 的 TypeScript 类型检查在 2027 年 1 月 1 日从 Microsoft Typ
 - TSRS 仍是快速演进的新实现，Windows 二进制未签名，`pnpm audit` 不覆盖其内嵌 Rust 依赖。后续升级 TSRS 时必须重新核对官方发布来源、锁文件完整性、诊断合同、语义与 compiler lib 对照，并且不要把无关的 TypeScript 语言版本变化混入同一次维护。
 - 需要回滚时，恢复迁移前的 `package.json`、`pnpm-lock.yaml`、诊断测试、工作流和文档，或普通 `git revert` 已合并提交；重新执行 `pnpm install --frozen-lockfile --ignore-scripts`，确认恢复 Microsoft TypeScript 7.1.2 的 `tsc --noEmit` 入口，然后重跑 `check`、诊断、Lean、构建、生成检查、SVG、linked-worktree 与三项 pnpm 审计。不要同时留下两套永久性的正式类型检查门禁。
 
+## 合并、CI 与部署核验
+
+迁移通过 Pull Request #104 完成评审，Build、Proofs、CodeQL 的 Actions 与 JavaScript/TypeScript 分析全部通过，Ubuntu 构建任务中的 linked-worktree 契约也通过；合并提交为 `ef429f733e214515053ca7cfe2e2e05f2174cbf1`，GitHub Pages 随后完成部署。
+
+上线后的只读核验发现了一个与类型检查器无关、但必须修掉的构建可复现性问题：新文章页面、首页、搜索索引与 sitemap 均已更新，`/archives/` 也链接了 `/archives/2027/`，但该年度归档目录在 Pages 产物里缺失。检查部署 artifact 后确认，GitHub Actions 的 Ubuntu runner 使用 UTC，而这篇按 `Asia/Shanghai` 时区在 2027-01-01 00:00 发布的文章，在 UTC 下对应 2026-12-31 16:00；Hexo 归档生成器按进程本地时区分桶，于是 CI 把它生成为 `/archives/2026/12/`，而本地东八区构建生成为 `/archives/2027/01/`。
+
+修复将 Build 任务的进程时区固定为 `TZ=Asia/Shanghai`，与 `_config.yml` 的站点时区一致，使 Ubuntu CI 与本地维护环境生成相同的年度、月度归档路径；同时让 `pnpm run check:generated` 检查归档索引中的年度链接确实有对应生成页面。修复经 CI 与 Pages 部署后，文章页、首页、`/archives/2027/`、搜索索引和 sitemap 均返回 200 且包含本次迁移内容。
+
 这条迁移路径保留了 CSTP 1.0 的约束，也保留了 Node.js、Hexo、esbuild 与 Lean 的既有职责。性能数字只是支持性证据；真正让替换成立的，是先证明相同源码和严格配置下它在语义与诊断上等价，再让锁文件、CI 与回滚路径可复核。

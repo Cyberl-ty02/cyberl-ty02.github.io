@@ -227,6 +227,19 @@ for (const pagePath of ["public/knowledge/index.html", "public/friends/index.htm
   if (await fileExists(pagePath)) checkPageCopyrightNotices(pagePath, await readText(pagePath));
 }
 
+const archiveIndexPath = "public/archives/index.html";
+if (await fileExists(archiveIndexPath)) {
+  const archiveIndex = await readText(archiveIndexPath);
+  for (const match of archiveIndex.matchAll(/href="\/archives\/(\d{4})\/"/gu)) {
+    const year = match[1];
+    if (!year) continue;
+    const path = `public/archives/${year}/index.html`;
+    if (!(await fileExists(path))) {
+      problems.push(`${path}: 归档索引链接指向缺失的年度页面`);
+    }
+  }
+}
+
 function publicOutput(output: string): string | null {
   return output.startsWith("source/") ? `public/${output.slice("source/".length)}` : null;
 }
