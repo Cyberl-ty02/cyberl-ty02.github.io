@@ -27,6 +27,15 @@ date: 2026-12-06 11:20:00
 | [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/#快速复习) | 每层先做仿射变换再做激活；非线性隐藏层才使多层网络突破线性边界。 |
 | [图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/#快速复习) | 行为测试不等于理解；显式搜索不等于所有推理，必要／充分条件与伦理责任都要先限定定义。 |
 
+### 问句式入口
+
+| 问题 | 对应入口 |
+| --- | --- |
+| 已知结果后还能把两个原因直接相乘吗？ | [贝叶斯网络与 d-separation](/posts/bayesian-networks-d-separation/bayesian-networks-d-separation/#已知结果后还能把两个原因直接相乘吗) |
+| 联合概率表为什么只加出不到 1？ | [联合表的行和与边缘](/posts/bayesian-networks-d-separation/bayesian-networks-d-separation/#联合概率表为什么没有加到一) |
+| 修订 X → Y 到底删哪一边？ | [弧修订方向](/posts/constraint-satisfaction-ac3-backtracking/constraint-satisfaction-ac3-backtracking/#修订弧时到底删哪一边) |
+| 所有弧都一致为什么仍可能无解？ | [弧一致与三角反例](/posts/constraint-satisfaction-ac3-backtracking/constraint-satisfaction-ac3-backtracking/#所有弧都一致为什么仍可能无解) |
+
 ### 博弈论与多智能体决策
 
 | 30 秒速览入口 | 用一句话回忆 |
@@ -94,22 +103,24 @@ date: 2026-12-06 11:20:00
 ### 搜索与决策
 
 1. [从状态空间到启发式搜索](/posts/ai-search-reasoning-notes/ai-search-reasoning-notes/)：BFS、UCS、A*、可采纳性与重开节点。
-2. [局部搜索与最优化](/posts/local-search-optimization-notes/local-search-optimization-notes/)：爬山法、模拟退火、束搜索与遗传算法。
-3. [Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)：深度、搜索顺序、剪枝窗口与返回值边界。
+2. [约束满足：MRV、前向检查与 AC-3](/posts/constraint-satisfaction-ac3-backtracking/constraint-satisfaction-ac3-backtracking/)：值域修订、弧一致传播、回溯与三角两色反例。
+3. [局部搜索与最优化](/posts/local-search-optimization-notes/local-search-optimization-notes/)：爬山法、模拟退火、束搜索与遗传算法。
+4. [Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)：深度、搜索顺序、剪枝窗口与返回值边界。
 
 若先阅读博弈论，也可在掌握最佳回应后回看 Minimax，比较零和特殊结构与一般多人收益。
 
 ### 逻辑与概率
 
-4. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：完整真值表、模型与反模型、语义后承、CNF、单步归结、饱和无空子句和永真式查询。
-5. [条件概率与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/)：条件概率、贝叶斯公式、基率效应、平滑与对数评分。
+5. [命题逻辑与归结反证](/posts/propositional-logic-resolution/propositional-logic-resolution/)：完整真值表、模型与反模型、语义后承、CNF、单步归结、饱和无空子句和永真式查询。
+6. [条件概率与朴素贝叶斯](/posts/probability-bayesian-classification/probability-bayesian-classification/)：条件概率、贝叶斯公式、基率效应、平滑与对数评分。
+7. [贝叶斯网络与 d-separation](/posts/bayesian-networks-d-separation/bayesian-networks-d-separation/)：十六格联合表、后验、碰撞点、解释消去与参数计数。
 
 ### 机器学习基础
 
-6. [决策树、信息熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/)：不纯度、信息增益、CART、最少节点构造与测试许可边界。
-7. [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/)：距离度量、投票、LOOCV、维度与检索复杂度。
-8. [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/)：线性边界、XOR、激活函数与逐层计算。
-9. [从图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/)：图灵测试、中文屋、SOAR、CYC、反应式智能体，以及“所有 AI 都是搜索”、必要条件、伦理责任和英语讨论题模板。
+8. [决策树、信息熵与 Gini](/posts/decision-tree-entropy-gini/decision-tree-entropy-gini/)：不纯度、信息增益、CART、最少节点构造与测试许可边界。
+9. [k 近邻与距离](/posts/knn-distance-and-generalisation/knn-distance-and-generalisation/)：距离度量、投票、LOOCV、维度与检索复杂度。
+10. [感知机、MLP 与前向传播](/posts/perceptron-mlp-forward-propagation/perceptron-mlp-forward-propagation/)：线性边界、XOR、激活函数与逐层计算。
+11. [从图灵测试到智能体架构](/posts/from-turing-test-to-agent-architectures/from-turing-test-to-agent-architectures/)：图灵测试、中文屋、SOAR、CYC、反应式智能体，以及“所有 AI 都是搜索”、必要条件、伦理责任和英语讨论题模板。
 
 ## 路径 B：博弈论与多智能体决策
 
