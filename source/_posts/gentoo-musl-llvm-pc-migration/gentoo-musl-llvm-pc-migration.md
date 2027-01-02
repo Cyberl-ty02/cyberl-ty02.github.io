@@ -17,8 +17,8 @@ tags:
 
 全新安装从[Gentoo musl 安装指南](/posts/gentoo-musl/gentoo-musl/)开始。本文记录 glibc 到 musl 的验证过程、兼容方案和重编结果。已有 glibc 系统迁移需要独立目标根。
 
-> **当前维护状态（2026-12-22）**
-> musl／LLVM／OpenRC 是配置仓库 `gentoo_setting/pc/` 的默认 PC 方案。当前真机基线为 XanMod `7.3.10-musl-x64v3`、LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与 sudo-rs 0.2.16；OpenDoas 已移除，当前仅以 sudo-rs 作为日常密码提权入口，util-linux `su` 与 Polkit 保留用于恢复和桌面认证。
+> **当前维护状态（2027-01-02 更新）**
+> musl／LLVM／OpenRC 是配置仓库 `gentoo_setting/pc/` 的默认 PC 方案。当前真机基线为 XanMod `7.3.10-musl-x64v3`、LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与 sudo-rs 0.2.16；PC 用户态默认链接器已从 mold 切换为 Wild 0.11.0，LLD 作为自动与包级回退，mold 已退役并保留离线回退包。OpenDoas 已移除，当前仅以 sudo-rs 作为日常密码提权入口，util-linux `su` 与 Polkit 保留用于恢复和桌面认证。
 > 下文保留迁移过程、历史故障与验证边界。版本和具体验收会继续变化，最新运行状态以 PC README、当前配方和硬件为准。
 
 ## 这套配置最后会得到什么
@@ -27,7 +27,7 @@ tags:
 
 ```text
 profile：default/linux/amd64/23.0/musl/llvm
-工具链：Clang／LLVM、libc++、mold、ThinLTO
+工具链：Clang／LLVM、libc++、Wild／LLD、ThinLTO（历史迁移使用 mold，现已退役）
 init：OpenRC
 文件系统：Btrfs，根 @，家目录 @home
 桌面：SonicDE + XLibre，PipeWire，Fcitx 5／Rime
@@ -112,9 +112,11 @@ emerge --pretend --update --deep --newuse --autounmask=n @world
 
 ### 设置 mold 与 ThinLTO
 
+> **当前状态（2027-01-02）**：PC 正式默认已改为 Wild 0.11.0，LLD 为自动与包级回退，mold 已从 world 移除并卸载。下面保留当时的 mold 迁移与排错记录；新机请按[安装指南](/posts/gentoo-musl/gentoo-musl/)的 Wild-first／LLD-backed 流程操作。
+
 #### 首次引导与链接器分工
 
-全新 stage3 先用 LLD／无 LTO 准备 mold 和匹配 LLVMgold，再切到最终默认，避免工具链尚未齐备就要求重型 ThinLTO 链接。准备好配置后，在目标 chroot 的 PC 目录执行：
+当时全新 stage3 先用 LLD／无 LTO 准备 mold 和匹配 LLVMgold，再切到最终默认，避免工具链尚未齐备就要求重型 ThinLTO 链接。以下为历史迁移命令；现行入口为 `deploy-portage.py musl config --linker-policy auto` 或在 PC 根执行 `scripts/configure-linker.sh --policy auto`：
 
 ```sh
 emerge --ask sys-devel/mold
@@ -125,21 +127,28 @@ portageq envvar LD
 
 脚本自动识别 Clang 主版本，支持显式 `--clang-major`，备份后修改；撤回时使用 `--linker lld`。LLVM 升级与 CONFIG_PROTECT 合并后，应复核新主版本的配置。
 
-普通 Portage 构建使用 `LD="ld.mold"` 和 `-fuse-ld=mold`，内核保留 LLD，GNU-EFI／rEFInd 保留 BFD。C/C++ 与 Cargo release 的 ThinLTO 由当前配置管理，Flatpak SDK 内的工具链独立维护。2026-12-25 的实机复查中，直接调用 Clang 的默认链接器是 LLD，Portage 仍由 make.conf 明确选择 mold。
+当时的普通 Portage 构建使用 `LD="ld.mold"` 和 `-fuse-ld=mold`；2027-01-02 起改为 `LD="ld.wild"` 与 `-fuse-ld=wild`（Clang 22／23 槽位一致），内核保留 LLD，GNU-EFI／rEFInd 保留 BFD。C/C++ 与 Cargo release 的 ThinLTO 由当前配置管理，Flatpak SDK 内的工具链独立维护。2026-12-25 的实机复查中，直接调用 Clang 的默认链接器是 LLD，Portage 当时仍由 make.conf 明确选择 mold。
 
-新机的 PC 部署器已增加链接器探测。mold 和同槽 LLVMgold 无法使用时，实际编译运行 LLD ThinLTO 程序后才启用 LLD；工具备齐后重新预览并应用即可恢复 mold。部署器不会替换 `/usr/bin/ld` 或重新链接现有软件。
+PC 部署器的正式策略为 `auto`／`wild`／`lld`：`auto` 先验证 Wild 与各 Clang 槽的 LLVMgold，失败后只验证并回退 LLD，不会回退 mold；`mold` 仅保留为显式恢复选项，PC 已退役。部署器不会替换 `/usr/bin/ld` 或重新链接现有软件。
 
-同日隔离测试了 mimalloc 3.4.5 和启用该分配器的 mold 2.42.1。通用 x86-64、Clang/musl 构建通过六项分配器测试及八项链接器测试，C/C++ ThinLTO 在现用 mold、mimalloc mold 和 LLD 上均可运行。三轮相同输入的链接比较尚不足以证明广泛性能收益；现行配置继续使用默认分配器，按包验收可选的 `sys-devel/mold mimalloc`，避免全局预加载分配器影响独立运行库。
+同日隔离测试了 mimalloc 3.4.5 和启用该分配器的 mold 2.42.1。通用 x86-64、Clang/musl 构建通过六项分配器测试及八项链接器测试，C/C++ ThinLTO 在现用 mold、mimalloc mold 和 LLD 上均可运行。三轮相同输入的链接比较尚不足以证明广泛性能收益；当时配置继续使用默认分配器，按包验收可选的 `sys-devel/mold mimalloc`。mold 退役后不再作为 PC 默认分配器路线，研究记录保留，仍避免全局预加载分配器影响独立运行库。
 
 #### musl 线程栈与包级例外
 
-curl 的 ThinLTO 链接曾在 mold／LLVMgold 中崩溃。同一组目标文件用 LLD 成功；仅把独立 mold 副本的默认线程栈调到 8MiB，也能成功。最终补丁仅在 musl 构建 mold 时设置 8MiB 非可执行默认栈，没有关闭全局 ThinLTO 或修改系统 ulimit。正常沙箱重建后，原故障链接与库初始化通过；上游提供等效保证后需撤回复验。
+curl 的 ThinLTO 链接曾在 mold／LLVMgold 中崩溃。同一组目标文件用 LLD 成功；仅把独立 mold 副本的默认线程栈调到 8MiB，也能成功。当时补丁仅在 musl 构建 mold 时设置 8MiB 非可执行默认栈，没有关闭全局 ThinLTO 或修改系统 ulimit。mold 已退役，对应 `mold-musl-stack` 补丁组已归档；Wild 0.11.0 采用同类 8MiB 非可执行栈修复，同样需要上游提供等效保证后撤回复验。
 
 NVIDIA 私有加载器的早期启动对象另有 LTO 边界：早期入口不能依赖尚未完成的运行时解析，因此只对相关对象禁用 LTO。普通对象仍保留 ThinLTO，原始系统 musl 不替换。小型 C／C++、TLS、线程、dlopen、libc++ 与离线 Cargo 检查通过，但不代表每个项目自带的链接策略都被全局配置覆盖。
 
 ### LLDB 与其他用户态工具
 
-LLDB 的首次完整验收基线是 22.1.8，已通过原生 musl C++ 的断点、变量、表达式、继续至退出及 Python 绑定检查。配方过滤 LTO，而现有 LLVM 静态库含 ThinLTO 对象，故仅该包使用 `linker-lld`；全局 mold 保持。定向依赖预演后移除了 GDB，没有建立不兼容的命令别名。当前默认工具链已升级为 LLVM／LLDB 23.1.6，LLVM 22 保留给 Mesa、Firefox、Eigen、uutils 等兼容槽；升级后的专项范围仍以 PC README 和实际使用为准。
+LLDB 的首次完整验收基线是 22.1.8，已通过原生 musl C++ 的断点、变量、表达式、继续至退出及 Python 绑定检查。配方过滤 LTO，而现有 LLVM 静态库含 ThinLTO 对象，故仅该包使用 `linker-lld`；当时全局 mold 保持，2027-01-02 起用户态默认改为 Wild 并退役 mold。定向依赖预演后移除了 GDB，没有建立不兼容的命令别名。当前默认工具链已升级为 LLVM／LLDB 23.1.6，LLVM 22 保留给 Mesa、Firefox、Eigen、uutils 等兼容槽；升级后的专项范围仍以 PC README 和实际使用为准。
+
+### Wild 0.11.0 正式切换与 mold 退役（2027-01-02）
+
+- 正式切换前保留配置备份和 mold 2.42.1、Wild 0.11.0 的离线二进制包；在临时空根验证两者都可仅凭本地包解析恢复。`deploy-portage.py musl config --linker-policy auto --apply` 实际选择 `auto -> wild`，活动配置为 `DEFAULT_LINKER=wild`、`LD=ld.wild`，Clang 22／23 的 `gentoo-linker.cfg` 均为 `-fuse-ld=wild`；内核、UEFI、Wild 自身引导与 LLDB 的包级例外保持不变。
+- 切换后实际编译运行 Clang 22／23 的 C／C++ ThinLTO、Cargo ThinLTO、Make／CMake／Ninja／Meson、Xmake 原生与 `--trybuild=make` 转接、共享库 RELR／BIND_NOW 及 96 TU 默认 fork ThinLTO 链接，产物确认为 musl、非执行栈、RELRO、BIND_NOW 与 Wild 链接器标识。正常 Portage 沙箱以 `--buildpkgonly --oneshot --usepkg=n --nodeps --select net-misc/curl` 构建 curl 8.23.0-r1 成功，配置日志确认使用 `ld.wild`，未覆盖系统安装。
+- 审计确认 PC 无其他 mold 活动依赖后，从 world 移除并限定卸载 `sys-devel/mold-2.42.1`，恢复 Gentoo 仓库的 mold 配方补丁，并将 `mold-musl-stack` 补丁组归档；WSL 与共享开发清单继续保留独立 mold 路线。mold 卸载后 Wild 与 LLD 的 C／C++、Cargo ThinLTO、Xmake 构建运行回归通过。
+- 参数兼容记录：Cargo ThinLTO 使用 Wild 时提示 `wild: -z text is not yet supported` 警告，但构建与运行成功；没有关闭 ThinLTO、RELRO、PIE 或其他安全参数，后续跟踪上游支持。完整 world、Qt、Firefox、Thunderbird 未执行 `emerge -e @world` 逐包重建验收，长期稳定性仍需后续维护周期自然观察。
 
 uutils-coreutils、uutils-findutils、Toybox 和 Dash 已并行安装。uutils 保留 `uu-`／`uutils-` 前缀，Toybox 使用独立入口，未覆盖核心命令或 `/bin/sh`。除了最小运行检查，也做过无系统 PATH 回退的排序、复制、哈希、路径与空字符传递验证，仍不等于完整 GNU 行为兼容。
 
@@ -535,7 +544,8 @@ Sonic Terminal 26.08.3 最小化后从任务栏消失，实际进程仍活着，
 | lowdown 配置宏冲突、ipset 导出符号不存在、nftables Ethernet 重定义 | 各自采用上游回补或小型版本范围源码补丁 | 不修改系统头文件、不全局放宽链接检查；对应补丁组记录移除条件 |
 | Neomacs 的 execinfo、终端类型及 SQLite 编译问题 | musl 条件编译及类型修正放源码补丁，SQLite 特性放现有配方补丁 | 先严格应用／撤回检查，live 源码改变时停止复核 |
 | Neomacs 引导时 mprotect/mmap: ENOMEM | 原栈段剩余空间被误当作消耗量，栈分配递增；每段重置探针并正确处理展开后，调用与 Lisp 引导通过 | 诊断内存上限不进入生产；已验收的增量构建不冒充空缓存重建 |
-| curl ThinLTO 链接时 mold／LLVMgold SIGSEGV | 同对象 LLD 成功，仅改 mold 默认线程栈为8MiB也成功。正常配方仅在 musl 下设置非可执行8MiB默认栈，再以旧故障对象复验 | 首次只用 LLD 引导重建 mold；不改变全局 mold／ThinLTO。检测 ELF 时应读 p_memsz，不是 p_filesz |
+| curl ThinLTO 链接时 mold／LLVMgold SIGSEGV | 同对象 LLD 成功，仅改 mold 默认线程栈为8MiB也成功。当时正常配方仅在 musl 下设置非可执行8MiB默认栈，再以旧故障对象复验 | 首次只用 LLD 引导重建 mold；当时不改变全局 mold／ThinLTO。mold 已于 2027-01-02 退役，Wild 采用同类 8MiB 栈修复；检测 ELF 时应读 p_memsz，不是 p_filesz |
+| Cargo ThinLTO 出现 `wild: -z text is not yet supported` 警告 | Wild 0.11.0 尚未支持该选项，构建与运行通过；没有关闭 ThinLTO 或安全链接参数 | 跟踪上游支持；若某包因该选项失败，使用显式包级 `linker-lld-thin` 回退并清理构建目录 |
 | Firefox 的 LLVM helper 导出冲突，Rust build.rs 报 Dynamic loading not supported | 先对齐该 Firefox 配方的 eclass 接口；再为 musl 宿主构建脚本使用动态 musl 的临时 rustc wrapper | 不改全局 Rust 或 libc；已有 RUSTC_WRAPPER 时拒绝覆盖 |
 | Bun 的 libstdc++／SONAME 检查不通过 | 验签并校验 Alpine 运行库，只在私有包中调整 musl／LLVM ABI 的 NEEDED 名称 | 不建立全局 libc 别名，不用屏蔽 QA 代替修复；完整博客构建已在原生 musl 验证，空缓存依赖下载是另一项。Bun 已于 2026-12-26 退役，此条保留为历史排错记录 |
 | LLDB 与现有 LLVM ThinLTO 静态库链接失败 | 仅该包使用 linker-lld，原生 C++ 断点、变量、表达式与继续运行通过 | 不因此替换全局 linker 或宣称全部 GDB 功能等价 |

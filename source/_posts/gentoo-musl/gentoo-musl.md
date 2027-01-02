@@ -402,7 +402,7 @@ cd /root/dotfiles/gentoo_setting/pc &&
   python3 scripts/restore-repository-patches.py
 ```
 
-确认各组适用后执行这批命令。mold 的 musl 修正在仓库配方侧，因此先恢复配方，再用 stage3 设置装链接器：
+确认各组适用后执行这批命令。Wild 0.11.0 配方由补丁组导入，但 Wild 不是新机引导前提；先恢复配方，再用 stage3 原有 LLD 装齐 curl 与当前 Clang 槽的 LTO 插件：
 
 ```bash
 cd /root/dotfiles/gentoo_setting/pc &&
@@ -410,15 +410,14 @@ cd /root/dotfiles/gentoo_setting/pc &&
 printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
 clang_major=$(clang -dumpversion | cut -d. -f1)
 emerge --pretend --verbose --autounmask=n \
-  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+  net-misc/curl "=llvm-core/llvmgold-${clang_major}"
 ```
 
 LLVMgold 应与实际使用的 LLVM 槽相符。此次新机验证使用 Clang 22 对应的 LLVMgold 22；Portage 若要顺带换整套 LLVM 或引入其他工具链，先审阅预演结果。确认后完成安装：
 
 ```bash
 emerge --ask --oneshot --autounmask=n \
-  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}" &&
-  mold --version
+  net-misc/curl "=llvm-core/llvmgold-${clang_major}"
 ```
 
 #### 第三步：应用构建配置和源码补丁
@@ -442,9 +441,19 @@ cd /root/dotfiles &&
   emerge --pretend --verbose --autounmask=n sys-kernel/installkernel
 ```
 
-这一步会检查 curl 与工具链，编译运行一个 Clang ThinLTO 程序，然后部署包级设置、make.conf、binhost 及登记的源码补丁。PC 路线优先使用通过验证的 mold 与同槽 LLVMgold；两者缺失或链接失败时，部署器会验证 LLD 并在目标 make.conf 中选择 LLD。装齐工具后重新预览和应用即可恢复 mold。源码补丁由 Portage 在解包后读取 `/etc/portage/patches/`；对应版本的补丁目录会随上游升级自然失效。CUDA 等由配方处理的补丁仍走上一步。已有同名配置内容不同，先比较再合并，保留现有备份供核对。
+这一步会检查 curl 与工具链，编译运行一个 Clang ThinLTO 程序，然后部署包级设置、make.conf、binhost 及登记的源码补丁。PC 路线优先使用通过验证的 Wild 与同槽 LLVMgold；Wild 尚未安装或探针失败时，部署器会验证 LLD 并在目标 make.conf 中选择 LLD，因此新机可以先完成引导，再安装 Wild 并重新预览应用。mold 已从 PC 退役，仅保留显式恢复选项与离线回退包。源码补丁由 Portage 在解包后读取 `/etc/portage/patches/`；对应版本的补丁目录会随上游升级自然失效。CUDA 等由配方处理的补丁仍走上一步。已有同名配置内容不同，先比较再合并，保留现有备份供核对。
 
-2026-12-25 使用官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 验签解包，在隔离 chroot 和五仓的只读核验基线中完成 39 项引导安装和正式 PC 配置部署，Git、LLVMgold、mold 入口与 musl CHOST 均通过。初次基础 world 与桌面预演确实出现 GLib、Pillow 和 HarfBuzz 的依赖环。遇到同样情况时，在目标的 `/etc/portage/package.use/` 新建独立临时条目：
+引导完成并确认 LLD 可用后，再安装 Wild 并重新应用 `auto` 策略；若 Wild 已就绪，首次部署就会直接选中它：
+
+```bash
+emerge --ask --oneshot --autounmask=n sys-devel/wild
+cd /root/dotfiles &&
+  python3 gentoo_setting/scripts/deploy-portage.py musl config --linker-policy auto &&
+  python3 gentoo_setting/scripts/deploy-portage.py musl config --linker-policy auto --apply &&
+  portageq envvar DEFAULT_LINKER LD LDFLAGS
+```
+
+2026-12-25 使用官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 验签解包，在隔离 chroot 和五仓的只读核验基线中完成 39 项引导安装和正式 PC 配置部署，Git、LLVMgold、mold 入口与 musl CHOST 均通过（这是当时的 mold 基线；2027-01-02 已切换到 Wild 并退役 mold）。初次基础 world 与桌面预演确实出现 GLib、Pillow 和 HarfBuzz 的依赖环。遇到同样情况时，在目标的 `/etc/portage/package.use/` 新建独立临时条目：
 
 ```bash
 printf '%s\n' 'dev-python/pillow -truetype' > /etc/portage/package.use/newroot-pillow
@@ -483,11 +492,11 @@ LTO／链接选项后，对受影响包显式使用 `--usepkg=n`，不能假定�
 这些变化。需要整体撤销兼容入口时，执行
 `python3 scripts/configure-portage-xmake.py --remove --apply`；后端软件继续保留。
 
-XanMod 另有 `--kernel` 实验开关，仅适合在已装系统完成工具链与独立启动验证后按需启用；首次安装仍按下方原生 Kbuild 路线。2026-12-22 的独立整核试编通过同一 Xmake Lua 入口调用 Kbuild，生成 `7.3.10-musl-x64v3` 的 `bzImage`、`vmlinux` 和 6,586 个模块；隔离执行 `modules_install` 后 6,586/6,586 个模块的 vermagic、签名尾标和 depmod 全部通过。链路仍使用 Clang 23／LLD 23／ThinLTO，mold 不参与内核链接。该实验的一次性包装器状态为空错误 `failed`，且未安装、未做 Secure Boot 签名或真实启动，因此本机没有启用内核转发选择器，也不把此结果当作完整的启动验收。
+XanMod 另有 `--kernel` 实验开关，仅适合在已装系统完成工具链与独立启动验证后按需启用；首次安装仍按下方原生 Kbuild 路线。2026-12-22 的独立整核试编通过同一 Xmake Lua 入口调用 Kbuild，生成 `7.3.10-musl-x64v3` 的 `bzImage`、`vmlinux` 和 6,586 个模块；隔离执行 `modules_install` 后 6,586/6,586 个模块的 vermagic、签名尾标和 depmod 全部通过。链路仍使用 Clang 23／LLD 23／ThinLTO；内核继续使用 LLD，不跟随用户态默认链接器切换（2027-01-02 起用户态默认 Wild，mold 已退役）。该实验的一次性包装器状态为空错误 `failed`，且未安装、未做 Secure Boot 签名或真实启动，因此本机没有启用内核转发选择器，也不把此结果当作完整的启动验收。
 
 ## 配置内核与可信启动链
 
-本章在目标 chroot 中，按“签名材料 → shim/rEFInd → 内核与外部模块”的顺序执行。musl 的 mold 引导已在 Portage 配置阶段准备，内核仍使用 LLD，UEFI 组件保留 BFD 例外。这样首次安装内核时，Portage 已经知道使用哪组密钥，启动文件的落点也已经明确；但 MOK 的最终登记仍必须在重启后的 MokManager 中由用户确认。
+本章在目标 chroot 中，按“签名材料 → shim/rEFInd → 内核与外部模块”的顺序执行。musl 的链接器策略（Wild 默认、LLD 自动回退）已在 Portage 配置阶段准备，内核仍使用 LLD，UEFI 组件保留 BFD 例外。这样首次安装内核时，Portage 已经知道使用哪组密钥，启动文件的落点也已经明确；但 MOK 的最终登记仍必须在重启后的 MokManager 中由用户确认。
 
 ### 先理解 shim 与 rEFInd 的交汇点
 
@@ -617,7 +626,7 @@ mokutil --list-new
 
 #### 安装 distribution kernel 与固件
 
-2026-12-22 已在本机启动 `7.3.10-musl-x64v3`，确认 Secure Boot、模块强制验签及 NVIDIA、无线和蓝牙控制器加载；CUDA／NVML 设备检查和计算回读通过。系统保留全量 `linux-firmware`，initramfs 再按当前硬件绑定生成，避免只为某个固定网卡或蓝牙型号裁剪固件。蓝牙鼠标交互、实际声音和休眠唤醒仍应在桌面分别测试。构建采用 XanMod、CJKTTY 和 Clang／LLD ThinLTO；mold 用于用户态软件，不替代内核链接器。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
+2026-12-22 已在本机启动 `7.3.10-musl-x64v3`，确认 Secure Boot、模块强制验签及 NVIDIA、无线和蓝牙控制器加载；CUDA／NVML 设备检查和计算回读通过。系统保留全量 `linux-firmware`，initramfs 再按当前硬件绑定生成，避免只为某个固定网卡或蓝牙型号裁剪固件。蓝牙鼠标交互、实际声音和休眠唤醒仍应在桌面分别测试。构建采用 XanMod、CJKTTY 和 Clang／LLD ThinLTO；用户态默认使用 Wild，LLD 作为回退，不替代内核链接器；mold 已退役。新机以 [PC 内核配置](https://github.com/Cyberl-ty02/dotfiles/tree/main/gentoo_setting/pc/kernel) 和配方为起点，选与当前仓库和驱动匹配的版本。在目标根核对 `/boot` 已挂载，按前文准备签名并完成包级规则后，预览并安装：
 
 ```bash
 findmnt --mountpoint /boot
@@ -687,7 +696,7 @@ menuentry "Gentoo musl" {
 
 ### 核对构建工具链
 
-Portage 部署阶段已启用 mold／ThinLTO。内核和 UEFI 组件按包使用 LLD／BFD。再次检查配置是否仍符合预期：
+Portage 部署阶段已启用 Wild／ThinLTO，Wild 不可用时部署器验证并选择 LLD；内核和 UEFI 组件按包使用 LLD／BFD，mold 已退役。再次检查配置是否仍符合预期：
 
 ```bash
 portageq envvar LD CFLAGS LDFLAGS
@@ -708,7 +717,7 @@ emerge --ask --verbose --update --deep --newuse --backtrack=100 --autounmask=n @
 emerge --ask @preserved-rebuild
 ```
 
-这里的顺序刻意放在 Secure Boot、引导、内核和 mold 之后。若 Portage 给出 slot conflict、USE change 或 mask，应先理解依赖含义，不要直接接受一大批未读的 autounmask 修改。
+这里的顺序刻意放在 Secure Boot、引导、内核和链接器策略之后。若 Portage 给出 slot conflict、USE change 或 mask，应先理解依赖含义，不要直接接受一大批未读的 autounmask 修改。
 
 ### 选择并安装桌面软件
 
