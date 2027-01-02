@@ -462,6 +462,8 @@ $$
 
 对相邻状态 $s\to s'$，每步成本为 1，且 $h(s)\le1+h(s')$，所以曼哈顿距离在单位成本模型中满足一致性；目标状态的和为 0，再沿路径累加即得可采纳性。它能改善搜索顺序，却不改变哪些状态可达；奇偶性是另一类结构信息。
 
+当问题不是从起点搜索一条最低成本路径，而是给多个变量各选一个值并满足所有约束时，问题就变成约束满足（CSP）。此时重点转为值域、MRV、前向检查与弧一致；修订方向与三角反例见[约束满足：MRV、前向检查与 AC-3 到底删哪边？](/posts/constraint-satisfaction-ac3-backtracking/constraint-satisfaction-ac3-backtracking/)。
+
 若关心的是一个配置本身的质量，而非从起点走到它的最低成本，可以继续读[局部搜索与遗传算法](/posts/local-search-optimization-notes/local-search-optimization-notes/)。若下一步由对手选择，则需要[Minimax 与 Alpha–Beta](/posts/minimax-alpha-beta-bounds/minimax-alpha-beta-bounds/)的模型。
 
 ## 快速复习

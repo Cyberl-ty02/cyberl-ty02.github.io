@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" role="img" aria-labelledby="title desc">
+<title id="title">证据如何打开或阻断贝叶斯网络中的路径</title>
+<desc id="desc">左图没有证据，X 指向 D、Y 指向 D，D 是指向 H 的碰撞点，X 到 Y 的路径在 D 处阻断。右图观察 D，外框标出证据，X 到 Y 经 D 的路径打开；箭头方向保持不变。</desc>
+<style>text{font-family:system-ui,sans-serif;dominant-baseline:middle}line,path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8z" fill="#4c6074"/></marker></defs>
+<rect width="480" height="540" rx="12" fill="#f4f8fc"/>
+<text x="24" y="32" font-size="24" fill="#172b40" text-anchor="start">证据如何打开或阻断贝叶斯网络中的路径</text>
+<rect x="16" y="56" width="216" height="316" rx="8" fill="#fff" stroke="#b7c8d9"/>
+<rect x="248" y="56" width="216" height="316" rx="8" fill="#fff" stroke="#9b5229" stroke-dasharray="7 5"/>
+<text x="124" y="80" font-size="20" fill="#2461a5" text-anchor="middle">No evidence</text>
+<text x="356" y="80" font-size="20" fill="#9b5229" text-anchor="middle">Observe D</text>
+<circle cx="68" cy="150" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="68" y="150" font-size="19" fill="#fff" text-anchor="middle">X</text>
+<circle cx="180" cy="150" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="180" y="150" font-size="19" fill="#fff" text-anchor="middle">Y</text>
+<circle cx="124" cy="238" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="124" y="238" font-size="19" fill="#fff" text-anchor="middle">D</text>
+<circle cx="124" cy="326" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="124" y="326" font-size="19" fill="#fff" text-anchor="middle">H</text>
+<line x1="82" y1="170" x2="110" y2="217" stroke="#2461a5" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="166" y1="170" x2="138" y2="217" stroke="#2461a5" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="124" y1="260" x2="124" y2="298" stroke="#2461a5" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="124" y="190" font-size="16" fill="#4c6074" text-anchor="middle">unobserved</text>
+<text x="124" y="360" font-size="16" fill="#2461a5" text-anchor="middle">path blocked</text>
+<circle cx="300" cy="150" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="300" y="150" font-size="19" fill="#fff" text-anchor="middle">X</text>
+<circle cx="412" cy="150" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="412" y="150" font-size="19" fill="#fff" text-anchor="middle">Y</text>
+<rect x="322" y="208" width="68" height="60" rx="8" fill="#fff4e6" stroke="#9b5229" stroke-dasharray="7 5"/>
+<circle cx="356" cy="238" r="22" fill="#9b5229" stroke="#9b5229" stroke-width="2"/><text x="356" y="238" font-size="19" fill="#fff" text-anchor="middle">D</text>
+<circle cx="356" cy="326" r="22" fill="#2461a5" stroke="#2461a5" stroke-width="2"/><text x="356" y="326" font-size="19" fill="#fff" text-anchor="middle">H</text>
+<line x1="314" y1="170" x2="342" y2="217" stroke="#9b5229" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="398" y1="170" x2="370" y2="217" stroke="#9b5229" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="356" y1="260" x2="356" y2="298" stroke="#2461a5" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="356" y="190" font-size="15" fill="#9b5229" text-anchor="middle">evidence: D = 1</text>
+<text x="356" y="360" font-size="16" fill="#9b5229" text-anchor="middle">path open</text>
+<text x="24" y="404" font-size="18" fill="#29704e" text-anchor="start">Conditioning on a common effect can</text>
+<text x="24" y="432" font-size="18" fill="#29704e" text-anchor="start">make independent causes dependent.</text>
+<text x="24" y="474" font-size="17" fill="#4c6074" text-anchor="start">箭头保持原方向：X → D ← Y，D → H。</text>
+<text x="24" y="506" font-size="17" fill="#4c6074" text-anchor="start">外框与文字同时标出证据 D=1。</text>
+</svg>
