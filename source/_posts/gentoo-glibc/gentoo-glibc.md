@@ -554,6 +554,8 @@ dmesg | grep -Ei 'secure boot|integrity|verification|lockdown'
 
 #### 链接器选择
 
+> **历史路线说明（2027-01-02）**：当前 PC 已使用 musl 与 Wild；WSL 和共享开发配置也已统一为 `auto`／`wild`／`lld`，Wild 不可用时回退 LLD，mold 仅保留为显式恢复选项。下面保留早期 glibc 实机安装中的 mold 步骤及其历史背景，不应作为当前 PC、WSL 或共享开发环境的默认链接器配置。
+
 启动链和内核完成后，先用临时非 mold LDFLAGS 安装 linker 本身及后续维护工具：
 
 ```bash

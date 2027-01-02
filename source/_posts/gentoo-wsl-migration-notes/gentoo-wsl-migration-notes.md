@@ -361,7 +361,7 @@ emerge-webrsync &&
 如果 profile 尚未是 `default/linux/amd64/23.0/desktop`，用 `eselect profile set 编号` 选中对应条目。核对 `portageq envvar ELIBC CHOST` 输出为 `glibc` 和 `x86_64-pc-linux-gnu`。先装 WSL 的构建工具，再读取配置：
 
 ```bash
-emerge --ask llvm-core/clang llvm-core/lld llvm-core/llvmgold sys-devel/mold &&
+emerge --ask llvm-core/clang llvm-core/lld llvm-core/llvmgold &&
   git clone --branch main https://github.com/Cyberl-ty02/dotfiles.git /root/dotfiles &&
   cd /root/dotfiles &&
   python3 gentoo_setting/scripts/deploy-portage.py wsl repos
@@ -373,6 +373,8 @@ emerge --ask llvm-core/clang llvm-core/lld llvm-core/llvmgold sys-devel/mold &&
 cd /root/dotfiles &&
   python3 gentoo_setting/scripts/deploy-portage.py wsl repos --apply &&
   LC_ALL=C.UTF-8 emerge --sync &&
+  python3 gentoo_setting/pc/scripts/restore-repository-patches.py --shared &&
+  python3 gentoo_setting/pc/scripts/restore-repository-patches.py --shared --apply &&
   python3 gentoo_setting/scripts/deploy-portage.py wsl config
 ```
 
@@ -381,12 +383,17 @@ cd /root/dotfiles &&
 ```bash
 cd /root/dotfiles &&
   python3 gentoo_setting/scripts/deploy-portage.py wsl config --apply &&
+  emerge --ask --oneshot sys-devel/wild &&
+  python3 gentoo_setting/scripts/configure-linker.py --profile wsl --policy auto --dry-run &&
+  python3 gentoo_setting/scripts/configure-linker.py --profile wsl --policy auto --apply &&
   emerge --pretend --verbose --update --deep --newuse @world &&
   xargs -a gentoo_setting/wsl/world_packages.txt \
     emerge --pretend --verbose --noreplace
 ```
 
-随后用 `emerge --ask` 安装准备保留的包。WSL 使用 `x86-64` binhost、wget 引导，不部署实体机引导、完整桌面、显卡内核模块或 musl 补丁。CUDA 用户态按需求安装，GPU 由 Windows 驱动提供。若想设默认用户，先在 WSL 创建本地账户和密码，再按目标账号编辑 `/etc/wsl.conf` 的 `[user]` 段；用 PowerShell 的 `wsl --terminate Gentoo` 重启此发行版后核对。
+`auto` 会先验证 Wild，Wild 尚未安装时只验证并选择 LLD，因此首次部署可以用 stage3 的 LLD 完成基础引导；共享补丁入口 `--shared` 仅导入版本限定的 Wild 0.11.0 配方与 Manifest，不应用 PC 专用补丁，配方内的 8MiB 非执行栈修复也只在 `elibc_musl` 下启用，不作用于 WSL glibc。安装 Wild 后重新运行 `auto` 会切换到 Wild；`wild` 或 `lld` 为显式策略，失败时停止而不静默回退。mold 不再是 WSL 默认，仅保留为显式恢复选项和历史资料。
+
+随后用 `emerge --ask` 安装准备保留的包。WSL 使用 `x86-64` binhost、wget 引导，不部署实体机引导、完整桌面、显卡内核模块或 musl 补丁。CUDA 用户态按需求安装，GPU 由 Windows 驱动提供。2027-01-02 的静态配置门禁与临时根链接器探针已通过，但当前机器没有安装 Gentoo WSL，本节仍属于重建输入，需在真实 WSL 实例另行验收。若想设默认用户，先在 WSL 创建本地账户和密码，再按目标账号编辑 `/etc/wsl.conf` 的 `[user]` 段；用 PowerShell 的 `wsl --terminate Gentoo` 重启此发行版后核对。
 
 创建普通用户并装好 `app-admin/chezmoi` 后，在该用户自己的 dotfiles 仓库根目录运行 `sh gentoo_setting/scripts/bootstrap-user.sh` 预览，确认后再加 `--apply`。root 的仓库副本供系统部署使用。Doom 和编辑器插件另行初始化，密码、钱包与历史数据从自己的备份恢复。
 

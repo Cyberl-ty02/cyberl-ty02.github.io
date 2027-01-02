@@ -147,8 +147,15 @@ LLDB 的首次完整验收基线是 22.1.8，已通过原生 musl C++ 的断点�
 
 - 正式切换前保留配置备份和 mold 2.42.1、Wild 0.11.0 的离线二进制包；在临时空根验证两者都可仅凭本地包解析恢复。`deploy-portage.py musl config --linker-policy auto --apply` 实际选择 `auto -> wild`，活动配置为 `DEFAULT_LINKER=wild`、`LD=ld.wild`，Clang 22／23 的 `gentoo-linker.cfg` 均为 `-fuse-ld=wild`；内核、UEFI、Wild 自身引导与 LLDB 的包级例外保持不变。
 - 切换后实际编译运行 Clang 22／23 的 C／C++ ThinLTO、Cargo ThinLTO、Make／CMake／Ninja／Meson、Xmake 原生与 `--trybuild=make` 转接、共享库 RELR／BIND_NOW 及 96 TU 默认 fork ThinLTO 链接，产物确认为 musl、非执行栈、RELRO、BIND_NOW 与 Wild 链接器标识。正常 Portage 沙箱以 `--buildpkgonly --oneshot --usepkg=n --nodeps --select net-misc/curl` 构建 curl 8.23.0-r1 成功，配置日志确认使用 `ld.wild`，未覆盖系统安装。
-- 审计确认 PC 无其他 mold 活动依赖后，从 world 移除并限定卸载 `sys-devel/mold-2.42.1`，恢复 Gentoo 仓库的 mold 配方补丁，并将 `mold-musl-stack` 补丁组归档；WSL 与共享开发清单继续保留独立 mold 路线。mold 卸载后 Wild 与 LLD 的 C／C++、Cargo ThinLTO、Xmake 构建运行回归通过。
+- 审计确认 PC 无其他 mold 活动依赖后，从 world 移除并限定卸载 `sys-devel/mold-2.42.1`，恢复 Gentoo 仓库的 mold 配方补丁，并将 `mold-musl-stack` 补丁组归档；WSL 与共享开发清单当时继续保留独立 mold 路线（Phase 8 已统一为 Wild／LLD 目标策略，见下文）。mold 卸载后 Wild 与 LLD 的 C／C++、Cargo ThinLTO、Xmake 构建运行回归通过。
 - 参数兼容记录：Cargo ThinLTO 使用 Wild 时提示 `wild: -z text is not yet supported` 警告，但构建与运行成功；没有关闭 ThinLTO、RELRO、PIE 或其他安全参数，后续跟踪上游支持。完整 world、Qt、Firefox、Thunderbird 未执行 `emerge -e @world` 逐包重建验收，长期稳定性仍需后续维护周期自然观察。
+
+### Phase 8–10 跨环境统一与维护冻结（2027-01-02）
+
+- WSL 与共享开发清单已从 mold 默认迁移到 `auto`／`wild`／`lld` 目标策略：`auto` 先验证 Wild，失败后仅验证并回退 LLD，显式 `wild` 或 `lld` 失败时停止。WSL 的 `make.conf`、Clang 22／23 配置、world 与 `linker-lld-thin` 由同一套部署器管理；`configure-linker.py --profile wsl` 复用 PC 的预览、备份、回读与恢复机制。WSL 未在当前机器安装，只有配置与临时根探针验证，不能写成 WSL 实机成功。
+- 共享 Wild 补丁组保留在 PC 补丁目录，避免复制配方；`restore-repository-patches.py --shared` 仅恢复版本限定的 Wild 0.11.0 配方与 Manifest，并保持严格预检、幂等和上游接管条件。8MiB 非执行栈修复仍由 `use elibc_musl` 控制，不作用于 WSL glibc。
+- `-z text` 进一步只读核对：Clang 直接链接与 Cargo ThinLTO 探针仍出现 `wild: -z text is not yet supported` 警告，但程序均运行成功；`readelf -d` 只见 `BIND_NOW` 与 `FLAGS_1 NOW PIE`，没有 `TEXTREL`，`GNU_RELRO` 与非执行 `GNU_STACK` 保留，`.comment` 为 Wild 0.11.0。该结果只说明探针没有生成文本重定位，不能证明强制 `-z text` 语义已生效；若软件包依赖其强制语义，使用包级 `linker-lld-thin` 回退，不删除安全参数或关闭 ThinLTO。
+- 本轮只做配置/文档整合与安全清理，不重编 world、Qt、Firefox、Thunderbird 或 LLVM；mold 的显式恢复选项、历史补丁说明、离线回退包和当前系统恢复材料继续保留。
 
 uutils-coreutils、uutils-findutils、Toybox 和 Dash 已并行安装。uutils 保留 `uu-`／`uutils-` 前缀，Toybox 使用独立入口，未覆盖核心命令或 `/bin/sh`。除了最小运行检查，也做过无系统 PATH 回退的排序、复制、哈希、路径与空字符传递验证，仍不等于完整 GNU 行为兼容。
 
